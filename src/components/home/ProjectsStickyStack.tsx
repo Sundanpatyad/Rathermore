@@ -91,7 +91,7 @@ export function ProjectsStickyStack() {
         minHeight: `calc(${viewSlots} * (100dvh - ${HEADER}px) + 140px)`,
       }}
     >
-      <div className="relative z-0 px-5 pb-6 pt-10">
+      <div className="relative z-0 px-5 pb-6 pt-10 text-center">
         <p className="text-[13px] font-medium tracking-wide text-white/60">{projects.eyebrow}</p>
         <h2 className="mt-2 text-[40px] font-bold leading-[1.05] tracking-[-0.03em]">
           {projects.title}
@@ -115,7 +115,7 @@ export function ProjectsStickyStack() {
             sizes="100vw"
           />
           <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/25 to-black/30" />
-          <div className="absolute inset-x-0 bottom-0 p-6 pb-10">
+          <div className="absolute inset-x-0 bottom-0 p-6 pb-10 text-center">
             <h3 className="text-[36px] font-semibold leading-tight tracking-[-0.02em]">
               {project.title}
             </h3>

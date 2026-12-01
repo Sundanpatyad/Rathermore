@@ -29,9 +29,9 @@ export function AboutMobile() {
 
   return (
     <div className="bg-cream text-ink">
-      <section className="px-5 pb-8 pt-6">
+      <section className="px-5 pb-8 pt-6 text-center">
         <p className="text-[14px] font-medium text-muted">{aboutHero.label}</p>
-        <h1 className="mt-4 text-[24px] font-semibold leading-[1.35] tracking-[-0.01em]">
+        <h1 className="mx-auto mt-4 max-w-[340px] text-[24px] font-semibold leading-[1.35] tracking-[-0.01em]">
           {aboutHero.body}
         </h1>
       </section>
@@ -44,8 +44,8 @@ export function AboutMobile() {
           Strategy, craft, and performance — built to move brands forward.
         </p>
 
-        <div className="mt-6 overflow-hidden rounded-[22px] bg-brand p-5 text-white">
-          <div className="mb-3 h-8 w-8 rounded-md bg-white/20" />
+        <div className="mt-6 overflow-hidden rounded-[22px] bg-brand p-5 text-center text-white">
+          <div className="mx-auto mb-3 h-8 w-8 rounded-md bg-white/20" />
           <p className="text-[15px] font-medium leading-6">
             We help ambitious brands find a sharper position, clearer voice, and growth systems that
             compound.
@@ -56,7 +56,7 @@ export function AboutMobile() {
           {STAT_TILES.map((tile) => (
             <article
               key={tile.label}
-              className="rounded-[20px] bg-[#EAE0CF] px-4 py-5"
+              className="rounded-[20px] bg-[#EAE0CF] px-4 py-5 text-center"
             >
               <p className="text-[28px] font-bold leading-none tracking-[-0.03em]">{tile.label}</p>
               <p className="mt-2 text-[13px] font-medium leading-4 text-ash">{tile.sub}</p>
@@ -66,9 +66,9 @@ export function AboutMobile() {
       </section>
 
       <section className="pb-10">
-        <div className="px-5">
+        <div className="px-5 text-center">
           <h2 className="text-[34px] font-bold leading-[1.05]">{clients.title}</h2>
-          <p className="mt-3 max-w-[300px] text-[14px] font-medium leading-5 text-muted">
+          <p className="mx-auto mt-3 max-w-[300px] text-[14px] font-medium leading-5 text-muted">
             {clients.body} / {clients.meta}
           </p>
         </div>
@@ -96,9 +96,9 @@ export function AboutMobile() {
         </div>
       </section>
 
-      <section className="px-5 pb-12">
+      <section className="px-5 pb-12 text-center">
         <h2 className="text-[34px] font-bold leading-[1.05]">{values.title}</h2>
-        <p className="mt-3 max-w-[280px] text-[14px] font-medium leading-5 text-muted">
+        <p className="mx-auto mt-3 max-w-[280px] text-[14px] font-medium leading-5 text-muted">
           {values.body}
         </p>
         <div className="relative mt-6 h-[240px] overflow-hidden rounded-[20px]">
@@ -108,7 +108,9 @@ export function AboutMobile() {
           {values.items.map((item) => (
             <article key={item.id}>
               <h3 className="text-[20px] font-semibold leading-7">{item.title}</h3>
-              <p className="mt-2 text-[14px] font-medium leading-6 text-ash">{item.text}</p>
+              <p className="mx-auto mt-2 max-w-[320px] text-[14px] font-medium leading-6 text-ash">
+                {item.text}
+              </p>
             </article>
           ))}
         </div>
@@ -131,8 +133,8 @@ export function AboutMobile() {
                   sizes="400px"
                 />
               </div>
-              <h3 className="mt-3 text-[18px] font-semibold capitalize">{member.name}</h3>
-              <p className="text-[14px] font-medium text-muted">{member.role}</p>
+              <h3 className="mt-3 text-center text-[18px] font-semibold capitalize">{member.name}</h3>
+              <p className="text-center text-[14px] font-medium text-muted">{member.role}</p>
             </article>
           ))}
         </div>

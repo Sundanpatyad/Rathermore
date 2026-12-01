@@ -81,11 +81,11 @@ export function ProcessHorizontalPin() {
         className="z-10 flex flex-col justify-center overflow-hidden bg-black py-6"
         style={{ position: "absolute", top: 0, left: 0, right: 0 }}
       >
-        <div className="px-5">
+        <div className="px-5 text-center">
           <h2 className="text-[34px] font-bold leading-[1.05] tracking-[-0.02em]">
             {process.title}
           </h2>
-          <p className="mt-3 max-w-[320px] text-[14px] font-medium leading-5 text-white/70">
+          <p className="mx-auto mt-3 max-w-[320px] text-[14px] font-medium leading-5 text-white/70">
             {process.body}
           </p>
         </div>

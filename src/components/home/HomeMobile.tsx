@@ -66,7 +66,7 @@ export function HomeMobile() {
         />
         <div className="absolute inset-0 bg-gradient-to-b from-black/35 via-black/20 to-black/68" />
 
-        <div className="relative flex min-h-[calc(100dvh-168px)] flex-col justify-between px-5 pb-8 pt-10">
+        <div className="relative flex min-h-[calc(100dvh-168px)] flex-col items-center justify-between px-5 pb-8 pt-10 text-center">
           <div className="space-y-5">
             {STATS.map((stat) => (
               <div key={stat.label}>
@@ -78,28 +78,28 @@ export function HomeMobile() {
             ))}
           </div>
 
-          <div className="space-y-5">
-            <p className="max-w-[300px] text-[15px] font-medium leading-6 text-white">
+          <div className="flex w-full flex-col items-center space-y-5">
+            <p className="mx-auto max-w-[320px] text-[15px] font-medium leading-6 text-white">
               Brand strategy, visual identity, digital campaigns, and media planning — crafted to grow
               your market share
             </p>
-            <div className="flex flex-col gap-3">
+            <div className="flex flex-col items-center gap-3">
               <Link
                 href="/contact"
-                className="inline-flex h-12 w-fit items-center gap-2 rounded-full bg-white px-5 text-[15px] font-semibold text-[#FF4C39]"
+                className="inline-flex h-12 items-center gap-2 rounded-full bg-white px-5 text-[15px] font-semibold text-[#FF4C39]"
               >
                 Start your project
                 <ArrowUpRight />
               </Link>
               <Link
                 href="/contact"
-                className="inline-flex h-12 w-fit items-center gap-2 rounded-full border border-white/85 bg-transparent px-5 text-[15px] font-semibold text-white"
+                className="inline-flex h-12 items-center gap-2 rounded-full border border-white/85 bg-transparent px-5 text-[15px] font-semibold text-white"
               >
                 Start your project
                 <ArrowUpRight />
               </Link>
             </div>
-            <ul className="flex flex-wrap gap-2 pt-1">
+            <ul className="flex flex-wrap justify-center gap-2 pt-1">
               {["Clarity in positioning", "Performance-Driven Marketing", "Media Planning", "Growth Systems"].map(
                 (pill) => (
                   <li key={pill}>
@@ -141,9 +141,9 @@ export function HomeMobile() {
 
       {/* Clients */}
       <section className="pb-10 pt-2">
-        <div className="px-5">
+        <div className="px-5 text-center">
           <h2 className="text-[34px] font-bold leading-[1.05] tracking-[-0.02em]">{clients.title}</h2>
-          <p className="mt-3 max-w-[300px] text-[14px] font-medium leading-5 text-muted">
+          <p className="mx-auto mt-3 max-w-[300px] text-[14px] font-medium leading-5 text-muted">
             {clients.body} / {clients.meta}
           </p>
         </div>

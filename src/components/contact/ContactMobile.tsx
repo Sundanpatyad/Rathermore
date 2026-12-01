@@ -9,11 +9,11 @@ import { ChevronDown } from "lucide-react";
 export function ContactMobile() {
   return (
     <div className="mx-auto w-full max-w-[430px] px-4 pb-16 pt-2 text-ink">
-      <section className="pt-4">
+      <section className="pt-4 text-center">
         <h1 className="font-[family-name:var(--font-urbanist)] text-[34px] font-bold leading-[1.1] tracking-[-0.02em]">
           Contact Us Today
         </h1>
-        <p className="mt-3 max-w-[320px] text-[14px] font-medium leading-5 text-muted">
+        <p className="mx-auto mt-3 max-w-[320px] text-[14px] font-medium leading-5 text-muted">
           Tell us about your project. We&apos;re thrilled that you&apos;re here! Let&apos;s make this as
           smooth and enjoyable as possible.
         </p>
