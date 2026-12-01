@@ -13,7 +13,7 @@ export function Cta() {
             alt=""
             width={321}
             height={323}
-            className="h-[160px] w-[160px] object-contain md:h-[200px] md:w-[200px]"
+            className="rm-spin h-[160px] w-[160px] object-contain md:h-[200px] md:w-[200px]"
           />
           <h2 className="mt-8 text-[36px] font-bold leading-[1.1] md:text-[56px] md:leading-[64px]">
             {cta.title}

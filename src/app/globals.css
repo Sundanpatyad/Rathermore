@@ -73,6 +73,12 @@ body {
   to { transform: rotate(calc(var(--spin-from, 0deg) + 360deg)); }
 }
 
+.rm-spin {
+  animation: rathermore-spin 18s linear infinite;
+  transform-origin: 50% 50%;
+  will-change: transform;
+}
+
 ::selection {
   background: #fc5d01;
   color: #fff;

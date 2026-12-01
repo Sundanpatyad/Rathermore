@@ -181,7 +181,7 @@ export function AboutMobile() {
           alt=""
           width={160}
           height={160}
-          className="mx-auto h-[140px] w-[140px] object-contain"
+          className="rm-spin mx-auto h-[140px] w-[140px] object-contain"
         />
         <h2 className="mt-6 text-[32px] font-bold leading-[1.1]">{cta.title}</h2>
         <p className="mt-3 text-[15px] font-medium text-muted">{cta.body}</p>

@@ -1183,6 +1183,13 @@ function ScaledFrame({ spec, padX = 0 }: { spec: Spec; padX?: number }) {
   );
 }
 
+/** CTA / ornament sculptures that should rotate in place. */
+const SPIN_NODE_IDS = new Set([
+  "365:8955", // home / about / contact red sculpture
+  "365:7944", // contact sculpture
+  "191:9653", // about spin ornament (already flagged in JSON; keep for safety)
+]);
+
 /** Figma-embedded nav bars — replaced by shared SiteHeader on every page. */
 const FIGMA_NAV_IDS = new Set([
   // home desktop
@@ -1216,6 +1223,7 @@ function cloneSpec(spec: Spec): Spec {
   const cloned = JSON.parse(JSON.stringify(spec)) as Spec;
   const walk = (n: Node) => {
     if (FIGMA_NAV_IDS.has(n.id)) n.o = 0;
+    if (SPIN_NODE_IDS.has(n.id)) n.spin = 1;
 
     // Keep Brands We Shaped heading visually centered in the artboard.
     if (n.tx?.includes("Brands We Shaped") && n.ty) {
