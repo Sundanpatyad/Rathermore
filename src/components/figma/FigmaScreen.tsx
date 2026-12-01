@@ -1,0 +1,1266 @@
+"use client";
+
+import {
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  type CSSProperties,
+  type MouseEvent,
+  type ReactNode,
+} from "react";
+import home from "@/data/frames/home.v3.json";
+import about from "@/data/frames/about.v9.json";
+import aboutMobile from "@/data/frames/about.mobile.json";
+import contact from "@/data/frames/contact.v2.json";
+import { SiteHeader } from "@/components/layout/SiteHeader";
+import { ContactMobile } from "@/components/contact/ContactMobile";
+import mobile from "@/data/frames/mobile.json";
+import webpFills from "@/data/webp-fills.json";
+import { brandCards } from "@/data/brand-cards";
+import { faqContent } from "@/data/faq";
+import { ChevronDown, Minus, Plus } from "lucide-react";
+
+/** Contact/home "Select Service" chevron shells — Figma exported empty black squares. */
+const SELECT_CHEVRON_IDS = new Set(["365:7928", "365:8939"]);
+/** Broken Figma vector stubs that render as empty grey outline boxes. */
+const HIDE_ICON_STUB_IDS = new Set([
+  "365:7925",
+  "365:7926",
+  "365:7927",
+  "365:8936",
+  "365:8937",
+  "365:8938",
+]);
+
+type Fill = {
+  solid?: string;
+  op?: number;
+  img?: string;
+  mode?: string;
+  tf?: number[];
+  grad?: "radial" | "linear";
+  stops?: { p: number; c: string }[];
+};
+type Stroke = { hex: string; op: number; w: number; align: string };
+type TypeStyle = {
+  ff: string;
+  fw: number;
+  fs: number;
+  lh: number;
+  ls: number;
+  tc: string;
+  it: boolean;
+  c: string;
+  av: string;
+  ah?: string;
+};
+type Node = {
+  id: string;
+  x: number;
+  y: number;
+  w: number;
+  h: number;
+  o?: number;
+  rot?: number;
+  cr?: number;
+  radii?: number[];
+  clip?: number;
+  marquee?: number;
+  brandGrid?: number;
+  processPin?: number;
+  offerPin?: number;
+  projectsPin?: number;
+  faqInteractive?: number;
+  spin?: number;
+  href?: string;
+  f?: Fill;
+  s?: Stroke;
+  tx?: string;
+  ty?: TypeStyle;
+  svg?: string;
+  c?: Node[];
+};
+type Spec = { id: string; w: number; h: number; tree: Node };
+
+const fontVar: Record<string, string> = {
+  Urbanist: "var(--font-urbanist)",
+  Inter: "var(--font-inter)",
+  Manrope: "var(--font-manrope)",
+};
+
+const webpFillSet = new Set(webpFills as string[]);
+
+function fillSrc(img: string) {
+  const stem = img.replace(/\.(png|jpe?g)$/i, "");
+  return webpFillSet.has(stem) ? `/images/fills/${stem}.webp` : `/images/fills/${img}`;
+}
+
+function fillSrcOriginal(img: string) {
+  return `/images/fills/${img}`;
+}
+
+function withAlpha(hex: string, op: number) {
+  const n = parseInt(hex.slice(1), 16);
+  return `rgba(${(n >> 16) & 255},${(n >> 8) & 255},${n & 255},${op})`;
+}
+
+function gradientCss(fill: Fill) {
+  const stops = (fill.stops || []).map((s) => `${s.c} ${(s.p * 100).toFixed(2)}%`).join(", ");
+  const tf = fill.tf || [1, 0, 0.5, 0, 1, 0.5];
+  if (fill.grad === "radial") {
+    return `radial-gradient(ellipse at ${(tf[2] * 100).toFixed(1)}% ${(tf[5] * 100).toFixed(1)}%, ${stops})`;
+  }
+  const angle = (Math.atan2(tf[3], tf[0]) * 180) / Math.PI + 90;
+  return `linear-gradient(${angle.toFixed(1)}deg, ${stops})`;
+}
+
+/** Map Figma imageTransform → CSS so crops stay sharp and STRETCH fills the box. */
+function imageFillStyle(fill: Fill): CSSProperties {
+  const tf = fill.tf || [1, 0, 0, 0, 1, 0];
+  const a = tf[0] || 1;
+  const tx = tf[2] || 0;
+  const d = tf[4] || 1;
+  const ty = tf[5] || 0;
+
+  // True STRETCH: paint the full bitmap into the frame (no crop — letterforms stay intact).
+  if (fill.mode === "STRETCH") {
+    return {
+      position: "absolute",
+      inset: 0,
+      width: "100%",
+      height: "100%",
+      objectFit: "fill",
+      pointerEvents: "none",
+    };
+  }
+
+  // FILL/CROP with a non-uniform transform: size + offset from the matrix (hero portrait).
+  if (Math.abs(a) > 1e-6 && Math.abs(d) > 1e-6 && (Math.abs(a - 1) > 0.001 || Math.abs(d - 1) > 0.001)) {
+    return {
+      position: "absolute",
+      left: `${((-tx / a) * 100).toFixed(4)}%`,
+      top: `${((-ty / d) * 100).toFixed(4)}%`,
+      width: `${((1 / a) * 100).toFixed(4)}%`,
+      height: `${((1 / d) * 100).toFixed(4)}%`,
+      maxWidth: "none",
+      objectFit: "fill",
+      pointerEvents: "none",
+    };
+  }
+
+  const posX = Math.abs(1 - a) < 1e-6 ? 50 : (tx / (1 - a)) * 100;
+  const posY = Math.abs(1 - d) < 1e-6 ? 50 : (ty / (1 - d)) * 100;
+  return {
+    position: "absolute",
+    inset: 0,
+    width: "100%",
+    height: "100%",
+    objectFit: "cover",
+    objectPosition: `${posX}% ${posY}%`,
+    pointerEvents: "none",
+  };
+}
+
+function isBrandCard(node: Node) {
+  return Math.abs(node.w - 218.33) < 2 && Math.abs(node.h - 220) < 2 && (node.c?.length ?? 0) > 0;
+}
+
+const PROCESS_CARD_GROUPS = [
+  { id: "5:695", startY: 2297.7312927246094 },
+  { id: "5:706", startY: 2791.361328125 },
+  { id: "5:717", startY: 3284.9913330078125 },
+  { id: "5:728", startY: 3778.621337890625 },
+] as const;
+const PROCESS_ALIGN_Y = PROCESS_CARD_GROUPS[0].startY;
+
+/**
+ * Framer-style process pin (marketinglab.framer.ai):
+ * section sticks, each card is sticky at the same Y — scroll brings them up one-by-one into a row.
+ * CSS sticky can't run under our scaled frame, so we simulate it 1:1 with scroll.
+ */
+function ProcessPinSection({ node, px, py }: { node: Node; px: number; py: number }) {
+  const shellRef = useRef<HTMLDivElement>(null);
+  const cardRefs = useRef<(HTMLDivElement | null)[]>([]);
+  const stickyLocalY = PROCESS_ALIGN_Y - node.y;
+  const lastTravel = PROCESS_CARD_GROUPS[PROCESS_CARD_GROUPS.length - 1].startY - PROCESS_ALIGN_Y;
+
+  useEffect(() => {
+    let raf = 0;
+    let running = true;
+
+    const sync = () => {
+      const shell = shellRef.current;
+      const root = document.querySelector<HTMLElement>("[data-frame-root]");
+      if (!shell || !root) return;
+
+      const designW = parseFloat(root.style.width) || 1920;
+      const scale = root.getBoundingClientRect().width / designW;
+      if (!scale) return;
+
+      const scrollDesign = window.scrollY / scale;
+      const vhDesign = window.innerHeight / scale;
+      // Travel for last card to stick + short hold, like Framer's sticky runway.
+      const maxOffset = Math.max(lastTravel + vhDesign * 0.4, node.h - Math.min(vhDesign, 900));
+      const offset = Math.min(Math.max(scrollDesign - node.y, 0), maxOffset);
+
+      shell.style.transform = offset > 0.5 ? `translate3d(0, ${offset}px, 0)` : "none";
+      shell.dataset.processProgress = (offset / maxOffset).toFixed(3);
+
+      PROCESS_CARD_GROUPS.forEach((card, idx) => {
+        const el = cardRefs.current[idx];
+        if (!el) return;
+        const naturalLocalY = card.startY - node.y;
+        // sticky top: visualY = max(stickyY, naturalY - scrollOffset)
+        const visualLocalY = Math.max(stickyLocalY, naturalLocalY - offset);
+        const yShift = visualLocalY - naturalLocalY;
+        el.style.transform = `translate3d(0, ${yShift}px, 0)`;
+      });
+    };
+
+    const loop = () => {
+      if (!running) return;
+      sync();
+      raf = window.requestAnimationFrame(loop);
+    };
+
+    raf = window.requestAnimationFrame(loop);
+    return () => {
+      running = false;
+      if (raf) window.cancelAnimationFrame(raf);
+    };
+  }, [node.h, node.y, lastTravel, stickyLocalY]);
+
+  const cardIndex = new Map(PROCESS_CARD_GROUPS.map((c, i) => [c.id, i]));
+
+  return (
+    <div
+      ref={shellRef}
+      data-node-id={node.id}
+      data-process-pin="1"
+      style={{
+        position: "absolute",
+        left: node.x - px,
+        top: node.y - py,
+        width: node.w,
+        height: node.h,
+        boxSizing: "border-box",
+        overflow: "hidden",
+        backgroundColor: node.f?.solid || "#000000",
+        willChange: "transform",
+      }}
+    >
+      {node.c?.map((child) => {
+        const idx = cardIndex.get(child.id);
+        if (idx == null) {
+          return <NodeView key={child.id} node={child} px={node.x} py={node.y} />;
+        }
+        return (
+          <div
+            key={child.id}
+            ref={(el) => {
+              cardRefs.current[idx] = el;
+            }}
+            data-process-card={idx}
+            style={{
+              position: "absolute",
+              left: 0,
+              top: 0,
+              width: "100%",
+              height: "100%",
+              willChange: "transform",
+              zIndex: idx + 1,
+            }}
+          >
+            <NodeView node={child} px={node.x} py={node.y} />
+          </div>
+        );
+      })}
+    </div>
+  );
+}
+
+const OFFER_TITLE_ID = "309:6280";
+const OFFER_CARD_IDS = ["309:6355", "321:6437", "321:6458", "321:6479", "321:6500"] as const;
+
+/**
+ * “What we offer”: black title panel pins; service cards scroll up over it.
+ * (Framer-style cover — cards sit above the pinned panel in z-order.)
+ */
+function OfferPinSection({ node, px, py }: { node: Node; px: number; py: number }) {
+  const titleRef = useRef<HTMLDivElement>(null);
+  const titleNode = (node.c || []).find((c) => c.id === OFFER_TITLE_ID);
+  const cardNodes = (node.c || []).filter((c) => (OFFER_CARD_IDS as readonly string[]).includes(c.id));
+  const otherNodes = (node.c || []).filter(
+    (c) => c.id !== OFFER_TITLE_ID && !(OFFER_CARD_IDS as readonly string[]).includes(c.id),
+  );
+
+  useEffect(() => {
+    let raf = 0;
+    let running = true;
+
+    const sync = () => {
+      const title = titleRef.current;
+      const root = document.querySelector<HTMLElement>("[data-frame-root]");
+      if (!title || !root || !titleNode) return;
+
+      const designW = parseFloat(root.style.width) || 1920;
+      const scale = root.getBoundingClientRect().width / designW;
+      if (!scale) return;
+
+      const scrollDesign = window.scrollY / scale;
+      const vhDesign = window.innerHeight / scale;
+      // Hold the title until cards have covered it and the section is nearly done.
+      const maxOffset = Math.max(node.h - Math.min(vhDesign, titleNode.h), 1);
+      const offset = Math.min(Math.max(scrollDesign - node.y, 0), maxOffset);
+      title.style.transform = offset > 0.5 ? `translate3d(0, ${offset}px, 0)` : "none";
+      title.dataset.offerProgress = (offset / maxOffset).toFixed(3);
+    };
+
+    const loop = () => {
+      if (!running) return;
+      sync();
+      raf = window.requestAnimationFrame(loop);
+    };
+    raf = window.requestAnimationFrame(loop);
+    return () => {
+      running = false;
+      if (raf) window.cancelAnimationFrame(raf);
+    };
+  }, [node.h, node.y, titleNode]);
+
+  return (
+    <div
+      data-node-id={node.id}
+      data-offer-pin="1"
+      style={{
+        position: "absolute",
+        left: node.x - px,
+        top: node.y - py,
+        width: node.w,
+        height: node.h,
+        boxSizing: "border-box",
+      }}
+    >
+      {titleNode ? (
+        <div
+          ref={titleRef}
+          data-offer-title="1"
+          style={{
+            position: "absolute",
+            left: 0,
+            top: 0,
+            width: "100%",
+            height: "100%",
+            zIndex: 1,
+            willChange: "transform",
+          }}
+        >
+          <NodeView node={titleNode} px={node.x} py={node.y} />
+        </div>
+      ) : null}
+      {otherNodes.map((child) => (
+        <NodeView key={child.id} node={child} px={node.x} py={node.y} />
+      ))}
+      {cardNodes.map((child, idx) => (
+        <div
+          key={child.id}
+          data-offer-card={idx}
+          style={{
+            position: "absolute",
+            left: 0,
+            top: 0,
+            width: "100%",
+            height: "100%",
+            zIndex: 10 + idx,
+          }}
+        >
+          <NodeView node={child} px={node.x} py={node.y} />
+        </div>
+      ))}
+    </div>
+  );
+}
+
+const PROJECT_CARD_IDS = ["22:2138", "22:2155", "22:2172", "22:2189"] as const;
+
+/** Projects: each card fills the view, sticks, then the next stacks over it. */
+function ProjectsPinSection({ node, px, py }: { node: Node; px: number; py: number }) {
+  const shellRef = useRef<HTMLDivElement>(null);
+  const cardRefs = useRef<(HTMLDivElement | null)[]>([]);
+  const cards = useMemo(
+    () => PROJECT_CARD_IDS.map((id) => (node.c || []).find((c) => c.id === id)).filter(Boolean) as Node[],
+    [node.c],
+  );
+  const alignY = cards[0]?.y ?? node.y;
+  const lastTravel = (cards[cards.length - 1]?.y ?? alignY) - alignY;
+  // Only one card tall while pinned — so the stack never paints over FAQ below.
+  const pinH = cards[0]?.h ?? 1280;
+
+  useEffect(() => {
+    let raf = 0;
+    let running = true;
+
+    const sync = () => {
+      const shell = shellRef.current;
+      const root = document.querySelector<HTMLElement>("[data-frame-root]");
+      if (!shell || !root || !cards.length) return;
+
+      const designW = parseFloat(root.style.width) || 1920;
+      const scale = root.getBoundingClientRect().width / designW;
+      if (!scale) return;
+
+      const scrollDesign = window.scrollY / scale;
+      const stickyLocalY = alignY - node.y;
+      const maxOffset = Math.max(lastTravel + pinH * 0.15, 1);
+      const offset = Math.min(Math.max(scrollDesign - node.y, 0), maxOffset);
+
+      shell.style.transform = offset > 0.5 ? `translate3d(0, ${offset}px, 0)` : "none";
+      shell.dataset.projectsProgress = (offset / maxOffset).toFixed(3);
+
+      cards.forEach((card, idx) => {
+        const el = cardRefs.current[idx];
+        if (!el) return;
+        const naturalLocalY = card.y - node.y;
+        const visualLocalY = Math.max(stickyLocalY, naturalLocalY - offset);
+        el.style.transform = `translate3d(0, ${visualLocalY - naturalLocalY}px, 0)`;
+      });
+    };
+
+    const loop = () => {
+      if (!running) return;
+      sync();
+      raf = window.requestAnimationFrame(loop);
+    };
+    raf = window.requestAnimationFrame(loop);
+    return () => {
+      running = false;
+      if (raf) window.cancelAnimationFrame(raf);
+    };
+  }, [alignY, cards, lastTravel, node.y, pinH]);
+
+  return (
+    <div
+      data-node-id={node.id}
+      data-projects-pin="1"
+      style={{
+        position: "absolute",
+        left: node.x - px,
+        top: node.y - py,
+        width: node.w,
+        height: node.h,
+        boxSizing: "border-box",
+        pointerEvents: "none",
+        zIndex: 1,
+      }}
+    >
+      <div
+        ref={shellRef}
+        data-projects-shell="1"
+        style={{
+          position: "absolute",
+          left: 0,
+          top: 0,
+          width: "100%",
+          height: pinH,
+          overflow: "hidden",
+          willChange: "transform",
+          pointerEvents: "auto",
+          background: "#000000",
+        }}
+      >
+        {cards.map((card, idx) => (
+          <div
+            key={card.id}
+            ref={(el) => {
+              cardRefs.current[idx] = el;
+            }}
+            data-project-card={idx}
+            style={{
+              position: "absolute",
+              left: 0,
+              top: 0,
+              width: "100%",
+              height: node.h,
+              willChange: "transform",
+              zIndex: idx + 1,
+            }}
+          >
+            <NodeView node={card} px={node.x} py={node.y} />
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+/** Full FAQ block: heading + tabs + open/close accordion. */
+function FaqInteractiveSection({ node, px, py }: { node: Node; px: number; py: number }) {
+  const [tab, setTab] = useState<(typeof faqContent.tabs)[number]["id"]>(faqContent.tabs[0].id);
+  const [openIndex, setOpenIndex] = useState<number | null>(0);
+  const current = faqContent.tabs.find((t) => t.id === tab) ?? faqContent.tabs[0];
+  const compact = node.w < 700;
+  const padX = compact ? 16 : Math.min(360, Math.max(24, (node.w - 1200) / 2 + 360));
+  const titleSize = compact ? 28 : 64;
+  const bodySize = compact ? 13 : 16;
+
+  return (
+    <div
+      data-node-id={node.id}
+      data-faq-interactive="1"
+      style={{
+        position: "absolute",
+        left: node.x - px,
+        top: node.y - py,
+        width: node.w,
+        // Hug FAQ content — a tall minHeight cream plane was covering the CTA ring.
+        height: "auto",
+        boxSizing: "border-box",
+        display: "flex",
+        flexDirection: "column",
+        alignItems: "center",
+        justifyContent: "flex-start",
+        padding: compact ? "40px 16px 28px" : `72px ${padX}px 36px`,
+        gap: compact ? 20 : 32,
+        fontFamily: "var(--font-urbanist), var(--font-manrope), sans-serif",
+        overflow: "visible",
+        // Own cream plane so FAQ sits as the next section — not under/over projects.
+        background: "#F3EFE8",
+        zIndex: 20,
+        pointerEvents: "auto",
+      }}
+    >
+      <header style={{ textAlign: "center", width: "100%", maxWidth: 900 }}>
+        <h2
+          style={{
+            margin: 0,
+            fontSize: titleSize,
+            fontWeight: 700,
+            lineHeight: 1.15,
+            letterSpacing: "-0.02em",
+            color: "#0A0A0A",
+          }}
+        >
+          Frequently Asked Question
+        </h2>
+        <p
+          style={{
+            margin: compact ? "10px 0 0" : "14px 0 0",
+            fontSize: bodySize,
+            fontWeight: 500,
+            lineHeight: compact ? "18px" : "24px",
+            color: "#737373",
+          }}
+        >
+          Frequently asked questions about Rathermore services
+        </p>
+      </header>
+
+      <div style={{ display: "flex", gap: 10, flexWrap: "wrap", justifyContent: "center" }}>
+        {faqContent.tabs.map((item) => {
+          const active = item.id === tab;
+          return (
+            <button
+              key={item.id}
+              type="button"
+              onClick={() => {
+                setTab(item.id);
+                setOpenIndex(0);
+              }}
+              style={{
+                border: "none",
+                cursor: "pointer",
+                borderRadius: 1000,
+                padding: "10px 22px",
+                fontSize: 15,
+                fontWeight: 600,
+                lineHeight: "24px",
+                background: active ? "#0A0A0A" : "#FFFFFF",
+                color: active ? "#FFFFFF" : "#0A0A0A",
+                boxShadow: active ? "none" : "0 0 0 1px rgba(10,10,10,0.06)",
+              }}
+            >
+              {item.label}
+            </button>
+          );
+        })}
+      </div>
+
+      <div style={{ display: "flex", flexDirection: "column", gap: 12, width: "100%", maxWidth: 1200 }}>
+        {current.items.map((item, index) => {
+          const open = openIndex === index;
+          return (
+            <div
+              key={`${tab}-${item.q}`}
+              style={{
+                borderRadius: 24,
+                overflow: "hidden",
+                background: open ? "#FF4C39" : "#FFFFFF",
+                color: open ? "#FFFFFF" : "#0A0A0A",
+                transition: "background 0.2s ease",
+              }}
+            >
+              <button
+                type="button"
+                aria-expanded={open}
+                onClick={() => setOpenIndex((prev) => (prev === index ? null : index))}
+                style={{
+                  width: "100%",
+                  display: "flex",
+                  alignItems: "center",
+                  justifyContent: "space-between",
+                  gap: 24,
+                  padding: "20px 28px",
+                  border: "none",
+                  background: "transparent",
+                  color: "inherit",
+                  cursor: "pointer",
+                  textAlign: "left",
+                }}
+              >
+                <span style={{ fontSize: 18, fontWeight: 600, lineHeight: "26px" }}>{item.q}</span>
+                <span
+                  aria-hidden
+                  style={{
+                    width: 44,
+                    height: 44,
+                    borderRadius: 999,
+                    flexShrink: 0,
+                    display: "grid",
+                    placeItems: "center",
+                    background: open ? "#FFFFFF" : "#0A0A0A",
+                    color: open ? "#0A0A0A" : "#FFFFFF",
+                  }}
+                >
+                  {open ? <Minus size={20} strokeWidth={2.4} /> : <Plus size={20} strokeWidth={2.4} />}
+                </span>
+              </button>
+              {open ? (
+                <p
+                  style={{
+                    margin: 0,
+                    padding: "0 28px 24px",
+                    fontSize: 15,
+                    fontWeight: 500,
+                    lineHeight: "22px",
+                    color: "rgba(255,255,255,0.92)",
+                    maxWidth: 980,
+                  }}
+                >
+                  {item.a}
+                </p>
+              ) : null}
+            </div>
+          );
+        })}
+      </div>
+    </div>
+  );
+}
+
+function FillImage({ fill, node }: { fill: Fill; node: Node }) {
+  if (!fill.img) return null;
+  const eager = node.y < 1400;
+  const primary = fillSrc(fill.img);
+  const fallback = fillSrcOriginal(fill.img);
+  return (
+    // eslint-disable-next-line @next/next/no-img-element
+    <img
+      src={primary}
+      alt=""
+      width={Math.max(1, Math.round(node.w))}
+      height={Math.max(1, Math.round(node.h))}
+      loading={eager ? "eager" : "lazy"}
+      fetchPriority={node.y < 800 ? "high" : "auto"}
+      decoding="async"
+      draggable={false}
+      style={imageFillStyle(fill)}
+      onError={(e) => {
+        const el = e.currentTarget;
+        if (el.src.endsWith(".webp") && fallback !== primary) {
+          el.src = fallback;
+        }
+      }}
+    />
+  );
+}
+
+function useInView(once = true) {
+  const ref = useRef<HTMLDivElement>(null);
+  const [visible, setVisible] = useState(false);
+  useEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    const io = new IntersectionObserver(
+      ([entry]) => {
+        if (entry.isIntersecting) {
+          setVisible(true);
+          if (once) io.disconnect();
+        } else if (!once) setVisible(false);
+      },
+      { rootMargin: "-10% 0px -10% 0px", threshold: 0.12 },
+    );
+    io.observe(el);
+    return () => io.disconnect();
+  }, [once]);
+  return { ref, visible };
+}
+
+function Reveal({ children, delay = 0, disabled }: { children: ReactNode; delay?: number; disabled?: boolean }) {
+  const { ref, visible } = useInView(true);
+  if (disabled) return <>{children}</>;
+  return (
+    <div
+      ref={ref}
+      style={{
+        height: "100%",
+        width: "100%",
+        opacity: visible ? 1 : 0,
+        transform: visible ? "translateY(0)" : "translateY(36px)",
+        transition: `opacity 0.75s cubic-bezier(0.22,1,0.36,1) ${delay}s, transform 0.75s cubic-bezier(0.22,1,0.36,1) ${delay}s`,
+        willChange: "opacity, transform",
+      }}
+    >
+      {children}
+    </div>
+  );
+}
+
+function BrandOverlays({ cards, px, py }: { cards: Node[]; px: number; py: number }) {
+  const [active, setActive] = useState(0);
+  const [paused, setPaused] = useState(false);
+
+  useEffect(() => {
+    if (paused || cards.length === 0) return;
+    const id = window.setInterval(() => setActive((i) => (i + 1) % cards.length), 2200);
+    return () => window.clearInterval(id);
+  }, [paused, cards.length]);
+
+  return (
+    <>
+      {cards.map((card, index) => {
+        const copy = brandCards[index];
+        if (!copy) return null;
+        const on = index === active;
+        return (
+          <div
+            key={`overlay-${card.id}`}
+            onMouseEnter={() => {
+              setPaused(true);
+              setActive(index);
+            }}
+            onMouseLeave={() => setPaused(false)}
+            style={{
+              position: "absolute",
+              left: card.x - px,
+              top: card.y - py,
+              width: card.w,
+              height: card.h,
+              boxSizing: "border-box",
+              padding: "46px 31px 31px",
+              background: on ? "rgba(18,18,18,0.82)" : "transparent",
+              backdropFilter: on ? "blur(2px)" : undefined,
+              opacity: on ? 1 : 0,
+              transition: "opacity 0.45s ease, background 0.45s ease",
+              pointerEvents: "auto",
+              cursor: "default",
+              zIndex: 2,
+            }}
+          >
+            <div
+              style={{
+                color: "#fff",
+                fontFamily: "var(--font-urbanist)",
+                fontWeight: 700,
+                fontSize: 15,
+                lineHeight: "18px",
+                marginBottom: 10,
+                textShadow: "0 1px 8px rgba(0,0,0,0.35)",
+              }}
+            >
+              {copy.title}
+            </div>
+            <div
+              style={{
+                color: "#fff",
+                fontFamily: "var(--font-urbanist)",
+                fontWeight: 500,
+                fontSize: 12,
+                lineHeight: "16px",
+                textShadow: "0 1px 8px rgba(0,0,0,0.35)",
+              }}
+            >
+              {copy.body}
+            </div>
+          </div>
+        );
+      })}
+    </>
+  );
+}
+
+function NodeView({
+  node,
+  px,
+  py,
+  revealSections,
+  insideLink = false,
+}: {
+  node: Node;
+  px: number;
+  py: number;
+  revealSections?: boolean;
+  insideLink?: boolean;
+}) {
+  // Ghost / duplicate Figma layers marked o:0 — skip entirely.
+  if (node.o === 0) return null;
+  // Empty exported icon strokes (grey outline boxes next to real icons).
+  if (HIDE_ICON_STUB_IDS.has(node.id)) return null;
+
+  if (node.processPin) {
+    return <ProcessPinSection node={node} px={px} py={py} />;
+  }
+  if (node.offerPin) {
+    return <OfferPinSection node={node} px={px} py={py} />;
+  }
+  if (node.projectsPin) {
+    return <ProjectsPinSection node={node} px={px} py={py} />;
+  }
+  if (node.faqInteractive) {
+    return <FaqInteractiveSection node={node} px={px} py={py} />;
+  }
+
+  const ty = node.ty;
+  const isCta =
+    !!node.cr &&
+    node.cr >= 100 &&
+    !!node.f?.solid &&
+    /#(FC5D01|FF4C39|FE5200|fc5d01|ff4c39)/i.test(node.f.solid);
+  const brandCardsNodes = (node.c || []).filter(isBrandCard);
+  const isBrandGrid = node.brandGrid === 1 || brandCardsNodes.length >= 10;
+  const hasSpinChild = (node.c || []).some((child) => child.spin || (child.c || []).some((g) => g.spin));
+  // Reveal only medium section blocks — skip brand grids (and their parents).
+  // Also skip sections that host a spinning ornament (Reveal's transform clips overflow).
+  const shouldReveal =
+    !!revealSections &&
+    node.w >= 1100 &&
+    node.h >= 380 &&
+    node.h <= 1600 &&
+    !node.tx &&
+    node.y > 200 &&
+    !isBrandGrid &&
+    !hasSpinChild &&
+    !(node.c || []).some((child) => isBrandCard(child) || (child.c || []).some(isBrandCard));
+
+  const style: CSSProperties = {
+    position: "absolute",
+    left: node.x - px,
+    top: node.y - py,
+    width: node.w,
+    height: node.h,
+    boxSizing: "border-box",
+    overflow:
+      node.spin || hasSpinChild
+        ? "visible"
+        : node.clip || node.f?.img || isBrandGrid || node.marquee
+          ? "hidden"
+          : "visible",
+    opacity: node.o,
+    // Keep CTA ornament above the FAQ cream plane so the ring is never clipped.
+    ...(node.spin || hasSpinChild || node.id === "191:9651" || node.id === "191:9652"
+      ? { zIndex: 30 }
+      : null),
+  };
+  if (node.rot && !node.spin) {
+    // Figma rotates around the node's top-left (matrix origin), not CSS center.
+    style.transform = `rotate(${node.rot}rad)`;
+    style.transformOrigin = "0 0";
+  }
+  if (node.cr) style.borderRadius = node.cr;
+  if (node.radii) style.borderRadius = node.radii.map((n) => `${n}px`).join(" ");
+  if (node.f?.solid && node.tx == null && !node.svg && !SELECT_CHEVRON_IDS.has(node.id)) {
+    const op = node.f.op ?? 1;
+    style.backgroundColor = op < 1 ? withAlpha(node.f.solid, op) : node.f.solid;
+  }
+  if (node.f?.grad && !node.svg) style.backgroundImage = gradientCss(node.f);
+  if (node.s) {
+    style.borderStyle = "solid";
+    style.borderWidth = node.s.w;
+    style.borderColor = node.s.hex;
+  }
+  const marqueeContentW = node.marquee
+    ? Math.max(node.w, ...(node.c || []).map((c) => c.x - node.x + c.w), 0)
+    : 0;
+  if (node.marquee) {
+    // Clip to artboard / frame width; the animated track carries the full strip.
+    style.width = Math.min(node.w, 1920);
+    style.overflow = "hidden";
+  }
+  if (isCta) {
+    style.transition = "transform 0.25s ease, filter 0.25s ease";
+    style.cursor = "pointer";
+  }
+
+  const textStyle: CSSProperties | undefined = ty
+    ? {
+        display: ty.av === "CENTER" || ty.ah === "CENTER" ? "flex" : "block",
+        alignItems: ty.av === "CENTER" ? "center" : undefined,
+        justifyContent:
+          ty.ah === "CENTER" ? "center" : ty.ah === "RIGHT" ? "flex-end" : ty.ah === "LEFT" ? "flex-start" : undefined,
+        textAlign: ty.ah === "CENTER" ? "center" : ty.ah === "RIGHT" ? "right" : ty.ah === "LEFT" ? "left" : undefined,
+        width: "100%",
+        height: "100%",
+        margin: 0,
+        color: ty.c,
+        fontFamily: fontVar[ty.ff] || ty.ff,
+        fontWeight: ty.fw,
+        fontSize: ty.fs,
+        lineHeight: `${ty.lh}px`,
+        letterSpacing: `${ty.ls}px`,
+        fontStyle: ty.it ? "italic" : "normal",
+        textTransform:
+          ty.tc === "UPPER" ? "uppercase" : ty.tc === "LOWER" ? "lowercase" : ty.tc === "TITLE" ? "capitalize" : "none",
+        // Figma single-line boxes (height ≈ line-height) must not wrap.
+        whiteSpace: ty.lh > 0 && node.h <= ty.lh * 1.35 ? "nowrap" : "pre-wrap",
+      }
+    : undefined;
+
+  const kidsInner = (
+    <>
+      {node.f?.img ? <FillImage fill={node.f} node={node} /> : null}
+      {node.svg && node.f?.grad ? (
+        <div
+          style={{
+            width: "100%",
+            height: "100%",
+            backgroundImage: gradientCss(node.f),
+            WebkitMaskImage: `url(/svgs/${node.svg})`,
+            maskImage: `url(/svgs/${node.svg})`,
+            WebkitMaskSize: "contain",
+            maskSize: "contain",
+            WebkitMaskRepeat: "no-repeat",
+            maskRepeat: "no-repeat",
+            WebkitMaskPosition: "center",
+            maskPosition: "center",
+          }}
+        />
+      ) : node.svg && node.f?.solid ? (
+        <div
+          style={{
+            width: "100%",
+            height: "100%",
+            backgroundColor: node.f.op != null && node.f.op < 1 ? withAlpha(node.f.solid, node.f.op) : node.f.solid,
+            WebkitMaskImage: `url(/svgs/${node.svg})`,
+            maskImage: `url(/svgs/${node.svg})`,
+            WebkitMaskSize: "contain",
+            maskSize: "contain",
+            WebkitMaskRepeat: "no-repeat",
+            maskRepeat: "no-repeat",
+            WebkitMaskPosition: "center",
+            maskPosition: "center",
+          }}
+        />
+      ) : node.svg ? (
+        // eslint-disable-next-line @next/next/no-img-element
+        <img
+          src={`/svgs/${node.svg}`}
+          alt=""
+          width={node.w}
+          height={node.h}
+          style={{ display: "block", width: "100%", height: "100%", objectFit: "contain" }}
+        />
+      ) : null}
+      {node.tx != null ? <span style={textStyle}>{node.tx}</span> : null}
+      {/* Select Service: plain black chevron (matches Figma / design screenshot). */}
+      {SELECT_CHEVRON_IDS.has(node.id) ? (
+        <span
+          aria-hidden
+          style={{
+            position: "absolute",
+            inset: 0,
+            display: "grid",
+            placeItems: "center",
+            color: "#0A0A0A",
+            pointerEvents: "none",
+          }}
+        >
+          <ChevronDown size={22} strokeWidth={2.4} />
+        </span>
+      ) : null}
+      {node.marquee ? (
+        <div
+          style={{
+            position: "absolute",
+            left: 0,
+            top: 0,
+            width: marqueeContentW * 2,
+            height: node.h,
+            animation: "rathermore-marquee 32s linear infinite",
+            willChange: "transform",
+          }}
+        >
+          <div style={{ position: "absolute", left: 0, top: 0, width: marqueeContentW, height: node.h }}>
+            {node.c?.map((child) => (
+              <NodeView key={child.id} node={child} px={node.x} py={node.y} insideLink={insideLink || (!!node.href && !insideLink)} />
+            ))}
+          </div>
+          <div style={{ position: "absolute", left: marqueeContentW, top: 0, width: marqueeContentW, height: node.h }}>
+            {node.c?.map((child) => (
+              <NodeView key={`${child.id}-b`} node={{ ...child, id: `${child.id}-b` }} px={node.x} py={node.y} insideLink={insideLink} />
+            ))}
+          </div>
+        </div>
+      ) : (
+        node.c?.map((child) => (
+          <NodeView
+            key={child.id}
+            node={child}
+            px={node.x}
+            py={node.y}
+            revealSections={revealSections}
+            insideLink={insideLink || (!!node.href && !insideLink)}
+          />
+        ))
+      )}
+      {isBrandGrid ? <BrandOverlays cards={brandCardsNodes} px={node.x} py={node.y} /> : null}
+    </>
+  );
+
+  // Fixed outer box (Figma left/top/size) + inner-only rotate around center.
+  const spinFromDeg = ((node.rot || 0) * 180) / Math.PI;
+  const kids = node.spin ? (
+    <div
+      aria-hidden
+      style={
+        {
+          position: "absolute",
+          inset: 0,
+          transformOrigin: "50% 50%",
+          ["--spin-from" as string]: `${spinFromDeg}deg`,
+          animation: "rathermore-spin-from 18s linear infinite",
+          willChange: "transform",
+        } as CSSProperties
+      }
+    >
+      {kidsInner}
+    </div>
+  ) : (
+    kidsInner
+  );
+
+  const interactiveProps = isCta
+    ? {
+        onMouseEnter: (e: MouseEvent<HTMLElement>) => {
+          e.currentTarget.style.transform = `${node.rot ? `rotate(${node.rot}rad) ` : ""}scale(1.03)`;
+          e.currentTarget.style.filter = "brightness(1.06)";
+        },
+        onMouseLeave: (e: MouseEvent<HTMLElement>) => {
+          e.currentTarget.style.transform = node.rot ? `rotate(${node.rot}rad)` : "";
+          e.currentTarget.style.filter = "";
+        },
+      }
+    : {};
+
+  const shellStyle: CSSProperties = shouldReveal ? { ...style, left: 0, top: 0 } : style;
+  const useAnchor = !!node.href && !insideLink;
+
+  const body = useAnchor ? (
+    <a data-node-id={node.id} href={node.href} style={{ ...shellStyle, color: "inherit", textDecoration: "none" }} {...interactiveProps}>
+      {kids}
+    </a>
+  ) : (
+    <div data-node-id={node.id} style={shellStyle} {...interactiveProps}>
+      {kids}
+    </div>
+  );
+
+  if (!shouldReveal) return body;
+
+  return (
+    <div
+      style={{
+        position: "absolute",
+        left: node.x - px,
+        top: node.y - py,
+        width: node.w,
+        height: node.h,
+      }}
+    >
+      <Reveal>{body}</Reveal>
+    </div>
+  );
+}
+
+function ScaledFrame({ spec, padX = 0 }: { spec: Spec; padX?: number }) {
+  const ref = useRef<HTMLDivElement>(null);
+  const [scale, setScale] = useState(1);
+  useEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    const apply = () => {
+      const width = Math.max(1, el.clientWidth - padX * 2);
+      setScale(width / spec.w);
+    };
+    apply();
+    const observer = new ResizeObserver(apply);
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, [spec.w, padX]);
+  return (
+    <div
+      ref={ref}
+      style={{
+        width: "100%",
+        maxWidth: spec.w + padX * 2,
+        marginInline: "auto",
+        paddingInline: padX,
+        boxSizing: "border-box",
+      }}
+    >
+      <div style={{ height: spec.h * scale, position: "relative" }}>
+        <div
+          data-frame-root={spec.id}
+          data-frame-w={spec.w}
+          style={{
+            width: spec.w,
+            height: spec.h,
+            transform: `scale(${scale})`,
+            transformOrigin: "top left",
+            position: "absolute",
+            left: 0,
+            top: 0,
+            overflow: "hidden",
+          }}
+        >
+          <NodeView node={spec.tree} px={0} py={0} revealSections />
+        </div>
+      </div>
+    </div>
+  );
+}
+
+/** Figma-embedded nav bars — replaced by shared SiteHeader on every page. */
+const FIGMA_NAV_IDS = new Set([
+  // home desktop
+  "138:7763",
+  "132:7736",
+  "132:7749",
+  "132:7754",
+  // about desktop
+  "191:9746",
+  "196:9795",
+  "196:9796",
+  "196:9809",
+  "196:9810",
+  // contact desktop
+  "365:8668",
+  "365:8669",
+  "365:8670",
+  "365:8683",
+  "365:8684",
+  // home mobile top bar
+  "224:45",
+  "224:46",
+  // about mobile top bar
+  "365:9031",
+  "365:9044",
+]);
+
+type ViewportMode = "phone" | "tablet" | "desktop";
+
+function cloneSpec(spec: Spec): Spec {
+  const cloned = JSON.parse(JSON.stringify(spec)) as Spec;
+  const walk = (n: Node) => {
+    if (FIGMA_NAV_IDS.has(n.id)) n.o = 0;
+    for (const c of n.c || []) walk(c);
+  };
+  walk(cloned.tree);
+  return cloned;
+}
+
+function patchPhoneSpec(spec: Spec): Spec {
+  const walk = (n: Node) => {
+    // FAQ blocks on phone artboards
+    if (
+      Math.abs(n.w - 372) < 8 &&
+      n.h > 200 &&
+      n.h < 320 &&
+      (n.y || 0) > 1500
+    ) {
+      n.faqInteractive = 1;
+    }
+    for (const id of ["282:3715", "365:9440"]) {
+      if (n.id === id) n.faqInteractive = 1;
+    }
+    for (const c of n.c || []) walk(c);
+  };
+  walk(spec.tree);
+  return spec;
+}
+
+function useViewportMode(): ViewportMode {
+  const [mode, setMode] = useState<ViewportMode>("desktop");
+  useEffect(() => {
+    const phone = window.matchMedia("(max-width: 767px)");
+    const tablet = window.matchMedia("(min-width: 768px) and (max-width: 1279px)");
+    const apply = () => {
+      if (phone.matches) setMode("phone");
+      else if (tablet.matches) setMode("tablet");
+      else setMode("desktop");
+    };
+    apply();
+    phone.addEventListener("change", apply);
+    tablet.addEventListener("change", apply);
+    return () => {
+      phone.removeEventListener("change", apply);
+      tablet.removeEventListener("change", apply);
+    };
+  }, []);
+  return mode;
+}
+
+/**
+ * Match Figma artboards 1:1:
+ * - phone (<768): Figma iPhone frames (402w) for home/about; ContactMobile (no Figma contact phone)
+ * - tablet (768–1279): Figma DESKTOP frames scaled to width (never stretch phone artboard)
+ * - desktop (≥1280): Figma desktop frames
+ */
+export function FigmaScreen({ page }: { page: "home" | "about" | "contact" }) {
+  const mode = useViewportMode();
+  const desktop = useMemo(() => {
+    const spec = page === "home" ? home : page === "about" ? about : contact;
+    return cloneSpec(spec as Spec);
+  }, [page]);
+  const phoneArtboard = useMemo(() => {
+    if (page === "home") return patchPhoneSpec(cloneSpec(mobile as Spec));
+    if (page === "about") return patchPhoneSpec(cloneSpec(aboutMobile as Spec));
+    // Figma has no contact mobile frame — scale desktop contact.
+    return null;
+  }, [page]);
+
+  const spec = useMemo(() => {
+    if (mode === "phone" && phoneArtboard) return phoneArtboard;
+    return desktop;
+  }, [mode, phoneArtboard, desktop]);
+
+  // Figma file has no contact mobile artboard — use stacked UI on phone only.
+  const contactPhone = page === "contact" && mode === "phone";
+
+  return (
+    <div
+      data-viewport={mode}
+      style={{ background: "#F3EFE8", minHeight: "100vh", overflowX: "hidden" }}
+    >
+      <SiteHeader />
+      {contactPhone ? (
+        <ContactMobile />
+      ) : (
+        <ScaledFrame
+          spec={spec}
+          // Slight inset when scaling wide desktop frames on tablet.
+          padX={mode === "tablet" ? 12 : 0}
+        />
+      )}
+    </div>
+  );
+}

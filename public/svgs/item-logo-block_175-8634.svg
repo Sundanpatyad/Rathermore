@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="310" height="144" viewBox="0 0 310 144" fill="none">
+<path d="M0 16 C0 7.1634 7.1634 0 16 0 L294 0 C302.8365 0 310 7.1634 310 16 L310 128 C310 136.8366 302.8365 144 294 144 L16 144 C7.1634 144 0 136.8366 0 128 L0 16 Z" fill="#FFFFFF" transform="matrix(1 0 0 1 0 0)"/>
+<path d="M0 0 L260 0 L260 34 L0 34 L0 0 Z" fill="currentColor" transform="matrix(1 0 0 1 25 55)"/>
+</svg>

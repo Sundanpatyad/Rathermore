@@ -1,0 +1,99 @@
+@import "tailwindcss";
+
+/*
+  Tokens from the local Figma file `rathermore final website (1).fig`
+  (re-exported via scripts/export-fig-frames.mjs).
+*/
+
+:root {
+  --cream: #f3efe8;
+  --ink: #0a0a0a;
+  --black: #000000;
+  --brand: #fc5d01;
+  --cta: #ff4c39;
+  --muted: #737373;
+  --muted-2: #a1a1a1;
+  --ash: #404040;
+  --line: #333333;
+  --white: #ffffff;
+  --footer: #0a0a0a;
+  /* Approximated from the render: pill text, card borders, input fill. */
+  --nav: #1a1a1a;
+  --soft: #e7e1d8;
+  --input: #2a2a2a;
+}
+
+@theme inline {
+  --color-cream: var(--cream);
+  --color-ink: var(--ink);
+  --color-black: var(--black);
+  --color-brand: var(--brand);
+  --color-cta: var(--cta);
+  --color-muted: var(--muted);
+  --color-muted-2: var(--muted-2);
+  --color-ash: var(--ash);
+  --color-line: var(--line);
+  --color-footer: var(--footer);
+  --color-nav: var(--nav);
+  --color-soft: var(--soft);
+  --color-input: var(--input);
+  --font-sans: var(--font-urbanist), ui-sans-serif, system-ui, sans-serif;
+  --font-inter: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  --font-manrope: var(--font-manrope), ui-sans-serif, system-ui, sans-serif;
+  --radius-pill: 1000px;
+  --radius-faq: 24px;
+  --radius-tile: 16px;
+}
+
+html {
+  overflow-x: hidden;
+}
+
+body {
+  margin: 0;
+  background: var(--cream);
+  color: var(--ink);
+  font-family: var(--font-sans);
+  font-weight: 500;
+  overflow-x: hidden;
+}
+
+@keyframes rathermore-marquee {
+  from { transform: translateX(0); }
+  to { transform: translateX(-50%); }
+}
+
+@keyframes rathermore-spin {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
+@keyframes rathermore-spin-from {
+  from { transform: rotate(var(--spin-from, 0deg)); }
+  to { transform: rotate(calc(var(--spin-from, 0deg) + 360deg)); }
+}
+
+::selection {
+  background: #fc5d01;
+  color: #fff;
+}
+
+/* Main content width confirmed in the brief as ~1200. Side inset approximated. */
+.wrap {
+  width: min(1200px, calc(100% - 40px));
+  margin-inline: auto;
+}
+
+.wrap-wide {
+  width: min(1723px, calc(100% - 32px));
+  margin-inline: auto;
+}
+
+@media (min-width: 768px) {
+  .wrap {
+    width: min(1200px, calc(100% - 80px));
+  }
+  .wrap-wide {
+    width: min(1723px, calc(100% - 64px));
+  }
+}

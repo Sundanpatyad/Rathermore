@@ -1,0 +1,4 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="46" height="46" viewBox="0 0 46 46" fill="none">
+<path d="M35 0 L35 -1 L11 -1 L11 0 L11 1 L35 1 L35 0 Z M11 0 L11 -1 C4.3727 -1 -1 4.3727 -1 11 L0 11 L1 11 C1 5.4773 5.4773 1 11 1 L11 0 Z M0 11 L-1 11 L-1 35 L0 35 L1 35 L1 11 L0 11 Z M0 35 L-1 35 C-1 41.6273 4.3727 47 11 47 L11 46 L11 45 C5.4773 45 1 40.5227 1 35 L0 35 Z M11 46 L11 47 L35 47 L35 46 L35 45 L11 45 L11 46 Z M35 46 L35 47 C41.6273 47 47 41.6273 47 35 L46 35 L45 35 C45 40.5227 40.5227 45 35 45 L35 46 Z M46 35 L47 35 L47 11 L46 11 L45 11 L45 35 L46 35 Z M46 11 L47 11 C47 4.3727 41.6273 -1 35 -1 L35 0 L35 1 C40.5227 1 45 5.4773 45 11 L46 11 Z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="miter"/>
+</svg>
