@@ -11,6 +11,7 @@ import { Tabs } from "@/components/ui/Tabs";
 import { Footer } from "@/components/layout/Footer";
 import { ProcessHorizontalPin } from "@/components/home/ProcessHorizontalPin";
 import { ProjectsStickyStack } from "@/components/home/ProjectsStickyStack";
+import { BrandsShaped } from "@/components/about/BrandsShaped";
 import { useState } from "react";
 
 const STATS = [
@@ -173,6 +174,7 @@ export function HomeMobile() {
 
       <ProcessHorizontalPin />
       <ProjectsStickyStack />
+      <BrandsShaped />
 
       {/* FAQ */}
       <section className="bg-cream px-5 py-12">

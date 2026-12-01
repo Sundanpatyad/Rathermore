@@ -1174,6 +1174,23 @@ function cloneSpec(spec: Spec): Spec {
   const cloned = JSON.parse(JSON.stringify(spec)) as Spec;
   const walk = (n: Node) => {
     if (FIGMA_NAV_IDS.has(n.id)) n.o = 0;
+
+    // Keep Brands We Shaped heading visually centered in the artboard.
+    if (n.tx?.includes("Brands We Shaped") && n.ty) {
+      n.ty.ah = "CENTER";
+      n.w = Math.min(spec.w - 48, Math.max(n.w, spec.w * 0.7));
+      n.x = (spec.w - n.w) / 2;
+    }
+    if (n.tx?.trim() === "Why choose us" || n.tx?.includes("Why choose us")) {
+      if (n.ty) n.ty.ah = "CENTER";
+      n.w = Math.min(220, spec.w);
+      n.x = (spec.w - n.w) / 2;
+    }
+    // Center the Brands card grid when it's a wide row that sits off-center.
+    if (n.brandGrid === 1 || (n.w > spec.w * 0.55 && n.h > 300 && n.h < 600 && (n.y || 0) > 4000)) {
+      n.x = Math.max(24, (spec.w - n.w) / 2);
+    }
+
     for (const c of n.c || []) walk(c);
   };
   walk(cloned.tree);

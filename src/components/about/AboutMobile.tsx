@@ -9,6 +9,7 @@ import { ArrowUpRight } from "@/components/ui/Icons";
 import { Accordion } from "@/components/ui/Accordion";
 import { Tabs } from "@/components/ui/Tabs";
 import { Footer } from "@/components/layout/Footer";
+import { BrandsShaped } from "@/components/about/BrandsShaped";
 import { useState } from "react";
 
 const STAT_TILES = [
@@ -115,6 +116,8 @@ export function AboutMobile() {
           ))}
         </div>
       </section>
+
+      <BrandsShaped />
 
       <section className="px-5 pb-12">
         <h2 className="text-center text-[30px] font-bold leading-[1.1]">{people.title}</h2>
