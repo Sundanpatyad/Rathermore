@@ -13,7 +13,7 @@ import { useState } from "react";
 
 const STATS = [
   { value: "10+", label: "Years of Experience" },
-  { value: "50+", label: "Brands Scaled" },
+  { value: "500M+", label: "Impressions Delivered" },
   { value: "220+", label: "Successful Projects" },
 ];
 
@@ -38,13 +38,13 @@ export function HomeMobile() {
 
   return (
     <div className="bg-cream text-ink">
-      {/* Hero meta + wordmark */}
-      <section className="px-4 pt-3">
+      {/* Cream top — matches marketinglab first fold */}
+      <section className="px-4 pt-2">
         <div className="flex items-end justify-between">
-          <p className="text-[15px] font-semibold tracking-tight">2026</p>
-          <p className="text-[15px] font-semibold uppercase tracking-[0.12em]">Agency</p>
+          <p className="text-[18px] font-semibold tracking-tight">©2026</p>
+          <p className="text-[18px] font-semibold uppercase tracking-[0.08em]">Agency</p>
         </div>
-        <div className="relative mt-1 h-[72px] w-full">
+        <div className="relative mt-1 h-[78px] w-full">
           <Image
             src="/images/hero/marketing.png"
             alt="Marketing"
@@ -57,65 +57,65 @@ export function HomeMobile() {
       </section>
 
       {/*
-        Portrait asset is landscape (2048×727). Keep it as a clear wide plate
-        (face readable), then stack stats/CTAs below — not a tall forced crop.
+        Full-bleed image panel with content overlaid (marketinglab mobile).
+        Portrait is landscape — zoom into the face with object-position.
       */}
-      <section className="mt-2 overflow-hidden bg-black text-white">
-        <div className="relative aspect-[16/10] w-full">
-          <Image
-            src={hero.portrait}
-            alt=""
-            fill
-            priority
-            className="object-cover object-[70%_35%]"
-            sizes="100vw"
-          />
-          <div className="absolute inset-0 bg-gradient-to-t from-black/55 via-transparent to-black/10" />
-        </div>
+      <section className="relative mt-1 min-h-[calc(100dvh-168px)] overflow-hidden bg-black text-white">
+        <Image
+          src={hero.portrait}
+          alt=""
+          fill
+          priority
+          className="object-cover object-[72%_38%]"
+          sizes="100vw"
+        />
+        <div className="absolute inset-0 bg-gradient-to-b from-black/45 via-black/25 to-black/70" />
 
-        <div className="space-y-8 px-5 pb-9 pt-7">
-          <div className="space-y-4">
+        <div className="relative flex min-h-[calc(100dvh-168px)] flex-col justify-between px-5 pb-8 pt-10">
+          <div className="space-y-5">
             {STATS.map((stat) => (
               <div key={stat.label}>
                 <p className="font-[family-name:var(--font-urbanist)] text-[28px] font-bold leading-none tracking-[-0.02em]">
                   {stat.value}
                 </p>
-                <p className="mt-1 text-[14px] font-medium text-white/90">{stat.label}</p>
+                <p className="mt-1 text-[15px] font-medium text-white/90">{stat.label}</p>
               </div>
             ))}
           </div>
 
-          <p className="max-w-[320px] text-[15px] font-medium leading-6 text-white/95">
-            Brand strategy, visual identity, digital campaigns and media planning crafted to grow your
-            market share.
-          </p>
-
-          <div className="flex flex-col gap-3">
-            <Link
-              href="/contact"
-              className="inline-flex h-12 w-fit items-center gap-2 rounded-full bg-white px-5 text-[15px] font-semibold text-[#FF4C39]"
-            >
-              Start your project
-              <ArrowUpRight />
-            </Link>
-            <Link
-              href="/contact"
-              className="inline-flex h-12 w-fit items-center gap-2 rounded-full border border-white/80 px-5 text-[15px] font-semibold text-white"
-            >
-              Start your project
-              <ArrowUpRight />
-            </Link>
+          <div className="space-y-5">
+            <p className="max-w-[300px] text-[15px] font-medium leading-6 text-white">
+              Brand strategy, visual identity, digital campaigns, and media planning — crafted to grow
+              your market share
+            </p>
+            <div className="flex flex-col gap-3">
+              <Link
+                href="/contact"
+                className="inline-flex h-12 w-fit items-center gap-2 rounded-full bg-white px-5 text-[15px] font-semibold text-[#FF4C39]"
+              >
+                Start your project
+                <ArrowUpRight />
+              </Link>
+              <Link
+                href="/contact"
+                className="inline-flex h-12 w-fit items-center gap-2 rounded-full border border-white/85 bg-transparent px-5 text-[15px] font-semibold text-white"
+              >
+                Start your project
+                <ArrowUpRight />
+              </Link>
+            </div>
+            <ul className="flex flex-wrap gap-2 pt-1">
+              {["Clarity in positioning", "Performance-Driven Marketing", "Media Planning", "Growth Systems"].map(
+                (pill) => (
+                  <li key={pill}>
+                    <span className="inline-flex h-9 items-center rounded-full border border-white/40 bg-black/20 px-3.5 text-[13px] font-medium backdrop-blur-sm">
+                      {pill}
+                    </span>
+                  </li>
+                ),
+              )}
+            </ul>
           </div>
-
-          <ul className="flex flex-wrap gap-2">
-            {hero.pills.slice(0, 4).map((pill) => (
-              <li key={pill}>
-                <span className="inline-flex h-9 items-center rounded-full border border-white/35 bg-white/5 px-3.5 text-[13px] font-medium">
-                  {pill.replace(/^\//, "")}
-                </span>
-              </li>
-            ))}
-          </ul>
         </div>
       </section>
 
