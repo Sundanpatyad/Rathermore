@@ -61,7 +61,7 @@ export function HomeMobile() {
           alt=""
           fill
           priority
-          className="object-cover object-[26%_30%]"
+          className="object-cover object-[34%_32%]"
           sizes="100vw"
         />
         <div className="absolute inset-0 bg-gradient-to-b from-black/35 via-black/20 to-black/68" />
