@@ -56,60 +56,66 @@ export function HomeMobile() {
         </div>
       </section>
 
-      {/* Full-bleed portrait with stacked content (like marketinglab mobile) */}
-      <section className="relative mt-2 min-h-[560px] overflow-hidden">
-        <Image
-          src={hero.portrait}
-          alt=""
-          fill
-          priority
-          className="object-cover object-[68%_22%]"
-          sizes="100vw"
-        />
-        <div className="absolute inset-0 bg-gradient-to-b from-black/55 via-black/35 to-black/70" />
-        <div className="relative flex min-h-[560px] flex-col justify-between px-5 pb-8 pt-10 text-white">
-          <div className="space-y-5">
+      {/*
+        Portrait asset is landscape (2048×727). Keep it as a clear wide plate
+        (face readable), then stack stats/CTAs below — not a tall forced crop.
+      */}
+      <section className="mt-2 overflow-hidden bg-black text-white">
+        <div className="relative aspect-[16/10] w-full">
+          <Image
+            src={hero.portrait}
+            alt=""
+            fill
+            priority
+            className="object-cover object-[70%_35%]"
+            sizes="100vw"
+          />
+          <div className="absolute inset-0 bg-gradient-to-t from-black/55 via-transparent to-black/10" />
+        </div>
+
+        <div className="space-y-8 px-5 pb-9 pt-7">
+          <div className="space-y-4">
             {STATS.map((stat) => (
               <div key={stat.label}>
                 <p className="font-[family-name:var(--font-urbanist)] text-[28px] font-bold leading-none tracking-[-0.02em]">
                   {stat.value}
                 </p>
-                <p className="mt-1 text-[14px] font-medium text-white/85">{stat.label}</p>
+                <p className="mt-1 text-[14px] font-medium text-white/90">{stat.label}</p>
               </div>
             ))}
           </div>
 
-          <div className="mt-10 space-y-5">
-            <p className="max-w-[320px] text-[15px] font-medium leading-6 text-white/95">
-              Brand strategy, visual identity, digital campaigns and media planning crafted to grow
-              your market share.
-            </p>
-            <div className="flex flex-col gap-3">
-              <Link
-                href="/contact"
-                className="inline-flex h-12 w-fit items-center gap-2 rounded-full bg-white px-5 text-[15px] font-semibold text-[#FF4C39]"
-              >
-                Start your project
-                <ArrowUpRight />
-              </Link>
-              <Link
-                href="/contact"
-                className="inline-flex h-12 w-fit items-center gap-2 rounded-full border border-white/80 px-5 text-[15px] font-semibold text-white"
-              >
-                Start your project
-                <ArrowUpRight />
-              </Link>
-            </div>
-            <ul className="flex flex-wrap gap-2 pt-1">
-              {hero.pills.slice(0, 4).map((pill) => (
-                <li key={pill}>
-                  <span className="inline-flex h-9 items-center rounded-full border border-white/35 bg-black/20 px-3.5 text-[13px] font-medium backdrop-blur-sm">
-                    {pill.replace(/^\//, "")}
-                  </span>
-                </li>
-              ))}
-            </ul>
+          <p className="max-w-[320px] text-[15px] font-medium leading-6 text-white/95">
+            Brand strategy, visual identity, digital campaigns and media planning crafted to grow your
+            market share.
+          </p>
+
+          <div className="flex flex-col gap-3">
+            <Link
+              href="/contact"
+              className="inline-flex h-12 w-fit items-center gap-2 rounded-full bg-white px-5 text-[15px] font-semibold text-[#FF4C39]"
+            >
+              Start your project
+              <ArrowUpRight />
+            </Link>
+            <Link
+              href="/contact"
+              className="inline-flex h-12 w-fit items-center gap-2 rounded-full border border-white/80 px-5 text-[15px] font-semibold text-white"
+            >
+              Start your project
+              <ArrowUpRight />
+            </Link>
           </div>
+
+          <ul className="flex flex-wrap gap-2">
+            {hero.pills.slice(0, 4).map((pill) => (
+              <li key={pill}>
+                <span className="inline-flex h-9 items-center rounded-full border border-white/35 bg-white/5 px-3.5 text-[13px] font-medium">
+                  {pill.replace(/^\//, "")}
+                </span>
+              </li>
+            ))}
+          </ul>
         </div>
       </section>
 
@@ -170,27 +176,29 @@ export function HomeMobile() {
         </div>
       </section>
 
-      {/* Process — full-width stacked cards */}
-      <section className="bg-black px-5 py-12 text-white">
-        <h2 className="text-[34px] font-bold leading-[1.05] tracking-[-0.02em]">{process.title}</h2>
-        <p className="mt-3 max-w-[320px] text-[14px] font-medium leading-5 text-white/70">
-          {process.body}
-        </p>
-        <div className="mt-8 space-y-5">
+      {/* Process — horizontal snap carousel (marketinglab mobile) */}
+      <section className="bg-black py-12 text-white">
+        <div className="px-5">
+          <h2 className="text-[34px] font-bold leading-[1.05] tracking-[-0.02em]">{process.title}</h2>
+          <p className="mt-3 max-w-[320px] text-[14px] font-medium leading-5 text-white/70">
+            {process.body}
+          </p>
+        </div>
+        <div className="mt-8 flex snap-x snap-mandatory gap-4 overflow-x-auto px-5 pb-2 [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
           {process.steps.map((step) => (
             <article
               key={step.n}
-              className="relative h-[280px] overflow-hidden rounded-[22px]"
+              className="relative h-[420px] w-[78vw] max-w-[300px] shrink-0 snap-center overflow-hidden rounded-[24px] border border-white/15"
             >
-              <Image src={step.image} alt="" fill className="object-cover" sizes="400px" />
-              <div className="absolute inset-0 bg-gradient-to-t from-black/75 via-black/25 to-black/20" />
+              <Image src={step.image} alt="" fill className="object-cover" sizes="300px" />
+              <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/25 to-black/10" />
               <div className="absolute inset-0 flex flex-col justify-between p-5">
-                <p className="font-[family-name:var(--font-urbanist)] text-[64px] font-bold leading-none tracking-[-0.04em]">
+                <p className="self-end font-[family-name:var(--font-urbanist)] text-[64px] font-bold leading-none tracking-[-0.04em]">
                   {step.n}
                 </p>
                 <div>
                   <h3 className="text-[22px] font-semibold leading-7">{step.title}</h3>
-                  <p className="mt-2 max-w-[280px] text-[14px] font-medium leading-5 text-white/90">
+                  <p className="mt-2 max-w-[240px] text-[14px] font-medium leading-5 text-white/90">
                     {step.text}
                   </p>
                 </div>

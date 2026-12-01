@@ -14,7 +14,7 @@ export function Tabs({
   onChange: (id: string) => void;
 }) {
   return (
-    <div className="flex flex-wrap items-center justify-center gap-2">
+    <div className="flex items-center gap-2 overflow-x-auto [-ms-overflow-style:none] [scrollbar-width:none] md:flex-wrap md:justify-center md:overflow-visible [&::-webkit-scrollbar]:hidden">
       {tabs.map((tab) => {
         const on = tab.id === active;
         return (
@@ -22,7 +22,7 @@ export function Tabs({
             key={tab.id}
             type="button"
             onClick={() => onChange(tab.id)}
-            className={`h-11 rounded-pill px-5 font-manrope text-[15px] font-semibold leading-6 transition-colors ${
+            className={`h-11 shrink-0 rounded-pill px-5 font-manrope text-[15px] font-semibold leading-6 transition-colors ${
               on ? "bg-ink text-white" : "bg-white text-ink hover:bg-soft"
             }`}
           >
