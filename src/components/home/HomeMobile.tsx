@@ -53,7 +53,7 @@ export function HomeMobile() {
 
       {/*
         Full-bleed image panel with content overlaid (marketinglab mobile).
-        Portrait is landscape — zoom into the face with object-position.
+        Portrait is landscape — mild crop so the face stays visible on the right.
       */}
       <section className="relative mt-1 min-h-[calc(100dvh-168px)] overflow-hidden bg-black text-white">
         <Image
@@ -61,10 +61,10 @@ export function HomeMobile() {
           alt=""
           fill
           priority
-          className="object-cover object-[72%_38%]"
+          className="object-cover object-[26%_30%]"
           sizes="100vw"
         />
-        <div className="absolute inset-0 bg-gradient-to-b from-black/45 via-black/25 to-black/70" />
+        <div className="absolute inset-0 bg-gradient-to-b from-black/35 via-black/20 to-black/68" />
 
         <div className="relative flex min-h-[calc(100dvh-168px)] flex-col justify-between px-5 pb-8 pt-10">
           <div className="space-y-5">
