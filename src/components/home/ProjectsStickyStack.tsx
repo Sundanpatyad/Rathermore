@@ -1,0 +1,130 @@
+"use client";
+
+import Image from "next/image";
+import { useEffect, useRef } from "react";
+import { projects } from "@/data/home";
+
+const HEADER = 64;
+
+const PROJECT_IMAGES = [
+  "/images/projects/terrace.jpg",
+  "/images/projects/emus-portrait.jpg",
+  "/images/projects/depth-of-light.jpg",
+  "/images/projects/whispering-forest.png",
+];
+
+/**
+ * Framer-style projects: full-screen panels stack on top of each other while scrolling.
+ * JS-fixed pin (not CSS sticky) for overflow-x / Lenis compatibility.
+ */
+export function ProjectsStickyStack() {
+  const sectionRef = useRef<HTMLElement>(null);
+  const cardRefs = useRef<(HTMLElement | null)[]>([]);
+
+  useEffect(() => {
+    let raf = 0;
+    let running = true;
+
+    const sync = () => {
+      const section = sectionRef.current;
+      if (!section) return;
+
+      const viewH = window.innerHeight - HEADER;
+      const cards = cardRefs.current.filter(Boolean) as HTMLElement[];
+      if (!cards.length) return;
+
+      // Title block height (first child)
+      const titleBlock = section.firstElementChild as HTMLElement | null;
+      const titleH = titleBlock?.offsetHeight || 0;
+
+      cards.forEach((card, i) => {
+        const slotTop = titleH + i * viewH;
+        const slotBottom = titleH + (i + 1) * viewH;
+        const sectionTop = section.getBoundingClientRect().top + window.scrollY;
+        const scrollY = window.scrollY;
+
+        // Absolute slot inside section for document flow feel
+        const pinStart = sectionTop + slotTop - HEADER;
+        const pinEnd = sectionTop + slotBottom - HEADER;
+
+        if (scrollY < pinStart) {
+          card.style.position = "absolute";
+          card.style.top = `${slotTop}px`;
+          card.style.height = `${viewH}px`;
+        } else if (scrollY >= pinEnd) {
+          card.style.position = "absolute";
+          card.style.top = `${slotBottom - viewH}px`;
+          card.style.height = `${viewH}px`;
+        } else {
+          card.style.position = "fixed";
+          card.style.top = `${HEADER}px`;
+          card.style.height = `${viewH}px`;
+        }
+
+        card.style.left = "0";
+        card.style.right = "0";
+        card.style.zIndex = String(i + 1);
+      });
+    };
+
+    const loop = () => {
+      if (!running) return;
+      sync();
+      raf = window.requestAnimationFrame(loop);
+    };
+    raf = window.requestAnimationFrame(loop);
+
+    return () => {
+      running = false;
+      window.cancelAnimationFrame(raf);
+    };
+  }, []);
+
+  const viewSlots = projects.items.length;
+
+  return (
+    <section
+      ref={sectionRef}
+      className="relative bg-black text-white"
+      style={{
+        // title + one full viewport per project
+        minHeight: `calc(${viewSlots} * (100dvh - ${HEADER}px) + 140px)`,
+      }}
+    >
+      <div className="relative z-0 px-5 pb-6 pt-10">
+        <p className="text-[13px] font-medium tracking-wide text-white/60">{projects.eyebrow}</p>
+        <h2 className="mt-2 text-[40px] font-bold leading-[1.05] tracking-[-0.03em]">
+          {projects.title}
+        </h2>
+      </div>
+
+      {projects.items.map((project, i) => (
+        <article
+          key={project.title}
+          ref={(el) => {
+            cardRefs.current[i] = el;
+          }}
+          className="overflow-hidden bg-black"
+          style={{ position: "absolute", top: 140 + i * 700, left: 0, right: 0, height: 700 }}
+        >
+          <Image
+            src={PROJECT_IMAGES[i] ?? PROJECT_IMAGES[0]}
+            alt=""
+            fill
+            className="object-cover"
+            sizes="100vw"
+          />
+          <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/25 to-black/30" />
+          <div className="absolute inset-x-0 bottom-0 p-6 pb-10">
+            <h3 className="text-[36px] font-semibold leading-tight tracking-[-0.02em]">
+              {project.title}
+            </h3>
+            <p className="mt-2 text-[15px] font-medium text-white/80">
+              {project.year} · {project.services.join(" · ")}
+            </p>
+          </div>
+        </article>
+      ))}
+    </section>
+  );
+}

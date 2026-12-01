@@ -3,12 +3,14 @@
 import Image from "next/image";
 import Link from "next/link";
 import { motion } from "framer-motion";
-import { clients, cta, faq, hero, process, projects } from "@/data/home";
+import { clients, cta, faq, hero } from "@/data/home";
 import { ticker } from "@/data/site";
 import { ArrowUpRight, Diamond } from "@/components/ui/Icons";
 import { Accordion } from "@/components/ui/Accordion";
 import { Tabs } from "@/components/ui/Tabs";
 import { Footer } from "@/components/layout/Footer";
+import { ProcessHorizontalPin } from "@/components/home/ProcessHorizontalPin";
+import { ProjectsStickyStack } from "@/components/home/ProjectsStickyStack";
 import { useState } from "react";
 
 const STATS = [
@@ -18,13 +20,6 @@ const STATS = [
 ];
 
 const CLIENT_LOGOS = Array.from({ length: 8 });
-
-const PROJECT_IMAGES = [
-  "/images/projects/terrace.jpg",
-  "/images/projects/emus-portrait.jpg",
-  "/images/projects/depth-of-light.jpg",
-  "/images/projects/whispering-forest.png",
-];
 
 /**
  * Phone home — marketinglab.framer.ai style stacked layout.
@@ -176,67 +171,8 @@ export function HomeMobile() {
         </div>
       </section>
 
-      {/* Process — horizontal snap carousel (marketinglab mobile) */}
-      <section className="bg-black py-12 text-white">
-        <div className="px-5">
-          <h2 className="text-[34px] font-bold leading-[1.05] tracking-[-0.02em]">{process.title}</h2>
-          <p className="mt-3 max-w-[320px] text-[14px] font-medium leading-5 text-white/70">
-            {process.body}
-          </p>
-        </div>
-        <div className="mt-8 flex snap-x snap-mandatory gap-4 overflow-x-auto px-5 pb-2 [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
-          {process.steps.map((step) => (
-            <article
-              key={step.n}
-              className="relative h-[420px] w-[78vw] max-w-[300px] shrink-0 snap-center overflow-hidden rounded-[24px] border border-white/15"
-            >
-              <Image src={step.image} alt="" fill className="object-cover" sizes="300px" />
-              <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/25 to-black/10" />
-              <div className="absolute inset-0 flex flex-col justify-between p-5">
-                <p className="self-end font-[family-name:var(--font-urbanist)] text-[64px] font-bold leading-none tracking-[-0.04em]">
-                  {step.n}
-                </p>
-                <div>
-                  <h3 className="text-[22px] font-semibold leading-7">{step.title}</h3>
-                  <p className="mt-2 max-w-[240px] text-[14px] font-medium leading-5 text-white/90">
-                    {step.text}
-                  </p>
-                </div>
-              </div>
-            </article>
-          ))}
-        </div>
-      </section>
-
-      {/* Projects */}
-      <section className="bg-black px-5 pb-12 pt-4 text-white">
-        <p className="text-[13px] font-medium tracking-wide text-white/60">{projects.eyebrow}</p>
-        <h2 className="mt-2 text-[40px] font-bold leading-[1.05] tracking-[-0.03em]">
-          {projects.title}
-        </h2>
-        <div className="mt-8 space-y-6">
-          {projects.items.map((project, i) => (
-            <article key={project.title} className="overflow-hidden rounded-[20px]">
-              <div className="relative h-[220px]">
-                <Image
-                  src={PROJECT_IMAGES[i] ?? PROJECT_IMAGES[0]}
-                  alt=""
-                  fill
-                  className="object-cover"
-                  sizes="400px"
-                />
-                <div className="absolute inset-0 bg-gradient-to-t from-black/70 to-transparent" />
-                <div className="absolute inset-x-0 bottom-0 p-4">
-                  <h3 className="text-[24px] font-semibold">{project.title}</h3>
-                  <p className="mt-1 text-[13px] text-white/75">
-                    {project.year} · {project.services.join(" · ")}
-                  </p>
-                </div>
-              </div>
-            </article>
-          ))}
-        </div>
-      </section>
+      <ProcessHorizontalPin />
+      <ProjectsStickyStack />
 
       {/* FAQ */}
       <section className="bg-cream px-5 py-12">

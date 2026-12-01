@@ -1230,7 +1230,7 @@ export function FigmaScreen({ page }: { page: "home" | "about" | "contact" }) {
     return (
       <div
         data-viewport={mode}
-        style={{ background: "#F3EFE8", minHeight: "100vh", overflowX: "hidden" }}
+        style={{ background: "#F3EFE8", minHeight: "100vh" }}
       >
         <SiteHeader />
         {page === "home" ? <HomeMobile /> : null}
