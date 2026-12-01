@@ -7,7 +7,7 @@ import { Reveal } from "@/components/ui/Reveal";
 import { Tabs } from "@/components/ui/Tabs";
 
 export function Faq() {
-  const [tab, setTab] = useState(faq.tabs[0].id);
+  const [tab, setTab] = useState<string>(faq.tabs[0].id);
   const current = faq.tabs.find((item) => item.id === tab) ?? faq.tabs[0];
   const [openIndex, setOpenIndex] = useState<number | null>(0);
 

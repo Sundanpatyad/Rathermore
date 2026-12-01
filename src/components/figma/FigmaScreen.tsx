@@ -231,7 +231,9 @@ function ProcessPinSection({ node, px, py }: { node: Node; px: number; py: numbe
     };
   }, [node.h, node.y, lastTravel, stickyLocalY]);
 
-  const cardIndex = new Map(PROCESS_CARD_GROUPS.map((c, i) => [c.id, i]));
+  const cardIndex = new Map<string, number>(
+    PROCESS_CARD_GROUPS.map((c, i) => [c.id, i]),
+  );
 
   return (
     <div

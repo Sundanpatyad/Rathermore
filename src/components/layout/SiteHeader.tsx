@@ -43,7 +43,10 @@ export function SiteHeader() {
 
   return (
     <header
-      className={`sticky top-0 z-[60] bg-[#F3EFE8]/scrolled ? " shadow-[0_1px_0_rgba(10,10,10,0.08)]" : ""}`}
+      className={[
+        "sticky top-0 z-[60] bg-[#F3EFE8]",
+        scrolled ? "shadow-[0_1px_0_rgba(10,10,10,0.08)]" : "",
+      ].join(" ")}
     >
       <div className="mx-auto flex h-16 w-full max-w-[1901px] items-center justify-between gap-4 px-4 sm:h-[72px] sm:px-6 md:h-[80px] md:gap-6 md:px-10 lg:h-[88px] lg:px-[100px]">
         <Link href="/" className="relative block shrink-0" aria-label="Rathermore home">
