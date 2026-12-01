@@ -34,12 +34,12 @@ export function HomeMobile() {
   return (
     <div className="bg-cream text-ink">
       {/* Cream top — matches marketinglab first fold */}
-      <section className="px-4 pt-2">
+      <section className="px-4 pb-3 pt-2">
         <div className="flex items-end justify-between">
           <p className="text-[18px] font-semibold tracking-tight">©2026</p>
           <p className="text-[18px] font-semibold uppercase tracking-[0.08em]">Agency</p>
         </div>
-        <div className="relative mt-1 h-[78px] w-full">
+        <div className="relative mt-2 h-[72px] w-full">
           <Image
             src="/images/hero/marketing.png"
             alt="Marketing"
@@ -53,9 +53,9 @@ export function HomeMobile() {
 
       {/*
         Full-bleed image panel with content overlaid (marketinglab mobile).
-        Portrait is landscape — mild crop so the face stays visible on the right.
+        Hero copy stays left-aligned so the face/readability stay clean.
       */}
-      <section className="relative mt-1 min-h-[calc(100dvh-168px)] overflow-hidden bg-black text-white">
+      <section className="relative min-h-[calc(100dvh-180px)] overflow-hidden bg-black text-white">
         <Image
           src={hero.portrait}
           alt=""
@@ -64,26 +64,26 @@ export function HomeMobile() {
           className="object-cover object-[34%_32%]"
           sizes="100vw"
         />
-        <div className="absolute inset-0 bg-gradient-to-b from-black/35 via-black/20 to-black/68" />
+        <div className="absolute inset-0 bg-gradient-to-b from-black/40 via-black/25 to-black/72" />
 
-        <div className="relative flex min-h-[calc(100dvh-168px)] flex-col items-center justify-between px-5 pb-8 pt-10 text-center">
-          <div className="space-y-5">
+        <div className="relative flex min-h-[calc(100dvh-180px)] flex-col justify-between px-5 pb-8 pt-10 text-left">
+          <div className="space-y-4">
             {STATS.map((stat) => (
               <div key={stat.label}>
                 <p className="font-[family-name:var(--font-urbanist)] text-[28px] font-bold leading-none tracking-[-0.02em]">
                   {stat.value}
                 </p>
-                <p className="mt-1 text-[15px] font-medium text-white/90">{stat.label}</p>
+                <p className="mt-1 text-[14px] font-medium text-white/90">{stat.label}</p>
               </div>
             ))}
           </div>
 
-          <div className="flex w-full flex-col items-center space-y-5">
-            <p className="mx-auto max-w-[320px] text-[15px] font-medium leading-6 text-white">
+          <div className="space-y-4">
+            <p className="max-w-[300px] text-[15px] font-medium leading-6 text-white">
               Brand strategy, visual identity, digital campaigns, and media planning — crafted to grow
               your market share
             </p>
-            <div className="flex flex-col items-center gap-3">
+            <div className="flex flex-col items-start gap-3">
               <Link
                 href="/contact"
                 className="inline-flex h-12 items-center gap-2 rounded-full bg-white px-5 text-[15px] font-semibold text-[#FF4C39]"
@@ -99,11 +99,11 @@ export function HomeMobile() {
                 <ArrowUpRight />
               </Link>
             </div>
-            <ul className="flex flex-wrap justify-center gap-2 pt-1">
+            <ul className="flex flex-col items-start gap-2 pt-1">
               {["Clarity in positioning", "Performance-Driven Marketing", "Media Planning", "Growth Systems"].map(
                 (pill) => (
                   <li key={pill}>
-                    <span className="inline-flex h-9 items-center rounded-full border border-white/40 bg-black/20 px-3.5 text-[13px] font-medium backdrop-blur-sm">
+                    <span className="inline-flex h-9 items-center rounded-full border border-white/40 bg-black/25 px-3.5 text-[13px] font-medium backdrop-blur-sm">
                       {pill}
                     </span>
                   </li>

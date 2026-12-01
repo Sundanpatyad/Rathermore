@@ -30,17 +30,14 @@ export function ProcessHorizontalPin() {
       const travel = Math.max(section.offsetHeight - window.innerHeight, 1);
 
       if (rect.top > HEADER) {
-        // Before pin
         pin.style.position = "absolute";
         pin.style.top = "0";
         pin.style.bottom = "auto";
       } else if (rect.bottom < window.innerHeight) {
-        // After pin — stick to section end
         pin.style.position = "absolute";
         pin.style.top = `${section.offsetHeight - viewH}px`;
         pin.style.bottom = "auto";
       } else {
-        // Pinned
         pin.style.position = "fixed";
         pin.style.top = `${HEADER}px`;
         pin.style.bottom = "auto";
@@ -50,8 +47,12 @@ export function ProcessHorizontalPin() {
       pin.style.right = "0";
       pin.style.height = `${viewH}px`;
 
-      const progress = Math.min(1, Math.max(0, (HEADER - rect.top) / travel));
-      const maxX = Math.max(track.scrollWidth - window.innerWidth + 20, 0);
+      // Only scrub once the section is actually pinned
+      const progress =
+        rect.top >= HEADER
+          ? 0
+          : Math.min(1, Math.max(0, (HEADER - rect.top) / travel));
+      const maxX = Math.max(track.scrollWidth - window.innerWidth, 0);
       track.style.transform = `translate3d(${-progress * maxX}px, 0, 0)`;
     };
 
@@ -91,21 +92,21 @@ export function ProcessHorizontalPin() {
         </div>
 
         <div className="mt-8 overflow-hidden">
-          <div ref={trackRef} className="flex w-max gap-4 px-5 will-change-transform">
+          <div ref={trackRef} className="flex w-max gap-4 will-change-transform" style={{ paddingLeft: 20, paddingRight: 20 }}>
             {process.steps.map((step) => (
               <article
                 key={step.n}
-                className="relative h-[min(52vh,420px)] w-[78vw] max-w-[300px] shrink-0 overflow-hidden rounded-[24px] border border-white/15"
+                className="relative h-[min(52vh,400px)] w-[min(78vw,300px)] shrink-0 overflow-hidden rounded-[24px] border border-white/15"
               >
                 <Image src={step.image} alt="" fill className="object-cover" sizes="300px" />
                 <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/25 to-black/10" />
-                <div className="absolute inset-0 flex flex-col justify-between p-5">
-                  <p className="self-end font-[family-name:var(--font-urbanist)] text-[64px] font-bold leading-none tracking-[-0.04em]">
+                <div className="absolute inset-0 flex flex-col justify-between p-5 text-center">
+                  <p className="font-[family-name:var(--font-urbanist)] text-[56px] font-bold leading-none tracking-[-0.04em]">
                     {step.n}
                   </p>
                   <div>
                     <h3 className="text-[22px] font-semibold leading-7">{step.title}</h3>
-                    <p className="mt-2 max-w-[240px] text-[14px] font-medium leading-5 text-white/90">
+                    <p className="mx-auto mt-2 max-w-[240px] text-[14px] font-medium leading-5 text-white/90">
                       {step.text}
                     </p>
                   </div>
