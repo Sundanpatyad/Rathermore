@@ -11,11 +11,11 @@ import {
 } from "react";
 import home from "@/data/frames/home.v3.json";
 import about from "@/data/frames/about.v9.json";
-import aboutMobile from "@/data/frames/about.mobile.json";
 import contact from "@/data/frames/contact.v2.json";
 import { SiteHeader } from "@/components/layout/SiteHeader";
 import { ContactMobile } from "@/components/contact/ContactMobile";
-import mobile from "@/data/frames/mobile.json";
+import { HomeMobile } from "@/components/home/HomeMobile";
+import { AboutMobile } from "@/components/about/AboutMobile";
 import webpFills from "@/data/webp-fills.json";
 import { brandCards } from "@/data/brand-cards";
 import { faqContent } from "@/data/faq";
@@ -1180,28 +1180,8 @@ function cloneSpec(spec: Spec): Spec {
   return cloned;
 }
 
-function patchPhoneSpec(spec: Spec): Spec {
-  const walk = (n: Node) => {
-    // FAQ blocks on phone artboards
-    if (
-      Math.abs(n.w - 372) < 8 &&
-      n.h > 200 &&
-      n.h < 320 &&
-      (n.y || 0) > 1500
-    ) {
-      n.faqInteractive = 1;
-    }
-    for (const id of ["282:3715", "365:9440"]) {
-      if (n.id === id) n.faqInteractive = 1;
-    }
-    for (const c of n.c || []) walk(c);
-  };
-  walk(spec.tree);
-  return spec;
-}
-
-function useViewportMode(): ViewportMode {
-  const [mode, setMode] = useState<ViewportMode>("desktop");
+function useViewportMode(): ViewportMode | null {
+  const [mode, setMode] = useState<ViewportMode | null>(null);
   useEffect(() => {
     const phone = window.matchMedia("(max-width: 767px)");
     const tablet = window.matchMedia("(min-width: 768px) and (max-width: 1279px)");
@@ -1222,10 +1202,10 @@ function useViewportMode(): ViewportMode {
 }
 
 /**
- * Match Figma artboards 1:1:
- * - phone (<768): Figma iPhone frames (402w) for home/about; ContactMobile (no Figma contact phone)
- * - tablet (768–1279): Figma DESKTOP frames scaled to width (never stretch phone artboard)
- * - desktop (≥1280): Figma desktop frames
+ * Viewport strategy:
+ * - phone (<768): stacked React mobile layouts (marketinglab-quality type/spacing)
+ * - tablet (768–1279): Figma DESKTOP frames scaled to width
+ * - desktop (≥1280): Figma desktop frames 1:1
  */
 export function FigmaScreen({ page }: { page: "home" | "about" | "contact" }) {
   const mode = useViewportMode();
@@ -1233,20 +1213,32 @@ export function FigmaScreen({ page }: { page: "home" | "about" | "contact" }) {
     const spec = page === "home" ? home : page === "about" ? about : contact;
     return cloneSpec(spec as Spec);
   }, [page]);
-  const phoneArtboard = useMemo(() => {
-    if (page === "home") return patchPhoneSpec(cloneSpec(mobile as Spec));
-    if (page === "about") return patchPhoneSpec(cloneSpec(aboutMobile as Spec));
-    // Figma has no contact mobile frame — scale desktop contact.
-    return null;
-  }, [page]);
 
-  const spec = useMemo(() => {
-    if (mode === "phone" && phoneArtboard) return phoneArtboard;
-    return desktop;
-  }, [mode, phoneArtboard, desktop]);
+  // Avoid desktop ScaledFrame flash on phones before matchMedia runs.
+  if (!mode) {
+    return (
+      <div
+        data-viewport="pending"
+        style={{ background: "#F3EFE8", minHeight: "100vh", overflowX: "hidden" }}
+      >
+        <SiteHeader />
+      </div>
+    );
+  }
 
-  // Figma file has no contact mobile artboard — use stacked UI on phone only.
-  const contactPhone = page === "contact" && mode === "phone";
+  if (mode === "phone") {
+    return (
+      <div
+        data-viewport={mode}
+        style={{ background: "#F3EFE8", minHeight: "100vh", overflowX: "hidden" }}
+      >
+        <SiteHeader />
+        {page === "home" ? <HomeMobile /> : null}
+        {page === "about" ? <AboutMobile /> : null}
+        {page === "contact" ? <ContactMobile /> : null}
+      </div>
+    );
+  }
 
   return (
     <div
@@ -1254,15 +1246,11 @@ export function FigmaScreen({ page }: { page: "home" | "about" | "contact" }) {
       style={{ background: "#F3EFE8", minHeight: "100vh", overflowX: "hidden" }}
     >
       <SiteHeader />
-      {contactPhone ? (
-        <ContactMobile />
-      ) : (
-        <ScaledFrame
-          spec={spec}
-          // Slight inset when scaling wide desktop frames on tablet.
-          padX={mode === "tablet" ? 12 : 0}
-        />
-      )}
+      <ScaledFrame
+        spec={desktop}
+        // Slight inset when scaling wide desktop frames on tablet.
+        padX={mode === "tablet" ? 12 : 0}
+      />
     </div>
   );
 }
