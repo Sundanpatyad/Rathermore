@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Inter, Manrope, Urbanist } from "next/font/google";
 import { SmoothScroll } from "@/components/SmoothScroll";
+import { FluidCursor } from "@/components/FluidCursor";
 import "./globals.css";
 
 const urbanist = Urbanist({
@@ -40,7 +41,10 @@ export default function RootLayout({
       <body
         className={`${urbanist.variable} ${inter.variable} ${manrope.variable} antialiased`}
       >
-        <SmoothScroll>{children}</SmoothScroll>
+        <SmoothScroll>
+          <FluidCursor />
+          {children}
+        </SmoothScroll>
       </body>
     </html>
   );

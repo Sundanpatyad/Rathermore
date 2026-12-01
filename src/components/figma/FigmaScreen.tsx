@@ -162,6 +162,17 @@ function imageFillStyle(fill: Fill): CSSProperties {
   };
 }
 
+function getMarqueeContentWidth(node: Node): number {
+  const children = node.c || [];
+  if (children.length === 0) return node.w;
+  const sorted = [...children].sort((a, b) => a.x - b.x);
+  const startOffset = sorted[0].x - node.x;
+  const maxRight = Math.max(...sorted.map((c) => c.x - node.x + c.w), 0);
+  const firstGap = sorted.length >= 2 ? sorted[1].x - (sorted[0].x + sorted[0].w) : 0;
+  const trailingGap = firstGap > 0 ? firstGap : 0;
+  return Math.max(node.w, maxRight + trailingGap - startOffset);
+}
+
 function isBrandCard(node: Node) {
   return Math.abs(node.w - 218.33) < 2 && Math.abs(node.h - 220) < 2 && (node.c?.length ?? 0) > 0;
 }
@@ -932,9 +943,7 @@ function NodeView({
     style.borderWidth = node.s.w;
     style.borderColor = node.s.hex;
   }
-  const marqueeContentW = node.marquee
-    ? Math.max(node.w, ...(node.c || []).map((c) => c.x - node.x + c.w), 0)
-    : 0;
+  const marqueeContentW = node.marquee ? getMarqueeContentWidth(node) : 0;
   if (node.marquee) {
     // Clip to artboard / frame width; the animated track carries the full strip.
     style.width = Math.min(node.w, 1920);
@@ -947,26 +956,26 @@ function NodeView({
 
   const textStyle: CSSProperties | undefined = ty
     ? {
-        display: ty.av === "CENTER" || ty.ah === "CENTER" ? "flex" : "block",
-        alignItems: ty.av === "CENTER" ? "center" : undefined,
-        justifyContent:
-          ty.ah === "CENTER" ? "center" : ty.ah === "RIGHT" ? "flex-end" : ty.ah === "LEFT" ? "flex-start" : undefined,
-        textAlign: ty.ah === "CENTER" ? "center" : ty.ah === "RIGHT" ? "right" : ty.ah === "LEFT" ? "left" : undefined,
-        width: "100%",
-        height: "100%",
-        margin: 0,
-        color: ty.c,
-        fontFamily: fontVar[ty.ff] || ty.ff,
-        fontWeight: ty.fw,
-        fontSize: ty.fs,
-        lineHeight: `${ty.lh}px`,
-        letterSpacing: `${ty.ls}px`,
-        fontStyle: ty.it ? "italic" : "normal",
-        textTransform:
-          ty.tc === "UPPER" ? "uppercase" : ty.tc === "LOWER" ? "lowercase" : ty.tc === "TITLE" ? "capitalize" : "none",
-        // Figma single-line boxes (height ≈ line-height) must not wrap.
-        whiteSpace: ty.lh > 0 && node.h <= ty.lh * 1.35 ? "nowrap" : "pre-wrap",
-      }
+      display: ty.av === "CENTER" || ty.ah === "CENTER" ? "flex" : "block",
+      alignItems: ty.av === "CENTER" ? "center" : undefined,
+      justifyContent:
+        ty.ah === "CENTER" ? "center" : ty.ah === "RIGHT" ? "flex-end" : ty.ah === "LEFT" ? "flex-start" : undefined,
+      textAlign: ty.ah === "CENTER" ? "center" : ty.ah === "RIGHT" ? "right" : ty.ah === "LEFT" ? "left" : undefined,
+      width: "100%",
+      height: "100%",
+      margin: 0,
+      color: ty.c,
+      fontFamily: fontVar[ty.ff] || ty.ff,
+      fontWeight: ty.fw,
+      fontSize: ty.fs,
+      lineHeight: `${ty.lh}px`,
+      letterSpacing: `${ty.ls}px`,
+      fontStyle: ty.it ? "italic" : "normal",
+      textTransform:
+        ty.tc === "UPPER" ? "uppercase" : ty.tc === "LOWER" ? "lowercase" : ty.tc === "TITLE" ? "capitalize" : "none",
+      // Figma single-line boxes (height ≈ line-height) must not wrap.
+      whiteSpace: ty.lh > 0 && node.h <= ty.lh * 1.35 ? "nowrap" : "pre-wrap",
+    }
     : undefined;
 
   const kidsInner = (
@@ -1094,15 +1103,15 @@ function NodeView({
 
   const interactiveProps = isCta
     ? {
-        onMouseEnter: (e: MouseEvent<HTMLElement>) => {
-          e.currentTarget.style.transform = `${node.rot ? `rotate(${node.rot}rad) ` : ""}scale(1.03)`;
-          e.currentTarget.style.filter = "brightness(1.06)";
-        },
-        onMouseLeave: (e: MouseEvent<HTMLElement>) => {
-          e.currentTarget.style.transform = node.rot ? `rotate(${node.rot}rad)` : "";
-          e.currentTarget.style.filter = "";
-        },
-      }
+      onMouseEnter: (e: MouseEvent<HTMLElement>) => {
+        e.currentTarget.style.transform = `${node.rot ? `rotate(${node.rot}rad) ` : ""}scale(1.03)`;
+        e.currentTarget.style.filter = "brightness(1.06)";
+      },
+      onMouseLeave: (e: MouseEvent<HTMLElement>) => {
+        e.currentTarget.style.transform = node.rot ? `rotate(${node.rot}rad)` : "";
+        e.currentTarget.style.filter = "";
+      },
+    }
     : {};
 
   const shellStyle: CSSProperties = shouldReveal ? { ...style, left: 0, top: 0 } : style;
@@ -1183,10 +1192,8 @@ function ScaledFrame({ spec, padX = 0 }: { spec: Spec; padX?: number }) {
   );
 }
 
-/** CTA / ornament sculptures that should rotate in place. */
+/** CTA / ornament sculptures that should rotate in place (keep Contact photos static). */
 const SPIN_NODE_IDS = new Set([
-  "365:8955", // home / about / contact red sculpture
-  "365:7944", // contact sculpture
   "191:9653", // about spin ornament (already flagged in JSON; keep for safety)
 ]);
 
@@ -1219,11 +1226,28 @@ const FIGMA_NAV_IDS = new Set([
 
 type ViewportMode = "phone" | "tablet" | "desktop";
 
+function hasMarqueeDescendant(node: Node): boolean {
+  for (const child of node.c || []) {
+    if (child.marquee || hasMarqueeDescendant(child)) return true;
+  }
+  return false;
+}
+
 function cloneSpec(spec: Spec): Spec {
   const cloned = JSON.parse(JSON.stringify(spec)) as Spec;
   const walk = (n: Node) => {
     if (FIGMA_NAV_IDS.has(n.id)) n.o = 0;
     if (SPIN_NODE_IDS.has(n.id)) n.spin = 1;
+
+    // Avoid double-scrolling when both a wrapper and its inner strip are marked marquee,
+    // and anchor negatively-offset Figma marquee strips to the full artboard width.
+    if (n.marquee && hasMarqueeDescendant(n)) {
+      delete n.marquee;
+    }
+    if (n.marquee && n.x < 0) {
+      n.x = 0;
+      n.w = spec.w;
+    }
 
     // Keep Brands We Shaped heading visually centered in the artboard.
     if (n.tx?.includes("Brands We Shaped") && n.ty) {
