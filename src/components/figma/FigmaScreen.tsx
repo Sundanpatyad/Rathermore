@@ -284,12 +284,14 @@ function ProcessPinSection({ node, px, py }: { node: Node; px: number; py: numbe
 
 const OFFER_TITLE_ID = "309:6280";
 const OFFER_CARD_IDS = ["309:6355", "321:6437", "321:6458", "321:6479", "321:6500"] as const;
+const OFFER_DOTS_SRC = fillSrc("83286cad2a0db67080db942991b4af854cbb6114.png");
 
 /**
- * “What we offer”: black title panel pins; service cards scroll up over it.
- * (Framer-style cover — cards sit above the pinned panel in z-order.)
+ * “What we offer”: dotted title panel pins full-screen; only service cards rise.
+ * (Framer-style cover — pin counter-scrolls inside ScaledFrame; cards stay natural.)
  */
 function OfferPinSection({ node, px, py }: { node: Node; px: number; py: number }) {
+  const shellRef = useRef<HTMLDivElement>(null);
   const titleRef = useRef<HTMLDivElement>(null);
   const titleNode = (node.c || []).find((c) => c.id === OFFER_TITLE_ID);
   const cardNodes = (node.c || []).filter((c) => (OFFER_CARD_IDS as readonly string[]).includes(c.id));
@@ -302,21 +304,34 @@ function OfferPinSection({ node, px, py }: { node: Node; px: number; py: number 
     let running = true;
 
     const sync = () => {
+      const shell = shellRef.current;
       const title = titleRef.current;
       const root = document.querySelector<HTMLElement>("[data-frame-root]");
-      if (!title || !root || !titleNode) return;
+      if (!shell || !title || !root) return;
 
       const designW = parseFloat(root.style.width) || 1920;
       const scale = root.getBoundingClientRect().width / designW;
       if (!scale) return;
 
-      const scrollDesign = window.scrollY / scale;
+      // Full viewport height in design space — pin stays edge-to-edge while held.
       const vhDesign = window.innerHeight / scale;
-      // Hold the title until cards have covered it and the section is nearly done.
-      const maxOffset = Math.max(node.h - Math.min(vhDesign, titleNode.h), 1);
-      const offset = Math.min(Math.max(scrollDesign - node.y, 0), maxOffset);
-      title.style.transform = offset > 0.5 ? `translate3d(0, ${offset}px, 0)` : "none";
+      const artH = titleNode?.h ?? 1200;
+      const pinH = Math.max(vhDesign, artH);
+      const maxOffset = Math.max(node.h - pinH, 1);
+
+      // Rect-based: accounts for SiteHeader / frame offset (scrollY - node.y does not).
+      const shellTop = shell.getBoundingClientRect().top;
+      const offset = Math.min(Math.max(-shellTop / scale, 0), maxOffset);
+
+      title.style.height = `${pinH}px`;
+      title.style.transform = offset > 0.01 ? `translate3d(0, ${offset}px, 0)` : "none";
       title.dataset.offerProgress = (offset / maxOffset).toFixed(3);
+
+      const art = title.querySelector<HTMLElement>("[data-offer-title-art]");
+      if (art) {
+        const centerY = Math.max(0, (pinH - artH) / 2);
+        art.style.transform = centerY > 0.5 ? `translate3d(0, ${centerY}px, 0)` : "none";
+      }
     };
 
     const loop = () => {
@@ -329,10 +344,11 @@ function OfferPinSection({ node, px, py }: { node: Node; px: number; py: number 
       running = false;
       if (raf) window.cancelAnimationFrame(raf);
     };
-  }, [node.h, node.y, titleNode]);
+  }, [node.h, titleNode]);
 
   return (
     <div
+      ref={shellRef}
       data-node-id={node.id}
       data-offer-pin="1"
       style={{
@@ -344,23 +360,48 @@ function OfferPinSection({ node, px, py }: { node: Node; px: number; py: number 
         boxSizing: "border-box",
       }}
     >
-      {titleNode ? (
+      <div
+        ref={titleRef}
+        data-offer-title="1"
+        style={{
+          position: "absolute",
+          left: 0,
+          top: 0,
+          width: "100%",
+          height: titleNode?.h ?? 1200,
+          zIndex: 1,
+          overflow: "hidden",
+          backgroundColor: "#000000",
+          willChange: "transform",
+        }}
+      >
         <div
-          ref={titleRef}
-          data-offer-title="1"
+          aria-hidden
           style={{
             position: "absolute",
-            left: 0,
-            top: 0,
-            width: "100%",
-            height: "100%",
-            zIndex: 1,
-            willChange: "transform",
+            inset: 0,
+            backgroundImage: `url(${OFFER_DOTS_SRC})`,
+            backgroundSize: "cover",
+            backgroundPosition: "center",
+            pointerEvents: "none",
           }}
-        >
-          <NodeView node={titleNode} px={node.x} py={node.y} />
-        </div>
-      ) : null}
+        />
+        {titleNode ? (
+          <div
+            data-offer-title-art
+            style={{
+              position: "absolute",
+              left: 0,
+              top: 0,
+              width: "100%",
+              height: titleNode.h,
+              willChange: "transform",
+            }}
+          >
+            <NodeView node={titleNode} px={node.x} py={node.y} />
+          </div>
+        ) : null}
+      </div>
       {otherNodes.map((child) => (
         <NodeView key={child.id} node={child} px={node.x} py={node.y} />
       ))}
@@ -375,6 +416,7 @@ function OfferPinSection({ node, px, py }: { node: Node; px: number; py: number 
             width: "100%",
             height: "100%",
             zIndex: 10 + idx,
+            pointerEvents: "none",
           }}
         >
           <NodeView node={child} px={node.x} py={node.y} />

@@ -43,6 +43,43 @@ export const services = {
   dots: "/images/services/dots.png",
   mobileEyebrow: "Services",
   mobileTitle: "What we offer",
+  items: [
+    {
+      title: "Digital Marketing",
+      eyebrow: "Marketing Service",
+      body: "We turn insights into impactful campaigns that connect with the right people, drive meaningful engagement and deliver measurable growth.",
+      tags: ["Paid Media & Campaigns", "Content Marketing", "Analytics & Reporting"],
+      image: "/images/fills/34a917c439e2997fcfbd56e6143d7efa0e1e6474.webp",
+    },
+    {
+      title: "Visual Identity",
+      eyebrow: "Marketing Service",
+      body: "We create distinctive visual identities that capture who you are, communicate what you stand for and make your brand impossible to overlook.",
+      tags: ["Logo & Identity Design", "Brand Guidelines", "Typography & Colour Systems"],
+      image: "/images/fills/37ad3fd2506e0e12635bc939d9c5bae7940043a3.png",
+    },
+    {
+      title: "Web Design & Development",
+      eyebrow: "Tech & Design Service",
+      body: "We create visually distinctive, high-performing websites that blend creative design with seamless functionality, delivering exceptional user experiences that drive engagement, conversions and business growth.",
+      tags: ["Website Performance", "Custom Development & Integrations", "UI/UX & Responsive Design"],
+      image: "/images/fills/646e9467a56030cb4763f5f58b64c17e61b83a12.png",
+    },
+    {
+      title: "SEO & Performance",
+      eyebrow: "Marketing Service",
+      body: "We combine search intelligence, data and continuous optimisation to increase your visibility, attract relevant traffic and unlock sustainable digital growth.",
+      tags: ["Conversion Optimisation", "Performance Marketing", "Search Engine Optimisation"],
+      image: "/images/fills/b98ac1916d37c1d413385fcaaed5cd1a4a1274d5.png",
+    },
+    {
+      title: "Brand Strategy",
+      eyebrow: "Marketing Service",
+      body: "We uncover what makes your brand different and turn it into a clear, compelling strategy that shapes perception, builds relevance and drives growth.",
+      tags: ["Brand Voice & Messaging", "Brand Positioning", "Market & Audience Research"],
+      image: "/images/fills/8e3495f42c1d8faef299262a2966f291c664063a.png",
+    },
+  ],
 };
 
 export const projects = {

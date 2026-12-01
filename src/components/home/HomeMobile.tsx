@@ -11,6 +11,7 @@ import { Tabs } from "@/components/ui/Tabs";
 import { Footer } from "@/components/layout/Footer";
 import { ProcessHorizontalPin } from "@/components/home/ProcessHorizontalPin";
 import { ProjectsStickyStack } from "@/components/home/ProjectsStickyStack";
+import { ServicesOfferPin } from "@/components/home/ServicesOfferPin";
 import { BrandsShaped } from "@/components/about/BrandsShaped";
 import { useState } from "react";
 
@@ -174,6 +175,7 @@ export function HomeMobile() {
 
       <ProcessHorizontalPin />
       <ProjectsStickyStack />
+      <ServicesOfferPin />
       <BrandsShaped />
 
       {/* FAQ */}
