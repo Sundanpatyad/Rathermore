@@ -10,8 +10,7 @@ import { PageShell } from "@/components/shared/PageShell";
 import {
   AnimatedCounter,
   MagneticTiltCard,
-  MaskReveal,
-  ScrollProgressRule,
+  MaskReveal
 } from "@/components/shared/KineticAnimations";
 import { Reveal } from "@/components/ui/Reveal";
 
@@ -33,8 +32,6 @@ export function WorkClient() {
 
   return (
     <PageShell>
-      <ScrollProgressRule />
-
       <section className="wrap pb-12 pt-12 md:pb-16 md:pt-20">
         <Reveal>
           <p className="text-[13px] font-semibold uppercase tracking-[0.12em] text-brand">

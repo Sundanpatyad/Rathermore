@@ -1,10 +1,12 @@
 "use client";
 
-import { motion } from "framer-motion";
+import { motion, useReducedMotion } from "framer-motion";
+
+const EASE = [0.22, 1, 0.36, 1] as const;
 
 /**
- * added — to verify against Figma prototype.
- * No prototype reactions were in the export. This is a short fade/rise on scroll.
+ * Professional scroll reveal — soft rise, slight scale, and optional blur
+ * that clears as the block enters view.
  */
 export function Reveal({
   children,
@@ -15,13 +17,14 @@ export function Reveal({
   className?: string;
   delay?: number;
 }) {
+  const reduce = useReducedMotion();
   return (
     <motion.div
       className={className}
-      initial={{ opacity: 0, y: 28 }}
-      whileInView={{ opacity: 1, y: 0 }}
-      viewport={{ once: true, margin: "-80px" }}
-      transition={{ duration: 0.7, delay, ease: [0.22, 1, 0.36, 1] }}
+      initial={reduce ? false : { opacity: 0, y: 36, filter: "blur(6px)", scale: 0.985 }}
+      whileInView={{ opacity: 1, y: 0, filter: "blur(0px)", scale: 1 }}
+      viewport={{ once: true, margin: "-12% 0px" }}
+      transition={{ duration: reduce ? 0 : 0.85, delay, ease: EASE }}
     >
       {children}
     </motion.div>

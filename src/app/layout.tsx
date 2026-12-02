@@ -3,6 +3,7 @@ import localFont from "next/font/local";
 import { SmoothScroll } from "@/components/SmoothScroll";
 import { FluidCursor } from "@/components/FluidCursor";
 import { SplashScreen } from "@/components/SplashScreen";
+import { PageMotion } from "@/components/shared/PageMotion";
 import KineticGrid from "@/components/ui/kinetic-grid";
 import "./globals.css";
 
@@ -145,7 +146,7 @@ export default function RootLayout({
         <KineticGrid globalColor="light">
           <SmoothScroll>
             <FluidCursor />
-            {children}
+            <PageMotion>{children}</PageMotion>
           </SmoothScroll>
         </KineticGrid>
       </body>

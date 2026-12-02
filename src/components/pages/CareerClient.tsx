@@ -9,8 +9,7 @@ import { PageShell } from "@/components/shared/PageShell";
 import {
   MagneticTiltCard,
   MaskReveal,
-  ParallaxFrame,
-  ScrollProgressRule,
+  ParallaxFrame
 } from "@/components/shared/KineticAnimations";
 import { Reveal } from "@/components/ui/Reveal";
 
@@ -32,8 +31,6 @@ export function CareerClient() {
 
   return (
     <PageShell showCta={false}>
-      <ScrollProgressRule />
-
       {/* Hero */}
       <section className="wrap pb-10 pt-12 md:pt-20">
         <Reveal>

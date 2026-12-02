@@ -7,8 +7,7 @@ import type { BlogArticle } from "@/data/pages";
 import { PageShell } from "@/components/shared/PageShell";
 import {
   MaskReveal,
-  ParallaxFrame,
-  ScrollProgressRule,
+  ParallaxFrame
 } from "@/components/shared/KineticAnimations";
 import { Reveal } from "@/components/ui/Reveal";
 
@@ -21,8 +20,6 @@ export function BlogDetailClient({
 }) {
   return (
     <PageShell>
-      <ScrollProgressRule />
-
       <article className="wrap pb-16 pt-10 md:pt-16">
         <Link
           href="/blog"

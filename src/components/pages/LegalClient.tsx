@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { PageShell } from "@/components/shared/PageShell";
-import { MaskReveal, ScrollProgressRule } from "@/components/shared/KineticAnimations";
+import { MaskReveal } from "@/components/shared/KineticAnimations";
 import { Reveal } from "@/components/ui/Reveal";
 
 export function LegalClient({
@@ -20,8 +20,6 @@ export function LegalClient({
 
   return (
     <PageShell showCta={false}>
-      <ScrollProgressRule />
-
       <section className="wrap pb-20 pt-12 md:pt-20">
         <p className="text-[13px] font-semibold uppercase tracking-[0.12em] text-brand">
           {eyebrow}

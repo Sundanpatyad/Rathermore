@@ -9,8 +9,7 @@ import { blogArticles } from "@/data/pages";
 import { PageShell } from "@/components/shared/PageShell";
 import {
   MagneticTiltCard,
-  MaskReveal,
-  ScrollProgressRule,
+  MaskReveal
 } from "@/components/shared/KineticAnimations";
 import { Reveal } from "@/components/ui/Reveal";
 
@@ -23,8 +22,6 @@ export function BlogClient() {
 
   return (
     <PageShell>
-      <ScrollProgressRule />
-
       <section className="wrap pb-10 pt-12 md:pt-20">
         <Reveal>
           <p className="text-[13px] font-semibold uppercase tracking-[0.12em] text-brand">

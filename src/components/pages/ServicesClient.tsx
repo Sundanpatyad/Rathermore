@@ -10,8 +10,7 @@ import { process, services } from "@/data/home";
 import { PageShell } from "@/components/shared/PageShell";
 import {
   MagneticTiltCard,
-  MaskReveal,
-  ScrollProgressRule,
+  MaskReveal
 } from "@/components/shared/KineticAnimations";
 import { Reveal } from "@/components/ui/Reveal";
 import { Faq } from "@/components/sections/Faq";
@@ -29,8 +28,6 @@ export function ServicesClient() {
 
   return (
     <PageShell>
-      <ScrollProgressRule />
-
       {/* Editorial Hero */}
       <section className="wrap pb-12 pt-12 md:pb-20 md:pt-20">
         <Reveal>

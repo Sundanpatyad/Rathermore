@@ -1,8 +1,7 @@
 "use client";
 
 /**
- * added — to verify against Figma prototype.
- * Page 3 has Tab / Default and Tab / Active components. Motion between them was not exported.
+ * Full-width equal tabs — left-to-right end to end across the FAQ/content row.
  */
 export function Tabs({
   tabs,
@@ -14,7 +13,10 @@ export function Tabs({
   onChange: (id: string) => void;
 }) {
   return (
-    <div className="flex items-center justify-center gap-2 overflow-x-auto [-ms-overflow-style:none] [scrollbar-width:none] md:flex-wrap md:overflow-visible [&::-webkit-scrollbar]:hidden">
+    <div
+      className="grid w-full gap-2 md:gap-3"
+      style={{ gridTemplateColumns: `repeat(${Math.max(1, tabs.length)}, minmax(0, 1fr))` }}
+    >
       {tabs.map((tab) => {
         const on = tab.id === active;
         return (
@@ -22,7 +24,7 @@ export function Tabs({
             key={tab.id}
             type="button"
             onClick={() => onChange(tab.id)}
-            className={`h-11 shrink-0 rounded-pill px-5 font-manrope text-[15px] font-semibold leading-6 transition-colors ${
+            className={`h-11 w-full min-w-0 truncate rounded-pill px-3 font-manrope text-[14px] font-semibold leading-6 transition-colors md:px-5 md:text-[15px] ${
               on ? "bg-ink text-white" : "bg-white text-ink hover:bg-soft"
             }`}
           >

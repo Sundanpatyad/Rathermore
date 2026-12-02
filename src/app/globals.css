@@ -47,6 +47,7 @@
 
 html {
   overflow-x: hidden;
+  scroll-behavior: auto; /* Lenis owns smooth scrolling */
 }
 
 body {
@@ -239,10 +240,17 @@ body {
 }
 
 .rm-splash-shimmer {
-  background: linear-gradient(to right, #3a3a3a 0%, #ffffff 50%, #3a3a3a 100%);
-  background-size: 200% 100%;
-  mix-blend-mode: multiply;
-  animation: 1.5s linear infinite rmSplashGradient;
+  background: linear-gradient(
+    105deg,
+    transparent 35%,
+    rgba(255, 255, 255, 0.15) 45%,
+    rgba(255, 255, 255, 0.7) 50%,
+    rgba(252, 93, 1, 0.35) 55%,
+    transparent 65%
+  );
+  background-size: 220% 100%;
+  mix-blend-mode: screen;
+  animation: 1.4s linear infinite rmSplashGradient;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -261,8 +269,31 @@ body {
 .rm-contact-control:focus {
   outline: 2px solid rgba(255, 76, 57, 0.35);
   outline-offset: 2px;
+  box-shadow: 0 8px 24px rgba(10, 10, 10, 0.06);
 }
 
 select.rm-contact-control:focus {
   color: #0a0a0a;
+}
+
+/* Professional motion polish */
+::selection {
+  background: rgba(252, 93, 1, 0.18);
+  color: #0a0a0a;
+}
+
+a,
+button {
+  -webkit-tap-highlight-color: transparent;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
 }

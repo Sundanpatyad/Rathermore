@@ -111,30 +111,33 @@ export function SplashScreen() {
       aria-hidden
       className="pointer-events-none fixed inset-0 z-[10000]"
     >
-      {/* Top & bottom split curtains with 0.5% horizontal slit at center */}
+      {/* Top & bottom split curtains — slit stays at center as underline under the mark */}
       <div
         ref={wrapperRef}
-        className="fixed inset-0 z-[2] flex flex-col items-center justify-center bg-[#0A0A0A]"
+        className="fixed inset-0 z-[2] bg-[#0A0A0A]"
         style={{
           clipPath: SLIT_CLOSED,
           willChange: "clip-path",
         }}
       >
         <div
-          className="relative overflow-hidden bg-[#0A0A0A]"
-          style={{ width: "clamp(240px, 36vw, 480px)" }}
+          className="absolute left-1/2"
+          style={{
+            width: "clamp(240px, 36vw, 480px)",
+            bottom: "47.25%", /* flush with slit top at 52.75% — line touches logo bottom */
+            transform: "translateX(-50%)",
+          }}
         >
-          {/* Shimmer sweep across Rathermore wordmark */}
-          <div className="rm-splash-shimmer pointer-events-none absolute inset-0 z-[2]" />
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img
-            src="/images/brand/wordmark-footer.webp"
+            src="/images/brand/wordmark-footer.png"
             alt="Rathermore"
             width={2030}
             height={318}
             fetchPriority="high"
             decoding="sync"
-            className="relative z-[1] block h-auto w-full select-none"
+            className="relative z-[1] block h-auto w-full select-none object-contain"
+            style={{ background: "transparent" }}
           />
         </div>
       </div>

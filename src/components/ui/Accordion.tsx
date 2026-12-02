@@ -24,9 +24,13 @@ export function Accordion({
       {items.map((item, index) => {
         const open = openIndex === index;
         return (
-          <div
+          <motion.div
             key={item.q}
-            className={`overflow-hidden rounded-faq ${open ? "bg-cta text-white" : "bg-white text-ink"}`}
+            layout
+            initial={{ opacity: 0, y: 14 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.45, delay: index * 0.04, ease: [0.22, 1, 0.36, 1] }}
+            className={`overflow-hidden rounded-faq ${open ? "bg-cta text-white shadow-[0_12px_28px_rgba(255,76,57,0.22)]" : "bg-white text-ink"}`}
           >
             <button
               type="button"
@@ -45,7 +49,7 @@ export function Accordion({
                   initial={{ height: 0, opacity: 0 }}
                   animate={{ height: "auto", opacity: 1 }}
                   exit={{ height: 0, opacity: 0 }}
-                  transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
+                  transition={{ duration: 0.38, ease: [0.22, 1, 0.36, 1] }}
                 >
                   <p className="px-5 pb-4 font-manrope text-[13px] font-medium leading-5 text-white/90 md:px-7 md:text-[14px] md:leading-[21px]">
                     {item.a}
@@ -53,7 +57,7 @@ export function Accordion({
                 </motion.div>
               ) : null}
             </AnimatePresence>
-          </div>
+          </motion.div>
         );
       })}
     </div>

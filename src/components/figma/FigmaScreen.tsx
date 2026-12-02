@@ -26,6 +26,7 @@ import webpFills from "@/data/webp-fills.json";
 import { brandCards } from "@/data/brand-cards";
 import { BrandCardPeekModal, type BrandPeekSelection } from "@/components/about/BrandCardPeekModal";
 import { faqContent } from "@/data/faq";
+import { AnimatePresence, motion } from "framer-motion";
 import { ChevronDown, Minus, Plus } from "lucide-react";
 
 /** Contact/home "Select Service" chevron shells — Figma exported empty black squares. */
@@ -745,7 +746,16 @@ function FaqInteractiveSection({ node, px, py }: { node: Node; px: number; py: n
         </p>
       </header>
 
-      <div style={{ display: "flex", gap: 10, flexWrap: "wrap", justifyContent: "center" }}>
+      <div
+        style={{
+          display: "grid",
+          gridTemplateColumns: `repeat(${faqContent.tabs.length}, minmax(0, 1fr))`,
+          gap: compact ? 8 : 12,
+          width: "100%",
+          maxWidth: contentW,
+          boxSizing: "border-box",
+        }}
+      >
         {faqContent.tabs.map((item) => {
           const active = item.id === tab;
           return (
@@ -760,13 +770,20 @@ function FaqInteractiveSection({ node, px, py }: { node: Node; px: number; py: n
                 border: "none",
                 cursor: "pointer",
                 borderRadius: 1000,
-                padding: "10px 22px",
-                fontSize: 15,
+                width: "100%",
+                minWidth: 0,
+                padding: compact ? "10px 12px" : "12px 18px",
+                fontSize: compact ? 14 : 15,
                 fontWeight: 600,
                 lineHeight: "24px",
+                textAlign: "center",
+                whiteSpace: "nowrap",
+                overflow: "hidden",
+                textOverflow: "ellipsis",
                 background: active ? "#0A0A0A" : "#FFFFFF",
                 color: active ? "#FFFFFF" : "#0A0A0A",
                 boxShadow: active ? "none" : "0 0 0 1px rgba(10,10,10,0.06)",
+                transition: "background 0.25s ease, color 0.25s ease, box-shadow 0.25s ease",
               }}
             >
               {item.label}
@@ -779,17 +796,21 @@ function FaqInteractiveSection({ node, px, py }: { node: Node; px: number; py: n
         {current.items.map((item, index) => {
           const open = openIndex === index;
           return (
-            <div
+            <motion.div
               key={`${tab}-${item.q}`}
+              layout
+              initial={{ opacity: 0, y: 16 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.45, delay: index * 0.04, ease: [0.22, 1, 0.36, 1] }}
               style={{
                 borderRadius: 20,
                 overflow: "hidden",
                 background: open ? "#FF4C39" : "#FFFFFF",
                 color: open ? "#FFFFFF" : "#0A0A0A",
                 boxShadow: open
-                  ? "none"
+                  ? "0 12px 32px rgba(255,76,57,0.22)"
                   : "0 2px 12px rgba(10,10,10,0.05), inset 0 0 0 1px rgba(10,10,10,0.08)",
-                transition: "background 0.2s ease",
+                transition: "background 0.28s ease, box-shadow 0.28s ease",
               }}
             >
               <button
@@ -811,8 +832,10 @@ function FaqInteractiveSection({ node, px, py }: { node: Node; px: number; py: n
                 }}
               >
                 <span style={{ fontSize: 17, fontWeight: 600, lineHeight: "24px" }}>{item.q}</span>
-                <span
+                <motion.span
                   aria-hidden
+                  animate={{ rotate: open ? 180 : 0 }}
+                  transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
                   style={{
                     width: 36,
                     height: 36,
@@ -829,24 +852,35 @@ function FaqInteractiveSection({ node, px, py }: { node: Node; px: number; py: n
                   ) : (
                     <Plus size={18} strokeWidth={2.6} color="currentColor" />
                   )}
-                </span>
+                </motion.span>
               </button>
-              {open ? (
-                <p
-                  style={{
-                    margin: 0,
-                    padding: "0 22px 18px",
-                    fontSize: 14,
-                    fontWeight: 500,
-                    lineHeight: "21px",
-                    color: "rgba(255,255,255,0.92)",
-                    maxWidth: 980,
-                  }}
-                >
-                  {item.a}
-                </p>
-              ) : null}
-            </div>
+              <AnimatePresence initial={false}>
+                {open ? (
+                  <motion.div
+                    key="answer"
+                    initial={{ height: 0, opacity: 0 }}
+                    animate={{ height: "auto", opacity: 1 }}
+                    exit={{ height: 0, opacity: 0 }}
+                    transition={{ duration: 0.38, ease: [0.22, 1, 0.36, 1] }}
+                    style={{ overflow: "hidden" }}
+                  >
+                    <p
+                      style={{
+                        margin: 0,
+                        padding: "0 22px 18px",
+                        fontSize: 14,
+                        fontWeight: 500,
+                        lineHeight: "21px",
+                        color: "rgba(255,255,255,0.92)",
+                        maxWidth: 980,
+                      }}
+                    >
+                      {item.a}
+                    </p>
+                  </motion.div>
+                ) : null}
+              </AnimatePresence>
+            </motion.div>
           );
         })}
       </div>
@@ -912,9 +946,14 @@ function Reveal({ children, delay = 0, disabled }: { children: ReactNode; delay?
         height: "100%",
         width: "100%",
         opacity: visible ? 1 : 0,
-        transform: visible ? "translateY(0)" : "translateY(36px)",
-        transition: `opacity 0.75s cubic-bezier(0.22,1,0.36,1) ${delay}s, transform 0.75s cubic-bezier(0.22,1,0.36,1) ${delay}s`,
-        willChange: "opacity, transform",
+        transform: visible ? "translate3d(0,0,0) scale(1)" : "translate3d(0,40px,0) scale(0.985)",
+        filter: visible ? "blur(0px)" : "blur(8px)",
+        transition: [
+          `opacity 0.9s cubic-bezier(0.22,1,0.36,1) ${delay}s`,
+          `transform 0.9s cubic-bezier(0.22,1,0.36,1) ${delay}s`,
+          `filter 0.9s cubic-bezier(0.22,1,0.36,1) ${delay}s`,
+        ].join(", "),
+        willChange: "opacity, transform, filter",
       }}
     >
       {children}

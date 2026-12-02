@@ -47,15 +47,18 @@ export function SiteHeader() {
 
   return (
     <>
-      <header
+      <motion.header
+        initial={{ y: -16, opacity: 0 }}
+        animate={{ y: 0, opacity: 1 }}
+        transition={{ duration: 0.55, ease: [0.22, 1, 0.36, 1] }}
         className={[
-          "sticky top-0 z-[60] transition-colors duration-200",
-          open ? "bg-white" : "bg-white/90 backdrop-blur-md",
+          "sticky top-0 z-[60] transition-[background-color,box-shadow,backdrop-filter] duration-300",
+          open ? "bg-white" : scrolled ? "bg-white/85 backdrop-blur-xl" : "bg-white/70 backdrop-blur-md",
           scrolled || open ? "shadow-[0_1px_0_rgba(10,10,10,0.08)]" : "",
         ].join(" ")}
       >
       <div className="mx-auto flex h-16 w-full max-w-[1901px] items-center justify-between gap-4 px-4 sm:h-[68px] sm:px-6 md:h-[72px] md:gap-6 md:px-10 lg:h-[74px] lg:px-[100px] min-[1100px]:grid min-[1100px]:grid-cols-[1fr_auto_1fr]">
-        <Link href="/" className="relative block shrink-0 justify-self-start" aria-label="Rathermore home">
+        <Link href="/" className="relative block shrink-0 justify-self-start transition-opacity hover:opacity-80" aria-label="Rathermore home">
           <Image
             src="/images/brand/wordmark-nav.png"
             alt="rathermore"
@@ -77,23 +80,31 @@ export function SiteHeader() {
               <Link
                 key={link.label}
                 href={link.href}
-                className={`font-[family-name:var(--font-urbanist)] text-[17px] font-medium leading-6 tracking-[-0.01em] transition-colors xl:text-[20px] ${active ? "text-ink" : "text-nav hover:text-brand"
+                className={`relative font-[family-name:var(--font-urbanist)] text-[17px] font-medium leading-6 tracking-[-0.01em] transition-colors xl:text-[20px] ${active ? "text-ink" : "text-nav hover:text-brand"
                   }`}
               >
                 {link.label}
+                {active ? (
+                  <motion.span
+                    layoutId="nav-active"
+                    className="absolute -bottom-1 left-0 right-0 mx-auto h-[2px] w-5 rounded-full bg-brand"
+                  />
+                ) : null}
               </Link>
             );
           })}
         </nav>
 
         <div className="hidden justify-self-end min-[1100px]:block">
-          <Link
-            href="/contact"
-            className="inline-flex h-[39px] items-center gap-2 rounded-full bg-[#FC5D01] px-5 text-[16px] font-semibold leading-none text-white transition-colors hover:bg-[#e04400]"
-          >
-            Contact Us
-            <ArrowUpRight className="h-3.5 w-3.5" />
-          </Link>
+          <motion.div whileHover={{ y: -1, scale: 1.02 }} whileTap={{ scale: 0.98 }}>
+            <Link
+              href="/contact"
+              className="inline-flex h-[39px] items-center gap-2 rounded-full bg-[#FC5D01] px-5 text-[16px] font-semibold leading-none text-white shadow-[0_8px_20px_rgba(252,93,1,0.25)] transition-colors hover:bg-[#e04400]"
+            >
+              Contact Us
+              <ArrowUpRight className="h-3.5 w-3.5" />
+            </Link>
+          </motion.div>
         </div>
 
         {/* Phone + tablet: hamburger */}
@@ -107,7 +118,7 @@ export function SiteHeader() {
           <MenuIcon open={open} />
         </button>
       </div>
-      </header>
+      </motion.header>
 
       {/* Rendered outside <header> so backdrop-blur never traps fixed positioning; 100% opaque white panel */}
       <AnimatePresence>

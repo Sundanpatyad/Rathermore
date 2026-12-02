@@ -1,9 +1,11 @@
 "use client";
 
 import { useState, type CSSProperties, type FormEvent } from "react";
+import { motion, useReducedMotion } from "framer-motion";
 import { ChevronDown } from "lucide-react";
 
 const SERVICES = ["Brand Strategy", "Web Design", "Marketing", "Content"] as const;
+const EASE = [0.22, 1, 0.36, 1] as const;
 
 const fieldBase: CSSProperties = {
   width: "100%",
@@ -14,6 +16,7 @@ const fieldBase: CSSProperties = {
   fontFamily: "var(--font-manrope), var(--font-urbanist), sans-serif",
   fontWeight: 500,
   boxSizing: "border-box",
+  transition: "box-shadow 0.25s ease, transform 0.25s ease, background-color 0.25s ease",
 };
 
 type ContactFormFieldsProps = {
@@ -23,10 +26,23 @@ type ContactFormFieldsProps = {
   style?: CSSProperties;
 };
 
+const stagger = {
+  hidden: {},
+  show: {
+    transition: { staggerChildren: 0.07, delayChildren: 0.05 },
+  },
+};
+
+const rise = {
+  hidden: { opacity: 0, y: 18 },
+  show: { opacity: 1, y: 0, transition: { duration: 0.55, ease: EASE } },
+};
+
 /**
  * Real HTML contact fields — replaces static Figma shapes so users can click & type.
  */
 export function ContactFormFields({ density = "desktop", className, style }: ContactFormFieldsProps) {
+  const reduce = useReducedMotion();
   const [firstName, setFirstName] = useState("");
   const [lastName, setLastName] = useState("");
   const [email, setEmail] = useState("");
@@ -68,10 +84,17 @@ export function ContactFormFields({ density = "desktop", className, style }: Con
     setSent(true);
   };
 
+  const Item = reduce ? "div" : motion.div;
+  const itemProps = reduce ? {} : { variants: rise };
+
   return (
-    <form
+    <motion.form
       className={className}
       onSubmit={onSubmit}
+      variants={reduce ? undefined : stagger}
+      initial={reduce ? false : "hidden"}
+      whileInView={reduce ? undefined : "show"}
+      viewport={{ once: true, margin: "-40px" }}
       style={{
         display: "flex",
         flexDirection: "column",
@@ -83,7 +106,8 @@ export function ContactFormFields({ density = "desktop", className, style }: Con
         ...style,
       }}
     >
-      <div
+      <Item
+        {...itemProps}
         style={{
           display: "grid",
           gridTemplateColumns: compact ? "1fr" : "1fr 1fr",
@@ -122,9 +146,9 @@ export function ContactFormFields({ density = "desktop", className, style }: Con
             style={inputStyle}
           />
         </div>
-      </div>
+      </Item>
 
-      <div>
+      <Item {...itemProps}>
         <label style={labelStyle} htmlFor="rm-email">
           Email
         </label>
@@ -140,9 +164,9 @@ export function ContactFormFields({ density = "desktop", className, style }: Con
           style={inputStyle}
           required
         />
-      </div>
+      </Item>
 
-      <div>
+      <Item {...itemProps}>
         <label style={labelStyle} htmlFor="rm-service">
           Select Service
         </label>
@@ -178,9 +202,9 @@ export function ContactFormFields({ density = "desktop", className, style }: Con
             aria-hidden
           />
         </div>
-      </div>
+      </Item>
 
-      <div>
+      <Item {...itemProps}>
         <label style={labelStyle} htmlFor="rm-message">
           Message
         </label>
@@ -202,25 +226,31 @@ export function ContactFormFields({ density = "desktop", className, style }: Con
             resize: "vertical",
           }}
         />
-      </div>
+      </Item>
 
-      <button
-        type="submit"
-        style={{
-          height: controlH,
-          borderRadius: radiusPill,
-          border: "none",
-          background: "#FF4C39",
-          color: "#FFFFFF",
-          fontSize: compact ? 15 : 16,
-          fontWeight: 600,
-          fontFamily: "var(--font-manrope), var(--font-urbanist), sans-serif",
-          cursor: "pointer",
-          width: "100%",
-        }}
-      >
-        {sent ? "Sent — thanks!" : "Submit"}
-      </button>
-    </form>
+      <Item {...itemProps}>
+        <motion.button
+          type="submit"
+          whileHover={reduce ? undefined : { scale: 1.015, y: -1 }}
+          whileTap={reduce ? undefined : { scale: 0.985 }}
+          transition={{ duration: 0.2, ease: EASE }}
+          style={{
+            height: controlH,
+            borderRadius: radiusPill,
+            border: "none",
+            background: sent ? "#0A0A0A" : "#FF4C39",
+            color: "#FFFFFF",
+            fontSize: compact ? 15 : 16,
+            fontWeight: 600,
+            fontFamily: "var(--font-manrope), var(--font-urbanist), sans-serif",
+            cursor: "pointer",
+            width: "100%",
+            transition: "background-color 0.3s ease",
+          }}
+        >
+          {sent ? "Sent — thanks!" : "Submit"}
+        </motion.button>
+      </Item>
+    </motion.form>
   );
 }
