@@ -31,44 +31,51 @@ export function ServicesClient() {
     <PageShell>
       <ScrollProgressRule />
 
-      {/* Editorial Hero — clean vertical stack within 1200px .wrap */}
-      <section className="wrap pb-12 pt-14 md:pb-16 md:pt-20">
+      {/* Editorial Hero */}
+      <section className="wrap pb-12 pt-12 md:pb-20 md:pt-20">
         <Reveal>
-          <p className="text-[13px] font-semibold uppercase tracking-[0.12em] text-brand">
-            Capabilities
-          </p>
-        </Reveal>
-
-        <MaskReveal className="mt-3">
-          <h1 className="max-w-[920px] text-[42px] font-bold leading-[1.03] tracking-[-0.03em] sm:text-[60px] lg:text-[76px]">
-            End-to-end craft built to move numbers.
-          </h1>
-        </MaskReveal>
-
-        <Reveal delay={0.1}>
-          <p className="mt-5 max-w-[58ch] text-[16px] font-medium leading-7 text-ash md:text-[18px]">
-            Strategy, visual identity, web engineering, and performance media operate as one
-            integrated system, so every channel compounds instead of competing.
-          </p>
-          <div className="mt-7 flex flex-wrap items-center gap-3">
-            <Link
-              href="/contact"
-              className="inline-flex h-12 items-center gap-2 rounded-pill bg-cta px-6 text-[15px] font-semibold text-white transition-all duration-200 hover:-translate-y-0.5 active:scale-[0.98]"
-            >
-              Contact Us
-              <ArrowUpRight className="h-4 w-4" />
-            </Link>
-            <Link
-              href="/work"
-              className="inline-flex h-12 items-center rounded-pill border border-ink/20 bg-white px-6 text-[15px] font-semibold text-ink transition-colors hover:border-ink"
-            >
-              Selected Work
-            </Link>
+          <div className="flex flex-wrap items-center gap-3">
+            <span className="inline-flex items-center gap-2 rounded-pill bg-[#EAE0CF] px-4 py-1.5 text-[13px] font-semibold uppercase tracking-[0.08em] text-ink">
+              <span className="h-2 w-2 rounded-full bg-brand" />
+              Capabilities &amp; Systems
+            </span>
+            <span className="text-[13px] font-medium text-muted">UK • US • Global</span>
           </div>
         </Reveal>
 
-        {/* Filter Bar */}
-        <div className="mt-12 flex flex-wrap items-center gap-2 border-t border-ink/10 pt-8">
+        <div className="mt-6 grid gap-8 lg:grid-cols-[1.2fr_0.8fr] lg:items-end">
+          <div>
+            <MaskReveal>
+              <h1 className="text-[44px] font-bold leading-[1.02] tracking-[-0.03em] sm:text-[60px] lg:text-[78px]">
+                End-to-end craft built to move numbers.
+              </h1>
+            </MaskReveal>
+          </div>
+          <Reveal delay={0.12}>
+            <p className="text-[16px] font-medium leading-7 text-ash md:text-[18px]">
+              We don&apos;t bolt tactics onto weak positioning. Strategy, visual identity, web
+              engineering, and performance media operate as one integrated system.
+            </p>
+            <div className="mt-6 flex flex-wrap gap-3">
+              <Link
+                href="/contact"
+                className="inline-flex h-12 items-center gap-2 rounded-pill bg-cta px-6 text-[15px] font-semibold text-white transition-transform duration-200 hover:-translate-y-0.5"
+              >
+                Book a Discovery Call
+                <ArrowUpRight className="h-4 w-4" />
+              </Link>
+              <Link
+                href="/work"
+                className="inline-flex h-12 items-center gap-2 rounded-pill border border-ink/20 bg-white/70 px-6 text-[15px] font-semibold text-ink transition-colors hover:border-ink"
+              >
+                Explore Case Studies
+              </Link>
+            </div>
+          </Reveal>
+        </div>
+
+        {/* Interactive LayoutId Filter Bar */}
+        <div className="mt-12 flex flex-wrap items-center gap-2">
           {CATEGORIES.map((cat) => {
             const on = filter === cat;
             return (
@@ -76,9 +83,8 @@ export function ServicesClient() {
                 key={cat}
                 type="button"
                 onClick={() => setFilter(cat)}
-                className={`relative h-11 rounded-pill px-5 text-[14px] font-semibold transition-colors md:text-[15px] ${
-                  on ? "text-white" : "bg-white text-ink hover:bg-[#EAE0CF]"
-                }`}
+                className={`relative h-11 rounded-pill px-5 text-[15px] font-semibold transition-colors ${on ? "text-white" : "bg-white text-ink hover:bg-[#EAE0CF]"
+                  }`}
               >
                 {on ? (
                   <motion.span
@@ -94,7 +100,7 @@ export function ServicesClient() {
         </div>
       </section>
 
-      {/* Dark Dotted Services Showcase */}
+      {/* Dark Dotted Services Showcase (matches Home "What we offer" signature look) */}
       <section
         className="relative bg-black py-16 text-white md:py-24"
         style={{
@@ -104,126 +110,121 @@ export function ServicesClient() {
         }}
       >
         <div className="wrap">
-          <div className="mb-12 max-w-[640px]">
-            <h2 className="text-[36px] font-bold leading-[1.06] tracking-[-0.02em] md:text-[54px]">
-              Five Disciplines. One Pod.
-            </h2>
-            <p className="mt-3 text-[16px] font-medium leading-6 text-white/65">
-              Expand any discipline below to inspect deliverables, timeline, and typical commercial
-              outcomes.
+          <div className="mb-10 flex flex-col justify-between gap-4 md:flex-row md:items-end">
+            <div>
+              <p className="text-[13px] font-semibold uppercase tracking-[0.12em] text-brand">
+                What We Offer
+              </p>
+              <h2 className="mt-2 text-[36px] font-bold leading-[1.06] tracking-[-0.02em] md:text-[56px]">
+                Five Disciplines. One Pod.
+              </h2>
+            </div>
+            <p className="max-w-[380px] text-[15px] font-medium leading-6 text-white/65">
+              Hover to inspect depth or expand any discipline for full deliverables and timelines.
             </p>
           </div>
 
           <motion.div layout className="grid gap-6 md:grid-cols-2">
             <AnimatePresence mode="popLayout">
-              {visible.map((item, idx) => {
+              {visible.map((item) => {
                 const open = expandedId === item.id;
-                const spanFull = visible.length % 2 === 1 && idx === 0;
                 return (
                   <motion.div
                     layout
                     key={item.id}
-                    initial={{ opacity: 0, scale: 0.97, y: 16 }}
+                    initial={{ opacity: 0, scale: 0.96, y: 18 }}
                     animate={{ opacity: 1, scale: 1, y: 0 }}
-                    exit={{ opacity: 0, scale: 0.95 }}
+                    exit={{ opacity: 0, scale: 0.94 }}
                     transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
-                    className={spanFull ? "md:col-span-2" : undefined}
                   >
-                    <MagneticTiltCard className="h-full rounded-[24px] border border-white/15 bg-[#0A0A0A]/95 p-6 md:p-8">
-                      <div
-                        className={`relative z-10 grid h-full gap-6 ${
-                          spanFull ? "lg:grid-cols-[0.95fr_1.05fr] lg:items-center" : ""
-                        }`}
-                      >
-                        <div
-                          className={`relative w-full overflow-hidden rounded-[16px] border border-white/10 ${
-                            spanFull ? "h-[240px] lg:h-[300px]" : "h-[210px]"
-                          }`}
-                        >
-                          <Image
-                            src={item.image}
-                            alt={item.title}
-                            fill
-                            className="object-cover transition-transform duration-700 ease-out group-hover:scale-105"
-                            sizes={spanFull ? "(max-width: 768px) 100vw, 560px" : "560px"}
-                          />
-                        </div>
-
-                        <div className="flex h-full flex-col justify-between gap-5">
-                          <div>
-                            <div className="flex items-start justify-between gap-4">
-                              <div>
-                                <p className="text-[13px] font-semibold text-white/55">
-                                  {item.number} / {item.category}
-                                </p>
-                                <h3 className="mt-1 text-[26px] font-bold leading-8 tracking-[-0.02em] md:text-[30px]">
-                                  {item.title}
-                                </h3>
-                              </div>
-                              <button
-                                type="button"
-                                onClick={() => setExpandedId(open ? null : item.id)}
-                                aria-expanded={open}
-                                aria-label={`Toggle ${item.title} deliverables`}
-                                className="grid h-10 w-10 shrink-0 place-items-center rounded-full border border-white/20 bg-white/5 text-white transition-colors hover:border-brand hover:bg-brand"
-                              >
-                                <ChevronDown
-                                  className={`h-4 w-4 transition-transform duration-300 ${
-                                    open ? "rotate-180" : ""
-                                  }`}
-                                />
-                              </button>
-                            </div>
-
-                            <p className="mt-2 text-[15px] font-semibold text-brand">
-                              {item.tagline}
-                            </p>
-                            <p className="mt-2.5 text-[15px] font-medium leading-6 text-white/80">
-                              {item.body}
-                            </p>
+                    <MagneticTiltCard className="h-full rounded-[24px] border border-white/15 bg-[#0A0A0A]/95 p-6 md:p-7">
+                      <div className="relative z-10 flex h-full flex-col justify-between gap-5">
+                        <div>
+                          <div className="relative h-[200px] w-full overflow-hidden rounded-[16px] border border-white/10">
+                            <Image
+                              src={item.image}
+                              alt={item.title}
+                              fill
+                              className="object-cover transition-transform duration-700 ease-out group-hover:scale-105"
+                              sizes="(max-width: 768px) 100vw, 560px"
+                            />
+                            <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-transparent to-black/20" />
+                            <span className="absolute left-4 top-4 rounded-pill bg-black/70 px-3 py-1 text-[12px] font-semibold tracking-wider text-white backdrop-blur-md">
+                              {item.number} · {item.category}
+                            </span>
                           </div>
 
-                          <AnimatePresence initial={false}>
-                            {open ? (
-                              <motion.div
-                                initial={{ height: 0, opacity: 0 }}
-                                animate={{ height: "auto", opacity: 1 }}
-                                exit={{ height: 0, opacity: 0 }}
-                                transition={{ duration: 0.32, ease: [0.22, 1, 0.36, 1] }}
-                                className="overflow-hidden border-t border-white/10 pt-4"
-                              >
-                                <ul className="space-y-2">
-                                  {item.deliverables.map((del) => (
-                                    <li
-                                      key={del}
-                                      className="flex items-center gap-2.5 text-[14px] text-white/90"
-                                    >
-                                      <span className="grid h-5 w-5 shrink-0 place-items-center rounded-full bg-brand/20 text-brand">
-                                        <Check className="h-3 w-3" strokeWidth={2.5} />
-                                      </span>
-                                      {del}
-                                    </li>
-                                  ))}
-                                </ul>
-                                <div className="mt-4 flex flex-wrap items-center justify-between gap-2 rounded-2xl bg-white/[0.05] px-4 py-3 text-[13px]">
-                                  <span className="text-white/70">Timeline: {item.timeline}</span>
-                                  <span className="font-semibold text-brand">{item.outcome}</span>
-                                </div>
-                              </motion.div>
-                            ) : null}
-                          </AnimatePresence>
+                          <div className="mt-5 flex items-start justify-between gap-4">
+                            <div>
+                              <p className="text-[13px] font-medium italic text-white/55">
+                                {item.eyebrow}
+                              </p>
+                              <h3 className="mt-1 text-[26px] font-bold leading-8 tracking-[-0.02em]">
+                                {item.title}
+                              </h3>
+                            </div>
+                            <button
+                              type="button"
+                              onClick={() => setExpandedId(open ? null : item.id)}
+                              aria-expanded={open}
+                              className="grid h-10 w-10 shrink-0 place-items-center rounded-full border border-white/20 bg-white/5 text-white transition-colors hover:bg-brand hover:border-brand"
+                            >
+                              <ChevronDown
+                                className={`h-4 w-4 transition-transform duration-300 ${open ? "rotate-180" : ""
+                                  }`}
+                              />
+                            </button>
+                          </div>
 
-                          <ul className="flex flex-wrap gap-2 pt-1">
-                            {item.tags.map((tag) => (
-                              <li
-                                key={tag}
-                                className="rounded-pill border border-white/20 px-3.5 py-1.5 text-[12px] font-medium text-white/85"
-                              >
-                                {tag}
-                              </li>
-                            ))}
-                          </ul>
+                          <p className="mt-2 text-[15px] font-semibold text-brand">{item.tagline}</p>
+                          <p className="mt-2 text-[15px] font-medium leading-6 text-white/80">
+                            {item.body}
+                          </p>
                         </div>
+
+                        <AnimatePresence initial={false}>
+                          {open ? (
+                            <motion.div
+                              initial={{ height: 0, opacity: 0 }}
+                              animate={{ height: "auto", opacity: 1 }}
+                              exit={{ height: 0, opacity: 0 }}
+                              transition={{ duration: 0.32, ease: [0.22, 1, 0.36, 1] }}
+                              className="overflow-hidden border-t border-white/10 pt-4"
+                            >
+                              <p className="text-[12px] font-semibold uppercase tracking-[0.1em] text-white/50">
+                                Core Deliverables
+                              </p>
+                              <ul className="mt-2.5 space-y-2">
+                                {item.deliverables.map((del) => (
+                                  <li
+                                    key={del}
+                                    className="flex items-center gap-2.5 text-[14px] text-white/90"
+                                  >
+                                    <span className="grid h-5 w-5 shrink-0 place-items-center rounded-full bg-brand/20 text-brand">
+                                      <Check className="h-3 w-3" strokeWidth={2.5} />
+                                    </span>
+                                    {del}
+                                  </li>
+                                ))}
+                              </ul>
+                              <div className="mt-4 flex flex-wrap items-center justify-between gap-2 rounded-2xl bg-white/[0.04] px-4 py-3 text-[13px]">
+                                <span className="text-white/65">Timeline: {item.timeline}</span>
+                                <span className="font-semibold text-brand">{item.outcome}</span>
+                              </div>
+                            </motion.div>
+                          ) : null}
+                        </AnimatePresence>
+
+                        <ul className="flex flex-wrap gap-2 pt-1">
+                          {item.tags.map((tag) => (
+                            <li
+                              key={tag}
+                              className="rounded-pill border border-white/25 px-3.5 py-1.5 text-[12px] font-medium text-white/85"
+                            >
+                              {tag}
+                            </li>
+                          ))}
+                        </ul>
                       </div>
                     </MagneticTiltCard>
                   </motion.div>
@@ -234,14 +235,17 @@ export function ServicesClient() {
         </div>
       </section>
 
-      {/* Engagement Model + Process */}
+      {/* Engagement Model Switcher + 4-Step Process */}
       <section className="wrap py-16 md:py-24">
         <div className="grid gap-10 lg:grid-cols-[0.9fr_1.1fr] lg:items-center">
           <div>
-            <h2 className="text-[34px] font-bold leading-[1.08] tracking-[-0.02em] md:text-[50px]">
+            <p className="text-[13px] font-semibold uppercase tracking-[0.1em] text-brand">
+              How We Partner
+            </p>
+            <h2 className="mt-2 text-[36px] font-bold leading-[1.08] tracking-[-0.02em] md:text-[52px]">
               Built for speed or compounding scale.
             </h2>
-            <p className="mt-4 max-w-[46ch] text-[16px] font-medium leading-6 text-ash">
+            <p className="mt-4 text-[16px] font-medium leading-6 text-muted">
               Choose a focused sprint to ship a high-stakes launch, or embed our senior pod for
               ongoing experimentation and creative velocity.
             </p>
@@ -254,9 +258,8 @@ export function ServicesClient() {
                     key={key}
                     type="button"
                     onClick={() => setModel(key)}
-                    className={`relative rounded-pill px-5 py-2.5 text-[14px] font-semibold transition-colors ${
-                      active ? "text-white" : "text-ink"
-                    }`}
+                    className={`relative rounded-pill px-5 py-2.5 text-[14px] font-semibold transition-colors ${active ? "text-white" : "text-ink"
+                      }`}
                   >
                     {active ? (
                       <motion.span
@@ -275,17 +278,17 @@ export function ServicesClient() {
           <AnimatePresence mode="wait">
             <motion.div
               key={model}
-              initial={{ opacity: 0, y: 12, scale: 0.99 }}
+              initial={{ opacity: 0, y: 14, scale: 0.98 }}
               animate={{ opacity: 1, y: 0, scale: 1 }}
-              exit={{ opacity: 0, y: -8, scale: 0.99 }}
-              transition={{ duration: 0.28, ease: [0.22, 1, 0.36, 1] }}
-              className="rounded-[24px] bg-[#0A0A0A] p-7 text-white md:p-10"
+              exit={{ opacity: 0, y: -10, scale: 0.98 }}
+              transition={{ duration: 0.3, ease: [0.22, 1, 0.36, 1] }}
+              className="rounded-[28px] bg-[#0A0A0A] p-7 text-white md:p-10"
             >
               <div className="flex flex-wrap items-center justify-between gap-3">
-                <span className="rounded-pill bg-brand px-3.5 py-1 text-[12px] font-semibold text-white">
+                <span className="rounded-pill bg-brand px-3.5 py-1 text-[12px] font-semibold uppercase tracking-wider text-white">
                   {activeModel.cadence}
                 </span>
-                <span className="text-[13px] font-medium text-white/65">{activeModel.ideal}</span>
+                <span className="text-[13px] font-medium text-white/60">{activeModel.ideal}</span>
               </div>
               <h3 className="mt-5 text-[28px] font-bold tracking-[-0.02em] md:text-[34px]">
                 {activeModel.label}
@@ -316,25 +319,23 @@ export function ServicesClient() {
           </AnimatePresence>
         </div>
 
-        {/* 4-Step Process */}
-        <div className="mt-20 border-t border-ink/10 pt-16">
-          <div className="mb-10 max-w-[540px]">
+        {/* 4-Step Process Strip */}
+        <div className="mt-20">
+          <div className="mb-8 flex flex-col justify-between gap-3 md:flex-row md:items-end">
             <h2 className="text-[32px] font-bold tracking-[-0.02em] md:text-[44px]">
               {process.title}
             </h2>
-            <p className="mt-2 text-[16px] font-medium text-ash">{process.body}</p>
+            <p className="max-w-[420px] text-[15px] font-medium text-muted">{process.body}</p>
           </div>
           <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
             {process.steps.map((step, idx) => (
-              <Reveal key={step.n} delay={idx * 0.06}>
-                <div className="flex h-full flex-col justify-between rounded-[24px] bg-[#EAE0CF] p-6 transition-transform duration-300 hover:-translate-y-1">
-                  <div>
-                    <span className="font-[family-name:var(--font-urbanist)] text-[42px] font-bold leading-none text-brand tabular-nums">
-                      {step.n}
-                    </span>
-                    <h3 className="mt-4 text-[22px] font-bold tracking-[-0.01em]">{step.title}</h3>
-                  </div>
-                  <p className="mt-2 text-[14px] font-medium leading-6 text-ash">{step.text}</p>
+              <Reveal key={step.n} delay={idx * 0.07}>
+                <div className="group h-full rounded-[24px] bg-[#EAE0CF] p-6 transition-transform duration-300 hover:-translate-y-1.5">
+                  <span className="font-[family-name:var(--font-urbanist)] text-[44px] font-bold leading-none text-brand">
+                    {step.n}
+                  </span>
+                  <h3 className="mt-4 text-[22px] font-bold tracking-[-0.01em]">{step.title}</h3>
+                  <p className="mt-2 text-[14px] font-medium leading-5 text-ash">{step.text}</p>
                 </div>
               </Reveal>
             ))}

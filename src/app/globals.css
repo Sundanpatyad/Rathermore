@@ -250,3 +250,19 @@ body {
     animation: none;
   }
 }
+
+/* Real contact form controls — centered placeholders, usable focus. */
+.rm-contact-control::placeholder {
+  color: #737373;
+  opacity: 1;
+  line-height: inherit;
+}
+
+.rm-contact-control:focus {
+  outline: 2px solid rgba(255, 76, 57, 0.35);
+  outline-offset: 2px;
+}
+
+select.rm-contact-control:focus {
+  color: #0a0a0a;
+}

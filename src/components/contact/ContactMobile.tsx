@@ -1,6 +1,6 @@
 "use client";
 
-import { ChevronDown } from "lucide-react";
+import { ContactFormFields } from "@/components/contact/ContactFormFields";
 
 /**
  * Phone layout for /contact — Figma has no contact mobile frame,
@@ -19,48 +19,8 @@ export function ContactMobile() {
         </p>
       </section>
 
-      <section className="mt-8 space-y-4">
-        <div className="grid grid-cols-1 gap-3 min-[380px]:grid-cols-2">
-          <Field label="First Name" placeholder="Please enter your name" />
-          <Field label="Last Name" placeholder="Please enter your last name" />
-        </div>
-        <Field label="Email" placeholder="Please enter your email" type="email" />
-        <div>
-          <label className="mb-2 block text-[14px] font-medium">Select Service</label>
-          <div className="relative">
-            <select
-              defaultValue=""
-              className="h-12 w-full appearance-none rounded-full border-0 bg-[#EAE0CF] px-5 pr-12 text-[14px] text-muted outline-none"
-            >
-              <option value="" disabled>
-                Select Service…
-              </option>
-              <option>Brand Strategy</option>
-              <option>Web Design</option>
-              <option>Marketing</option>
-              <option>Content</option>
-            </select>
-            <ChevronDown
-              className="pointer-events-none absolute right-4 top-1/2 h-5 w-5 -translate-y-1/2 text-ink"
-              strokeWidth={2.4}
-              aria-hidden
-            />
-          </div>
-        </div>
-        <div>
-          <label className="mb-2 block text-[14px] font-medium">Message</label>
-          <textarea
-            placeholder="Type here..."
-            rows={5}
-            className="w-full resize-none rounded-2xl border-0 bg-[#EAE0CF] px-5 py-4 text-[14px] text-ink outline-none placeholder:text-muted"
-          />
-        </div>
-        <button
-          type="button"
-          className="flex h-12 w-full items-center justify-center rounded-full bg-[#FF4C39] text-[16px] font-semibold text-white"
-        >
-          Submit
-        </button>
+      <section className="mt-6">
+        <ContactFormFields density="mobile" />
       </section>
 
       <div className="relative mt-8 aspect-square w-full overflow-hidden rounded-2xl">
@@ -92,27 +52,6 @@ export function ContactMobile() {
           ))}
         </div>
       </section>
-    </div>
-  );
-}
-
-function Field({
-  label,
-  placeholder,
-  type = "text",
-}: {
-  label: string;
-  placeholder: string;
-  type?: string;
-}) {
-  return (
-    <div>
-      <label className="mb-2 block text-[14px] font-medium">{label}</label>
-      <input
-        type={type}
-        placeholder={placeholder}
-        className="h-12 w-full rounded-full border-0 bg-[#EAE0CF] px-5 text-[14px] text-ink outline-none placeholder:text-muted"
-      />
     </div>
   );
 }

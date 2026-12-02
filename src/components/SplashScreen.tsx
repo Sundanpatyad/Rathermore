@@ -122,7 +122,7 @@ export function SplashScreen() {
       >
         <div
           className="relative overflow-hidden bg-[#0A0A0A]"
-          style={{ width: "clamp(165px, 22vw, 290px)" }}
+          style={{ width: "clamp(240px, 36vw, 480px)" }}
         >
           {/* Shimmer sweep across Rathermore wordmark */}
           <div className="rm-splash-shimmer pointer-events-none absolute inset-0 z-[2]" />

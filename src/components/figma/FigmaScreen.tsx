@@ -15,6 +15,7 @@ import contact from "@/data/frames/contact.v2.json";
 import { SiteHeader } from "@/components/layout/SiteHeader";
 import { Footer } from "@/components/layout/Footer";
 import { ContactMobile } from "@/components/contact/ContactMobile";
+import { ContactFormFields } from "@/components/contact/ContactFormFields";
 import { HomeMobile } from "@/components/home/HomeMobile";
 import { AboutMobile } from "@/components/about/AboutMobile";
 import {
@@ -38,6 +39,12 @@ const HIDE_ICON_STUB_IDS = new Set([
   "365:8936",
   "365:8937",
   "365:8938",
+  // Contact-page FAQ plus stubs (empty 24×24 squares inside black circles)
+  "365:8622",
+  "365:8630",
+  "365:8637",
+  "365:8644",
+  "365:8651",
 ]);
 
 type Fill = {
@@ -79,6 +86,7 @@ type Node = {
   offerPin?: number;
   projectsPin?: number;
   faqInteractive?: number;
+  contactFormInteractive?: number;
   statementExpand?: number;
   spin?: number;
   href?: string;
@@ -621,6 +629,29 @@ function ProjectsPinSection({ node, px, py }: { node: Node; px: number; py: numb
   );
 }
 
+/** Real HTML contact fields over the Figma form column (click + type). */
+function ContactFormInteractive({ node, px, py }: { node: Node; px: number; py: number }) {
+  return (
+    <div
+      data-node-id={node.id}
+      data-contact-form="1"
+      style={{
+        position: "absolute",
+        left: node.x - px,
+        top: node.y - py,
+        width: node.w,
+        height: "auto",
+        minHeight: node.h,
+        boxSizing: "border-box",
+        zIndex: 40,
+        pointerEvents: "auto",
+      }}
+    >
+      <ContactFormFields density="desktop" />
+    </div>
+  );
+}
+
 /** Full FAQ block: heading + tabs + open/close accordion. */
 function FaqInteractiveSection({ node, px, py }: { node: Node; px: number; py: number }) {
   const [tab, setTab] = useState<(typeof faqContent.tabs)[number]["id"]>(faqContent.tabs[0].id);
@@ -628,15 +659,16 @@ function FaqInteractiveSection({ node, px, py }: { node: Node; px: number; py: n
   const wrapRef = useRef<HTMLDivElement>(null);
   const current = faqContent.tabs.find((t) => t.id === tab) ?? faqContent.tabs[0];
   const compact = node.w < 700;
-  const padX = compact ? 16 : Math.min(360, Math.max(24, (node.w - 1200) / 2 + 360));
-  const titleSize = compact ? 28 : 89;
+  const contentW = compact ? node.w : Math.min(1200, Math.max(640, node.w - 48));
+  const padX = compact ? 16 : Math.max(24, (node.w - contentW) / 2);
+  const titleSize = compact ? 28 : 64;
   const bodySize = compact ? 13 : 16;
 
   // Keep gap below FAQ compact when collapsed while dynamically shifting Contact & Footer if an answer opens.
   useEffect(() => {
     const el = wrapRef.current;
     if (!el || compact) return;
-    const BASELINE_H = 668;
+    const BASELINE_H = 620;
     const syncFollowingSections = () => {
       const extra = Math.max(0, Math.round(el.offsetHeight - BASELINE_H));
       const root = document.querySelector<HTMLElement>("[data-frame-root]");
@@ -678,8 +710,8 @@ function FaqInteractiveSection({ node, px, py }: { node: Node; px: number; py: n
         flexDirection: "column",
         alignItems: "center",
         justifyContent: "flex-start",
-        padding: compact ? "36px 16px 16px" : `44px ${padX}px 16px`,
-        gap: compact ? 18 : 20,
+        padding: compact ? "28px 16px 12px" : `36px ${padX}px 12px`,
+        gap: compact ? 14 : 16,
         fontFamily: "var(--font-urbanist), var(--font-manrope), sans-serif",
         overflow: "visible",
         background: "transparent",
@@ -687,7 +719,7 @@ function FaqInteractiveSection({ node, px, py }: { node: Node; px: number; py: n
         pointerEvents: "auto",
       }}
     >
-      <header style={{ textAlign: "center", width: "100%", maxWidth: 1200 }}>
+      <header style={{ textAlign: "center", width: "100%", maxWidth: contentW }}>
         <h2
           style={{
             margin: 0,
@@ -743,14 +775,14 @@ function FaqInteractiveSection({ node, px, py }: { node: Node; px: number; py: n
         })}
       </div>
 
-      <div style={{ display: "flex", flexDirection: "column", gap: 12, width: "100%", maxWidth: 1200 }}>
+      <div style={{ display: "flex", flexDirection: "column", gap: 8, width: "100%", maxWidth: contentW }}>
         {current.items.map((item, index) => {
           const open = openIndex === index;
           return (
             <div
               key={`${tab}-${item.q}`}
               style={{
-                borderRadius: 24,
+                borderRadius: 20,
                 overflow: "hidden",
                 background: open ? "#FF4C39" : "#FFFFFF",
                 color: open ? "#FFFFFF" : "#0A0A0A",
@@ -769,8 +801,8 @@ function FaqInteractiveSection({ node, px, py }: { node: Node; px: number; py: n
                   display: "flex",
                   alignItems: "center",
                   justifyContent: "space-between",
-                  gap: 24,
-                  padding: open ? "16px 26px 2px" : "16px 26px",
+                  gap: 20,
+                  padding: open ? "14px 22px 2px" : "14px 22px",
                   border: "none",
                   background: "transparent",
                   color: "inherit",
@@ -778,12 +810,12 @@ function FaqInteractiveSection({ node, px, py }: { node: Node; px: number; py: n
                   textAlign: "left",
                 }}
               >
-                <span style={{ fontSize: 18, fontWeight: 600, lineHeight: "26px" }}>{item.q}</span>
+                <span style={{ fontSize: 17, fontWeight: 600, lineHeight: "24px" }}>{item.q}</span>
                 <span
                   aria-hidden
                   style={{
-                    width: 44,
-                    height: 44,
+                    width: 36,
+                    height: 36,
                     borderRadius: 999,
                     flexShrink: 0,
                     display: "grid",
@@ -792,17 +824,21 @@ function FaqInteractiveSection({ node, px, py }: { node: Node; px: number; py: n
                     color: open ? "#0A0A0A" : "#FFFFFF",
                   }}
                 >
-                  {open ? <Minus size={20} strokeWidth={2.4} /> : <Plus size={20} strokeWidth={2.4} />}
+                  {open ? (
+                    <Minus size={18} strokeWidth={2.6} color="currentColor" />
+                  ) : (
+                    <Plus size={18} strokeWidth={2.6} color="currentColor" />
+                  )}
                 </span>
               </button>
               {open ? (
                 <p
                   style={{
                     margin: 0,
-                    padding: "0 28px 24px",
-                    fontSize: 15,
+                    padding: "0 22px 18px",
+                    fontSize: 14,
                     fontWeight: 500,
-                    lineHeight: "22px",
+                    lineHeight: "21px",
                     color: "rgba(255,255,255,0.92)",
                     maxWidth: 980,
                   }}
@@ -1016,6 +1052,9 @@ function NodeView({
   if (node.faqInteractive) {
     return <FaqInteractiveSection node={node} px={px} py={py} />;
   }
+  if (node.contactFormInteractive) {
+    return <ContactFormInteractive node={node} px={px} py={py} />;
+  }
   if (node.statementExpand) {
     return <StatementExpandSection node={node} px={px} py={py} />;
   }
@@ -1173,7 +1212,7 @@ function NodeView({
             pointerEvents: "none",
           }}
         >
-          <ChevronDown size={22} strokeWidth={2.4} />
+          <ChevronDown size={18} strokeWidth={2.4} />
         </span>
       ) : null}
       {node.marquee ? (
@@ -1369,6 +1408,15 @@ function hasMarqueeDescendant(node: Node): boolean {
   return false;
 }
 
+function shrinkNodeHeight(n: Node, newH: number) {
+  const scale = newH / Math.max(1, n.h);
+  const shrink = (node: Node) => {
+    node.h = Math.max(1, node.h * scale);
+    for (const c of node.c || []) shrink(c);
+  };
+  shrink(n);
+}
+
 /** Footer bottom "rathermore" wordmark and dark footer background nodes across pages. */
 const FOOTER_WORDMARK_IDS = new Set(["5:1455", "230:270", "365:8844"]);
 const FOOTER_BG_IDS = new Set(["5:1375", "230:194", "365:8768"]);
@@ -1402,6 +1450,7 @@ function cloneSpec(spec: Spec): Spec {
   const cloned = JSON.parse(JSON.stringify(spec)) as Spec;
   const isHome = cloned.id === "1:3";
   const isAbout = cloned.id === "191:8809";
+  const isContact = cloned.id === "365:8011";
 
   const findNode = (n: Node, id: string): Node | null => {
     if (n.id === id) return n;
@@ -1415,6 +1464,38 @@ function cloneSpec(spec: Spec): Spec {
   const shiftFromY = (n: Node, minY: number, dy: number) => {
     if (n.y >= minY) n.y += dy;
     for (const c of n.c || []) shiftFromY(c, minY, dy);
+  };
+
+  /**
+   * Swap static Figma fields for real HTML inputs and tighten the photo column
+   * to the interactive form height. Returns pixels removed from the section.
+   */
+  const enableInteractiveContactForm = (
+    formColId: string,
+    imageColId: string,
+    rowId: string,
+    blockId: string,
+  ) => {
+    const formCol = findNode(cloned.tree, formColId);
+    const imageCol = findNode(cloned.tree, imageColId);
+    const row = findNode(cloned.tree, rowId);
+    const block = findNode(cloned.tree, blockId);
+    if (!formCol) return 0;
+    const FORM_H = 448;
+    const saved = Math.max(0, Math.round(formCol.h - FORM_H));
+    formCol.contactFormInteractive = 1;
+    formCol.h = FORM_H;
+    formCol.c = undefined;
+    if (imageCol) {
+      shrinkNodeHeight(imageCol, FORM_H);
+      imageCol.h = FORM_H;
+    }
+    if (row) row.h = FORM_H;
+    if (block) {
+      const headerH = Math.max(0, formCol.y - block.y);
+      block.h = headerH + FORM_H;
+    }
+    return saved;
   };
 
   const collapseClientsSection = (
@@ -1490,6 +1571,23 @@ function cloneSpec(spec: Spec): Spec {
       cloned.h = Math.max(1, cloned.h - FAQ_CONTACT_TRIM);
     }
 
+    // Tighten homepage Contact Us Today fields to match a compact form.
+    {
+      const contactSectionAfter = findNode(cloned.tree, "5:1361");
+      const oldBottom = contactSectionAfter ? contactSectionAfter.y + contactSectionAfter.h : 0;
+      const saved = enableInteractiveContactForm("365:8901", "365:8953", "365:8900", "365:8887");
+      if (saved > 0 && contactSectionAfter) {
+        contactSectionAfter.h = Math.max(1, contactSectionAfter.h - saved);
+        shiftFromY(cloned.tree, oldBottom - 0.5, -saved);
+        for (const containerId of ["27:2902", "52:4299"]) {
+          const container = findNode(cloned.tree, containerId);
+          if (container) container.h = Math.max(1, container.h - saved);
+        }
+        cloned.tree.h = Math.max(1, cloned.tree.h - saved);
+        cloned.h = Math.max(1, cloned.h - saved);
+      }
+    }
+
     // Remove the "2026 / Agency" meta row and pull the MARKETING hero fold cleanly up under SiteHeader.
     for (const hideId of ["6:1550", "6:1538", "6:1549"]) {
       const target = findNode(cloned.tree, hideId);
@@ -1528,6 +1626,45 @@ function cloneSpec(spec: Spec): Spec {
 
   if (isAbout) {
     collapseClientsSection("291:4490", "191:8810", ["191:8810"], 509, 2100);
+  }
+
+  if (isContact) {
+    // Compact Contact Us Today form + matching photo.
+    {
+      const formBlock = findNode(cloned.tree, "365:7876");
+      const oldBottom = formBlock ? formBlock.y + formBlock.h : 0;
+      const saved = enableInteractiveContactForm("365:7890", "365:7942", "365:7889", "365:7876");
+      if (saved > 0 && oldBottom > 0) {
+        shiftFromY(cloned.tree, oldBottom - 0.5, -saved);
+        for (const containerId of ["365:8012", "365:8011"]) {
+          const container = findNode(cloned.tree, containerId);
+          if (container) container.h = Math.max(1, container.h - saved);
+        }
+        cloned.tree.h = Math.max(1, cloned.tree.h - saved);
+        cloned.h = Math.max(1, cloned.h - saved);
+      }
+    }
+
+    // Replace static roof/delivery FAQ (broken square icons) with the interactive accordion.
+    const contactFaq = findNode(cloned.tree, "365:8599");
+    if (contactFaq) {
+      contactFaq.faqInteractive = 1;
+      contactFaq.x = 0;
+      contactFaq.w = cloned.w;
+      const oldBottom = contactFaq.y + contactFaq.h;
+      const targetH = 700;
+      const trim = Math.max(0, Math.round(contactFaq.h - targetH));
+      if (trim > 0) {
+        contactFaq.h = targetH;
+        shiftFromY(cloned.tree, oldBottom - 0.5, -trim);
+        for (const containerId of ["365:8012", "365:8011"]) {
+          const container = findNode(cloned.tree, containerId);
+          if (container) container.h = Math.max(1, container.h - trim);
+        }
+        cloned.tree.h = Math.max(1, cloned.tree.h - trim);
+        cloned.h = Math.max(1, cloned.h - trim);
+      }
+    }
   }
 
   let minFrameBottom = cloned.h;

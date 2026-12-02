@@ -20,9 +20,13 @@ export function Diamond({ className = "h-3 w-3" }: { className?: string }) {
 export function Plus({ open }: { open?: boolean }) {
   return (
     <span
-      className={`grid h-9 w-9 shrink-0 place-items-center rounded-full ${open ? "bg-white text-ink" : "bg-ink text-white"}`}
+      className={`grid h-8 w-8 shrink-0 place-items-center rounded-full ${open ? "bg-white text-ink" : "bg-ink text-white"}`}
     >
-      {open ? <Minus className="h-3.5 w-3.5" strokeWidth={2} aria-hidden /> : <LucidePlus className="h-3.5 w-3.5" strokeWidth={2} aria-hidden />}
+      {open ? (
+        <Minus className="h-3.5 w-3.5" strokeWidth={2.6} color="currentColor" aria-hidden />
+      ) : (
+        <LucidePlus className="h-3.5 w-3.5" strokeWidth={2.6} color="currentColor" aria-hidden />
+      )}
     </span>
   );
 }
