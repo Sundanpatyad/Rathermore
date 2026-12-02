@@ -51,7 +51,7 @@ html {
 
 body {
   margin: 0;
-  background: var(--cream);
+  background: #ffffff;
   color: var(--ink);
   font-family: var(--font-sans);
   font-weight: 500;
@@ -59,18 +59,33 @@ body {
 }
 
 @keyframes rathermore-marquee {
-  from { transform: translateX(0); }
-  to { transform: translateX(-50%); }
+  from {
+    transform: translateX(0);
+  }
+
+  to {
+    transform: translateX(-50%);
+  }
 }
 
 @keyframes rathermore-spin {
-  from { transform: rotate(0deg); }
-  to { transform: rotate(360deg); }
+  from {
+    transform: rotate(0deg);
+  }
+
+  to {
+    transform: rotate(360deg);
+  }
 }
 
 @keyframes rathermore-spin-from {
-  from { transform: rotate(var(--spin-from, 0deg)); }
-  to { transform: rotate(calc(var(--spin-from, 0deg) + 360deg)); }
+  from {
+    transform: rotate(var(--spin-from, 0deg));
+  }
+
+  to {
+    transform: rotate(calc(var(--spin-from, 0deg) + 360deg));
+  }
 }
 
 .rm-spin {
@@ -108,10 +123,10 @@ body {
 [data-node-id="6:1596"] span,
 [data-node-id="6:1599"] span,
 [data-node-id="6:1602"] span,
-[data-node-id="6:1581"] > div,
-[data-node-id="6:1582"] > div,
+[data-node-id="6:1581"]>div,
+[data-node-id="6:1582"]>div,
 [data-node-id="6:1583"],
-[data-node-id="6:1590"] > div {
+[data-node-id="6:1590"]>div {
   transition: color 0.25s ease, background-color 0.25s ease, border-color 0.25s ease;
 }
 
@@ -138,8 +153,8 @@ body {
   transform: translate(3px, -3px);
 }
 
-[data-node-id="6:1574"]:hover [data-node-id="6:1581"] > div,
-[data-node-id="6:1574"]:hover [data-node-id="6:1582"] > div {
+[data-node-id="6:1574"]:hover [data-node-id="6:1581"]>div,
+[data-node-id="6:1574"]:hover [data-node-id="6:1582"]>div {
   background-color: #ffffff !important;
 }
 
@@ -157,7 +172,7 @@ body {
   transform: translate(3px, -3px);
 }
 
-[data-node-id="6:1584"]:hover [data-node-id="6:1590"] > div {
+[data-node-id="6:1584"]:hover [data-node-id="6:1590"]>div {
   background-color: #fc5d01 !important;
 }
 
@@ -207,7 +222,31 @@ body {
   .wrap {
     width: min(1200px, calc(100% - 80px));
   }
+
   .wrap-wide {
     width: min(1723px, calc(100% - 64px));
+  }
+}
+
+@keyframes rmSplashGradient {
+  0% {
+    background-position: 100% 0;
+  }
+
+  100% {
+    background-position: -100% 0;
+  }
+}
+
+.rm-splash-shimmer {
+  background: linear-gradient(to right, #3a3a3a 0%, #ffffff 50%, #3a3a3a 100%);
+  background-size: 200% 100%;
+  mix-blend-mode: multiply;
+  animation: 1.5s linear infinite rmSplashGradient;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rm-splash-shimmer {
+    animation: none;
   }
 }

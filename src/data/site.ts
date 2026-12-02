@@ -1,8 +1,8 @@
 export const navLinks = [
-  { label: "service", href: "/#services" },
-  { label: "work", href: "/#projects" },
-  { label: "about", href: "/about" },
-  { label: "career", href: "/contact" },
+  { label: "Service", href: "/#services" },
+  { label: "Work", href: "/#projects" },
+  { label: "About", href: "/about" },
+  { label: "Career", href: "/contact" },
 ] as const;
 
 export const ticker = [

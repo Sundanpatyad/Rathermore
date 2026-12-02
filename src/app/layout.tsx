@@ -2,6 +2,8 @@ import type { Metadata } from "next";
 import { Inter, Manrope, Urbanist } from "next/font/google";
 import { SmoothScroll } from "@/components/SmoothScroll";
 import { FluidCursor } from "@/components/FluidCursor";
+import { SplashScreen } from "@/components/SplashScreen";
+import KineticGrid from "@/components/ui/kinetic-grid";
 import "./globals.css";
 
 const urbanist = Urbanist({
@@ -41,10 +43,13 @@ export default function RootLayout({
       <body
         className={`${urbanist.variable} ${inter.variable} ${manrope.variable} antialiased`}
       >
-        <SmoothScroll>
-          <FluidCursor />
-          {children}
-        </SmoothScroll>
+        <SplashScreen />
+        <KineticGrid globalColor="light">
+          <SmoothScroll>
+            <FluidCursor />
+            {children}
+          </SmoothScroll>
+        </KineticGrid>
       </body>
     </html>
   );

@@ -2,9 +2,8 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { motion } from "framer-motion";
 import { aboutHero, people, values } from "@/data/about";
-import { clients, cta, faq } from "@/data/home";
+import { cta, faq } from "@/data/home";
 import { ArrowUpRight } from "@/components/ui/Icons";
 import { Accordion } from "@/components/ui/Accordion";
 import { Tabs } from "@/components/ui/Tabs";
@@ -26,7 +25,6 @@ export function AboutMobile() {
   const [tab, setTab] = useState<string>(faq.tabs[0].id);
   const [openIndex, setOpenIndex] = useState<number | null>(0);
   const current = faq.tabs.find((item) => item.id === tab) ?? faq.tabs[0];
-  const logos = Array.from({ length: 8 });
 
   return (
     <div className="bg-cream text-ink">
@@ -63,37 +61,6 @@ export function AboutMobile() {
               <p className="mt-2 text-[13px] font-medium leading-4 text-ash">{tile.sub}</p>
             </article>
           ))}
-        </div>
-      </section>
-
-      <section className="pb-10">
-        <div className="px-5 text-center">
-          <h2 className="text-[34px] font-bold leading-[1.05]">{clients.title}</h2>
-          <p className="mx-auto mt-3 max-w-[300px] text-[14px] font-medium leading-5 text-muted">
-            {clients.body} / {clients.meta}
-          </p>
-        </div>
-        <div className="mt-6 overflow-hidden">
-          <motion.div
-            className="flex w-max gap-3 px-5"
-            animate={{ x: ["0%", "-50%"] }}
-            transition={{ duration: 32, ease: "linear", repeat: Infinity }}
-          >
-            {[...logos, ...logos].map((_, i) => (
-              <div
-                key={i}
-                className="grid h-[96px] w-[200px] shrink-0 place-items-center rounded-[18px] bg-white px-5"
-              >
-                <Image
-                  src="/images/clients/blue-boar.png"
-                  alt=""
-                  width={160}
-                  height={40}
-                  className="h-9 w-auto object-contain"
-                />
-              </div>
-            ))}
-          </motion.div>
         </div>
       </section>
 

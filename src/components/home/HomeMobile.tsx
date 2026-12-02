@@ -3,7 +3,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { motion } from "framer-motion";
-import { clients, cta, faq, hero } from "@/data/home";
+import { cta, faq, hero } from "@/data/home";
 import { ticker } from "@/data/site";
 import { ArrowUpRight, Diamond } from "@/components/ui/Icons";
 import { Accordion } from "@/components/ui/Accordion";
@@ -22,8 +22,6 @@ const STATS = [
   { value: "220+", label: "Successful Projects" },
 ];
 
-const CLIENT_LOGOS = Array.from({ length: 8 });
-
 /**
  * Phone home — marketinglab.framer.ai style stacked layout.
  * Readable type, full-bleed hero, no scaled Figma micro-artboard.
@@ -35,14 +33,10 @@ export function HomeMobile() {
   const marquee = [...ticker, ...ticker, ...ticker];
 
   return (
-    <div className="bg-cream text-ink">
-      {/* Cream top — matches marketinglab first fold */}
-      <section className="px-4 pb-3 pt-2">
-        <div className="flex items-end justify-between">
-          <p className="text-[18px] font-semibold tracking-tight">©2026</p>
-          <p className="text-[18px] font-semibold uppercase tracking-[0.08em]">Agency</p>
-        </div>
-        <div className="relative mt-2 h-[72px] w-full">
+    <div className="bg-transparent text-ink">
+      {/* Cream top — MARKETING wordmark right under header */}
+      <section className="px-4 pb-2.5 pt-1">
+        <div className="relative h-[72px] w-full">
           <Image
             src="/images/hero/marketing.png"
             alt="Marketing"
@@ -140,45 +134,13 @@ export function HomeMobile() {
       {/* Statement — responsive scroll-driven curved open & waist-squeeze showreel video */}
       <StatementExpandMobile />
 
-      {/* Clients */}
-      <section className="pb-10 pt-2">
-        <div className="px-5 text-center">
-          <h2 className="text-[34px] font-bold leading-[1.05] tracking-[-0.02em]">{clients.title}</h2>
-          <p className="mx-auto mt-3 max-w-[300px] text-[14px] font-medium leading-5 text-muted">
-            {clients.body} / {clients.meta}
-          </p>
-        </div>
-        <div className="mt-6 overflow-hidden">
-          <motion.div
-            className="flex w-max gap-3 px-5"
-            animate={{ x: ["0%", "-50%"] }}
-            transition={{ duration: 32, ease: "linear", repeat: Infinity }}
-          >
-            {[...CLIENT_LOGOS, ...CLIENT_LOGOS].map((_, i) => (
-              <div
-                key={i}
-                className="grid h-[96px] w-[200px] shrink-0 place-items-center rounded-[18px] bg-white px-5 shadow-[0_1px_0_rgba(10,10,10,0.05)]"
-              >
-                <Image
-                  src="/images/clients/blue-boar.png"
-                  alt=""
-                  width={160}
-                  height={40}
-                  className="h-9 w-auto object-contain"
-                />
-              </div>
-            ))}
-          </motion.div>
-        </div>
-      </section>
-
       <ProcessHorizontalPin />
       <ProjectsStickyStack />
       <ServicesOfferPin />
       <BrandsShaped />
 
       {/* FAQ */}
-      <section className="bg-cream px-5 py-12">
+      <section className="bg-transparent px-5 py-10">
         <div className="text-center">
           <h2 className="text-[34px] font-bold leading-[1.1] tracking-[-0.02em]">{faq.title}</h2>
           <p className="mx-auto mt-3 max-w-[300px] text-[14px] font-medium leading-5 text-muted">
@@ -211,7 +173,7 @@ export function HomeMobile() {
       </section>
 
       {/* CTA */}
-      <section className="bg-cream px-5 pb-14 pt-2 text-center">
+      <section className="bg-transparent px-5 pb-12 pt-2 text-center">
         <Image
           src={cta.image}
           alt=""

@@ -32,7 +32,7 @@ export function StatementExpandMobile() {
 
     const tryPlay = () => {
       if (video.paused) {
-        video.play().catch(() => {});
+        video.play().catch(() => { });
       }
     };
     tryPlay();
@@ -215,7 +215,7 @@ export function StatementExpandMobile() {
     <section
       ref={sectionRef}
       data-statement-mobile="1"
-      className="relative overflow-x-clip bg-[#F3EFE8]"
+      className="relative overflow-x-clip bg-transparent"
       style={{ height: "235vh", minHeight: 1320 }}
     >
       {/* Hidden looping showreel video feeding the WebGL curved mesh */}

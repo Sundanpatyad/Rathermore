@@ -44,9 +44,9 @@ export function BrandsShaped() {
                 className="h-9 w-9 object-contain"
               />
             </div>
-            <div className="absolute inset-0 flex flex-col justify-end bg-black/85 p-2.5 opacity-0 transition-opacity duration-300 group-active:opacity-100">
-              <p className="text-left text-[11px] font-bold leading-tight text-white">{card.title}</p>
-              <p className="mt-1 text-left text-[9px] font-medium leading-snug text-white/80">
+            <div className="absolute inset-0 flex flex-col items-center justify-center bg-black/85 p-2 text-center opacity-0 transition-opacity duration-300 group-active:opacity-100">
+              <p className="text-center text-[10px] font-bold leading-tight text-white">{card.title}</p>
+              <p className="mt-1 text-center text-[8.5px] font-medium leading-[1.2] text-white/80">
                 {card.body}
               </p>
             </div>

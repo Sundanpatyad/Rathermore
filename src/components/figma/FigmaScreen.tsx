@@ -27,8 +27,9 @@ import { ChevronDown, Minus, Plus } from "lucide-react";
 
 /** Contact/home "Select Service" chevron shells — Figma exported empty black squares. */
 const SELECT_CHEVRON_IDS = new Set(["365:7928", "365:8939"]);
-/** Broken Figma vector stubs that render as empty grey outline boxes. */
+/** Broken Figma vector stubs / mask fill squares that occlude real icons. */
 const HIDE_ICON_STUB_IDS = new Set([
+  "6:1582",
   "365:7925",
   "365:7926",
   "365:7927",
@@ -114,6 +115,16 @@ function gradientCss(fill: Fill) {
   const stops = (fill.stops || []).map((s) => `${s.c} ${(s.p * 100).toFixed(2)}%`).join(", ");
   const tf = fill.tf || [1, 0, 0.5, 0, 1, 0.5];
   if (fill.grad === "radial") {
+    const [a, b, tx, c, d, ty] = tf;
+    const det = a * d - b * c;
+    if (Math.abs(det) > 1e-6) {
+      // Figma radial gradientTransform maps box UV -> gradient space centered at (0.5, 0.5) with radius 0.5.
+      const cx = (((0.5 - tx) * d - b * (0.5 - ty)) / det) * 100;
+      const cy = ((a * (0.5 - ty) - (0.5 - tx) * c) / det) * 100;
+      const rx = (0.5 / Math.hypot(a, c)) * 100;
+      const ry = (0.5 / Math.hypot(b, d)) * 100;
+      return `radial-gradient(${rx.toFixed(1)}% ${ry.toFixed(1)}% at ${cx.toFixed(1)}% ${cy.toFixed(1)}%, ${stops})`;
+    }
     return `radial-gradient(ellipse at ${(tf[2] * 100).toFixed(1)}% ${(tf[5] * 100).toFixed(1)}%, ${stops})`;
   }
   const angle = (Math.atan2(tf[3], tf[0]) * 180) / Math.PI + 90;
@@ -609,14 +620,39 @@ function ProjectsPinSection({ node, px, py }: { node: Node; px: number; py: numb
 function FaqInteractiveSection({ node, px, py }: { node: Node; px: number; py: number }) {
   const [tab, setTab] = useState<(typeof faqContent.tabs)[number]["id"]>(faqContent.tabs[0].id);
   const [openIndex, setOpenIndex] = useState<number | null>(0);
+  const wrapRef = useRef<HTMLDivElement>(null);
   const current = faqContent.tabs.find((t) => t.id === tab) ?? faqContent.tabs[0];
   const compact = node.w < 700;
   const padX = compact ? 16 : Math.min(360, Math.max(24, (node.w - 1200) / 2 + 360));
-  const titleSize = compact ? 28 : 64;
+  const titleSize = compact ? 28 : 89;
   const bodySize = compact ? 13 : 16;
+
+  // Keep gap below FAQ compact when collapsed while dynamically shifting Contact & Footer if an answer opens.
+  useEffect(() => {
+    const el = wrapRef.current;
+    if (!el || compact) return;
+    const BASELINE_H = 668;
+    const syncFollowingSections = () => {
+      const extra = Math.max(0, Math.round(el.offsetHeight - BASELINE_H));
+      const root = document.querySelector<HTMLElement>("[data-frame-root]");
+      if (!root) return;
+      for (const id of ["5:1361", "5:1375"]) {
+        const target = root.querySelector<HTMLElement>(`[data-node-id="${id}"]`);
+        if (target) {
+          target.style.transition = "transform 0.22s ease";
+          target.style.transform = extra > 0 ? `translate3d(0, ${extra}px, 0)` : "none";
+        }
+      }
+    };
+    syncFollowingSections();
+    const ro = new ResizeObserver(syncFollowingSections);
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, [compact, tab, openIndex]);
 
   return (
     <div
+      ref={wrapRef}
       data-node-id={node.id}
       data-faq-interactive="1"
       style={{
@@ -624,24 +660,22 @@ function FaqInteractiveSection({ node, px, py }: { node: Node; px: number; py: n
         left: node.x - px,
         top: node.y - py,
         width: node.w,
-        // Hug FAQ content — a tall minHeight cream plane was covering the CTA ring.
         height: "auto",
         boxSizing: "border-box",
         display: "flex",
         flexDirection: "column",
         alignItems: "center",
         justifyContent: "flex-start",
-        padding: compact ? "40px 16px 28px" : `72px ${padX}px 36px`,
-        gap: compact ? 20 : 32,
+        padding: compact ? "36px 16px 16px" : `44px ${padX}px 16px`,
+        gap: compact ? 18 : 20,
         fontFamily: "var(--font-urbanist), var(--font-manrope), sans-serif",
         overflow: "visible",
-        // Own cream plane so FAQ sits as the next section — not under/over projects.
-        background: "#F3EFE8",
+        background: "transparent",
         zIndex: 20,
         pointerEvents: "auto",
       }}
     >
-      <header style={{ textAlign: "center", width: "100%", maxWidth: 900 }}>
+      <header style={{ textAlign: "center", width: "100%", maxWidth: 1200 }}>
         <h2
           style={{
             margin: 0,
@@ -708,6 +742,9 @@ function FaqInteractiveSection({ node, px, py }: { node: Node; px: number; py: n
                 overflow: "hidden",
                 background: open ? "#FF4C39" : "#FFFFFF",
                 color: open ? "#FFFFFF" : "#0A0A0A",
+                boxShadow: open
+                  ? "none"
+                  : "0 2px 12px rgba(10,10,10,0.05), inset 0 0 0 1px rgba(10,10,10,0.08)",
                 transition: "background 0.2s ease",
               }}
             >
@@ -721,7 +758,7 @@ function FaqInteractiveSection({ node, px, py }: { node: Node; px: number; py: n
                   alignItems: "center",
                   justifyContent: "space-between",
                   gap: 24,
-                  padding: "20px 28px",
+                  padding: open ? "16px 26px 2px" : "16px 26px",
                   border: "none",
                   background: "transparent",
                   color: "inherit",
@@ -868,7 +905,12 @@ function BrandOverlays({ cards, px, py }: { cards: Node[]; px: number; py: numbe
               width: card.w,
               height: card.h,
               boxSizing: "border-box",
-              padding: "46px 31px 31px",
+              padding: "24px",
+              display: "flex",
+              flexDirection: "column",
+              alignItems: "center",
+              justifyContent: "center",
+              textAlign: "center",
               background: on ? "rgba(18,18,18,0.82)" : "transparent",
               backdropFilter: on ? "blur(2px)" : undefined,
               opacity: on ? 1 : 0,
@@ -957,6 +999,7 @@ function NodeView({
   // Also skip sections that host a spinning ornament (Reveal's transform clips overflow).
   const shouldReveal =
     !!revealSections &&
+    node.id !== "7:1673" &&
     node.w >= 1100 &&
     node.h >= 380 &&
     node.h <= 1600 &&
@@ -1295,28 +1338,67 @@ function hasMarqueeDescendant(node: Node): boolean {
 /** Footer bottom "rathermore" wordmark and dark footer background nodes across pages. */
 const FOOTER_WORDMARK_IDS = new Set(["5:1455", "230:270", "365:8844"]);
 const FOOTER_BG_IDS = new Set(["5:1375", "230:194", "365:8768"]);
+/** Light page-wide background containers made transparent so the white-theme KineticGrid shines through. */
+const LIGHT_CANVAS_BG_IDS = new Set([
+  "1:3",
+  "27:2902",
+  "27:2900",
+  "27:2903",
+  "291:5960",
+  "191:8809",
+  "191:8810",
+  "365:8011",
+  "365:8012",
+]);
 
 function cloneSpec(spec: Spec): Spec {
   const cloned = JSON.parse(JSON.stringify(spec)) as Spec;
   const isHome = cloned.id === "1:3";
+  const isAbout = cloned.id === "191:8809";
+
+  const findNode = (n: Node, id: string): Node | null => {
+    if (n.id === id) return n;
+    for (const c of n.c || []) {
+      const found = findNode(c, id);
+      if (found) return found;
+    }
+    return null;
+  };
+
+  const shiftFromY = (n: Node, minY: number, dy: number) => {
+    if (n.y >= minY) n.y += dy;
+    for (const c of n.c || []) shiftFromY(c, minY, dy);
+  };
+
+  const collapseClientsSection = (
+    sectionId: string,
+    parentId: string,
+    containerIds: string[],
+    collapseH: number,
+    thresholdY?: number,
+  ) => {
+    const target = findNode(cloned.tree, sectionId);
+    if (!target) return;
+    target.o = 0;
+    const parent = findNode(cloned.tree, parentId);
+    if (parent?.c) {
+      parent.c = parent.c.filter((c) => c.id !== sectionId);
+    }
+    const minY = thresholdY ?? target.y + target.h - 1;
+    shiftFromY(cloned.tree, minY, -collapseH);
+    for (const containerId of containerIds) {
+      const container = findNode(cloned.tree, containerId);
+      if (container) container.h = Math.max(1, container.h - collapseH);
+    }
+    cloned.tree.h = Math.max(1, cloned.tree.h - collapseH);
+    cloned.h = Math.max(1, cloned.h - collapseH);
+  };
 
   if (isHome) {
-    const findNode = (n: Node, id: string): Node | null => {
-      if (n.id === id) return n;
-      for (const c of n.c || []) {
-        const found = findNode(c, id);
-        if (found) return found;
-      }
-      return null;
-    };
     const processNode = findNode(cloned.tree, "52:4292");
     if (processNode && processNode.h < PROCESS_SECTION_H) {
       const processExtraH = PROCESS_SECTION_H - processNode.h;
-      const shiftBelowProcess = (n: Node) => {
-        if (n.y >= 4290) n.y += processExtraH;
-        for (const c of n.c || []) shiftBelowProcess(c);
-      };
-      shiftBelowProcess(cloned.tree);
+      shiftFromY(cloned.tree, 4290, processExtraH);
       processNode.h = PROCESS_SECTION_H;
       const bodyContainer = findNode(cloned.tree, "52:4299");
       if (bodyContainer) bodyContainer.h += processExtraH;
@@ -1327,11 +1409,7 @@ function cloneSpec(spec: Spec): Spec {
     const stmtNode = findNode(cloned.tree, "7:1706");
     if (stmtNode) {
       const statementExtraH = STATEMENT_SECTION_H - stmtNode.h;
-      const shiftBelow = (n: Node) => {
-        if (n.y >= 1600) n.y += statementExtraH;
-        for (const c of n.c || []) shiftBelow(c);
-      };
-      shiftBelow(cloned.tree);
+      shiftFromY(cloned.tree, 1600, statementExtraH);
 
       stmtNode.statementExpand = 1;
       stmtNode.x = 0;
@@ -1345,14 +1423,58 @@ function cloneSpec(spec: Spec): Spec {
       cloned.tree.h += statementExtraH;
       cloned.h += statementExtraH;
     }
+
+    const homeClients = findNode(cloned.tree, "5:543");
+    if (homeClients) {
+      collapseClientsSection("5:543", "27:2903", ["27:2903", "52:4299"], homeClients.h);
+    }
+
+    const faqSection = findNode(cloned.tree, "5:1127");
+    const contactSection = findNode(cloned.tree, "5:1361");
+    if (faqSection && contactSection) {
+      const FAQ_CONTACT_TRIM = 415;
+      shiftFromY(cloned.tree, contactSection.y - 1, -FAQ_CONTACT_TRIM);
+      faqSection.h = Math.max(660, faqSection.h - FAQ_CONTACT_TRIM);
+      for (const containerId of ["27:2902", "52:4299"]) {
+        const container = findNode(cloned.tree, containerId);
+        if (container) container.h = Math.max(1, container.h - FAQ_CONTACT_TRIM);
+      }
+      cloned.tree.h = Math.max(1, cloned.tree.h - FAQ_CONTACT_TRIM);
+      cloned.h = Math.max(1, cloned.h - FAQ_CONTACT_TRIM);
+    }
+
+    // Remove the "2026 / Agency" meta row and pull the MARKETING hero fold cleanly up under SiteHeader.
+    for (const hideId of ["6:1550", "6:1538", "6:1549"]) {
+      const target = findNode(cloned.tree, hideId);
+      if (target) target.o = 0;
+    }
+    const bodyRoot = findNode(cloned.tree, "52:4299");
+    if (bodyRoot) {
+      const HERO_TOP_TRIM = 186;
+      const HERO_GAP_TRIM = 18;
+      const shiftHero = (n: Node) => {
+        n.y -= HERO_TOP_TRIM + (n.y >= 600 ? HERO_GAP_TRIM : 0);
+        for (const c of n.c || []) shiftHero(c);
+      };
+      shiftHero(bodyRoot);
+      const totalTrim = HERO_TOP_TRIM + HERO_GAP_TRIM;
+      cloned.tree.h = Math.max(1, cloned.tree.h - totalTrim);
+      cloned.h = Math.max(1, cloned.h - totalTrim);
+    }
+  }
+
+  if (isAbout) {
+    collapseClientsSection("291:4490", "191:8810", ["191:8810"], 509, 2100);
   }
 
   let minFrameBottom = cloned.h;
   const footerBgNodes: Node[] = [];
   const walk = (n: Node) => {
     if (FIGMA_NAV_IDS.has(n.id)) n.o = 0;
+    if (LIGHT_CANVAS_BG_IDS.has(n.id)) delete n.f;
     if (SPIN_NODE_IDS.has(n.id)) n.spin = 1;
     if ((n.id === "6:1574" || n.id === "6:1584") && !n.href) n.href = "/contact";
+    if (n.id === "6:1578" || n.id === "6:1579") delete n.svg;
     if (FOOTER_BG_IDS.has(n.id)) footerBgNodes.push(n);
 
     if (FOOTER_WORDMARK_IDS.has(n.id)) {
@@ -1372,8 +1494,12 @@ function cloneSpec(spec: Spec): Spec {
       n.w = spec.w;
     }
 
-    // Keep Brands We Shaped heading visually centered in the artboard.
+    // Keep Brands We Shaped heading visually centered in the artboard and match "What we offer / Service" size.
     if (n.tx?.includes("Brands We Shaped") && n.ty) {
+      n.ty.ff = "Urbanist";
+      n.ty.fw = 700;
+      n.ty.fs = 89;
+      n.ty.ls = 0;
       n.ty.ah = "CENTER";
       n.w = Math.min(spec.w - 48, Math.max(n.w, spec.w * 0.7));
       n.x = (spec.w - n.w) / 2;
@@ -1440,7 +1566,7 @@ export function FigmaScreen({ page }: { page: "home" | "about" | "contact" }) {
     return (
       <div
         data-viewport="pending"
-        style={{ background: "#F3EFE8", minHeight: "100vh", overflowX: "hidden" }}
+        style={{ background: "transparent", minHeight: "100vh", overflowX: "hidden" }}
       >
         <SiteHeader />
       </div>
@@ -1451,7 +1577,7 @@ export function FigmaScreen({ page }: { page: "home" | "about" | "contact" }) {
     return (
       <div
         data-viewport={mode}
-        style={{ background: "#F3EFE8", minHeight: "100vh" }}
+        style={{ background: "transparent", minHeight: "100vh" }}
       >
         <SiteHeader />
         {page === "home" ? <HomeMobile /> : null}
@@ -1464,7 +1590,7 @@ export function FigmaScreen({ page }: { page: "home" | "about" | "contact" }) {
   return (
     <div
       data-viewport={mode}
-      style={{ background: "#F3EFE8", minHeight: "100vh", overflowX: "clip" }}
+      style={{ background: "transparent", minHeight: "100vh", overflowX: "clip" }}
     >
       <SiteHeader />
       <ScaledFrame

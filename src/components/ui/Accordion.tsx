@@ -30,7 +30,7 @@ export function Accordion({
           >
             <button
               type="button"
-              className="flex w-full items-center justify-between gap-6 px-6 py-5 text-left md:px-8"
+              className={`flex w-full items-center justify-between gap-6 px-6 text-left md:px-8 ${open ? "pt-5 pb-1" : "py-5"}`}
               aria-expanded={open}
               onClick={() => onToggle(index)}
             >

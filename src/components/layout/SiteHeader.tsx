@@ -44,12 +44,12 @@ export function SiteHeader() {
   return (
     <header
       className={[
-        "sticky top-0 z-[60] bg-[#F3EFE8]",
+        "sticky top-0 z-[60] bg-white/90 backdrop-blur-md",
         scrolled ? "shadow-[0_1px_0_rgba(10,10,10,0.08)]" : "",
       ].join(" ")}
     >
-      <div className="mx-auto flex h-16 w-full max-w-[1901px] items-center justify-between gap-4 px-4 sm:h-[72px] sm:px-6 md:h-[80px] md:gap-6 md:px-10 lg:h-[88px] lg:px-[100px]">
-        <Link href="/" className="relative block shrink-0" aria-label="Rathermore home">
+      <div className="mx-auto flex h-16 w-full max-w-[1901px] items-center justify-between gap-4 px-4 sm:h-[68px] sm:px-6 md:h-[72px] md:gap-6 md:px-10 lg:h-[74px] lg:px-[100px] min-[1100px]:grid min-[1100px]:grid-cols-[1fr_auto_1fr]">
+        <Link href="/" className="relative block shrink-0 justify-self-start" aria-label="Rathermore home">
           <Image
             src="/images/brand/mark-rm.png"
             alt=""
@@ -69,16 +69,18 @@ export function SiteHeader() {
         </Link>
 
         {/* Desktop + large tablet landscape */}
-        <nav className="hidden items-center gap-8 xl:gap-10 min-[1100px]:flex" aria-label="Primary">
+        <nav
+          className="hidden items-center justify-center justify-self-center gap-8 xl:gap-10 min-[1100px]:flex"
+          aria-label="Primary"
+        >
           {navLinks.map((link) => {
             const active = isActive(link.href);
             return (
               <Link
                 key={link.label}
                 href={link.href}
-                className={`font-[family-name:var(--font-urbanist)] text-[17px] font-medium leading-6 tracking-[-0.01em] transition-colors xl:text-[20px] ${
-                  active ? "text-ink" : "text-nav hover:text-brand"
-                }`}
+                className={`font-[family-name:var(--font-urbanist)] text-[17px] font-medium leading-6 tracking-[-0.01em] transition-colors xl:text-[20px] ${active ? "text-ink" : "text-nav hover:text-brand"
+                  }`}
               >
                 {link.label}
               </Link>
@@ -86,12 +88,12 @@ export function SiteHeader() {
           })}
         </nav>
 
-        <div className="hidden min-[1100px]:block">
+        <div className="hidden justify-self-end min-[1100px]:block">
           <Link
             href="/contact"
             className="inline-flex h-[39px] items-center gap-2 rounded-full bg-[#FC5D01] px-5 text-[16px] font-semibold leading-none text-white transition-colors hover:bg-[#e04400]"
           >
-            contact us
+            Contact Us
             <ArrowUpRight className="h-3.5 w-3.5" />
           </Link>
         </div>
@@ -109,7 +111,7 @@ export function SiteHeader() {
       </div>
 
       {open ? (
-        <div className="fixed inset-0 top-16 z-40 flex flex-col bg-[#F3EFE8] px-6 py-8 sm:top-[72px] md:top-[80px] min-[1100px]:hidden">
+        <div className="fixed inset-0 top-16 z-40 flex flex-col bg-[#F3EFE8] px-6 py-8 sm:top-[68px] md:top-[72px] min-[1100px]:hidden">
           <nav className="flex flex-col gap-2" aria-label="Mobile">
             {navLinks.map((link) => (
               <Link
@@ -128,7 +130,7 @@ export function SiteHeader() {
               onClick={() => setOpen(false)}
               className="inline-flex h-12 items-center gap-2 rounded-full bg-[#FC5D01] px-6 text-[16px] font-semibold text-white"
             >
-              contact us
+              Contact Us
               <ArrowUpRight className="h-3.5 w-3.5" />
             </Link>
           </div>
