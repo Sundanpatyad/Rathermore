@@ -1,28 +1,32 @@
 import type { Metadata, Viewport } from "next";
-import { Inter, Manrope, Urbanist } from "next/font/google";
+import localFont from "next/font/local";
 import { SmoothScroll } from "@/components/SmoothScroll";
 import { FluidCursor } from "@/components/FluidCursor";
 import { SplashScreen } from "@/components/SplashScreen";
 import KineticGrid from "@/components/ui/kinetic-grid";
 import "./globals.css";
 
-const urbanist = Urbanist({
-  subsets: ["latin"],
-  weight: ["300", "400", "500", "600", "700"],
+// Self-hosted — avoids next/font/google flake when Google returns extensionless /l/font?kit= URLs.
+const urbanist = localFont({
+  src: "../fonts/urbanist-latin-wght-normal.woff2",
+  weight: "100 900",
+  style: "normal",
   variable: "--font-urbanist",
   display: "swap",
 });
 
-const inter = Inter({
-  subsets: ["latin"],
-  weight: ["400", "500", "600"],
+const inter = localFont({
+  src: "../fonts/inter-latin-wght-normal.woff2",
+  weight: "100 900",
+  style: "normal",
   variable: "--font-inter",
   display: "swap",
 });
 
-const manrope = Manrope({
-  subsets: ["latin"],
-  weight: ["400", "500", "600", "700"],
+const manrope = localFont({
+  src: "../fonts/manrope-latin-wght-normal.woff2",
+  weight: "100 900",
+  style: "normal",
   variable: "--font-manrope",
   display: "swap",
 });
