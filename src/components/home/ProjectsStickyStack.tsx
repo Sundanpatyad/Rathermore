@@ -29,23 +29,30 @@ export function ProjectsStickyStack() {
       const section = sectionRef.current;
       if (!section) return;
 
-      const viewH = window.innerHeight - HEADER;
+      const headerEl = document.querySelector("header");
+      const headerH = headerEl ? Math.round(headerEl.getBoundingClientRect().height) : HEADER;
+      const viewH = Math.max(window.innerHeight - headerH, 420);
       const cards = cardRefs.current.filter(Boolean) as HTMLElement[];
       if (!cards.length) return;
 
       // Title block height (first child)
       const titleBlock = section.firstElementChild as HTMLElement | null;
       const titleH = titleBlock?.offsetHeight || 0;
+      const totalH = titleH + cards.length * viewH;
+      if (section.style.height !== `${totalH}px`) {
+        section.style.height = `${totalH}px`;
+      }
+
+      const sectionTop = section.getBoundingClientRect().top + window.scrollY;
+      const scrollY = window.scrollY;
 
       cards.forEach((card, i) => {
         const slotTop = titleH + i * viewH;
         const slotBottom = titleH + (i + 1) * viewH;
-        const sectionTop = section.getBoundingClientRect().top + window.scrollY;
-        const scrollY = window.scrollY;
 
         // Absolute slot inside section for document flow feel
-        const pinStart = sectionTop + slotTop - HEADER;
-        const pinEnd = sectionTop + slotBottom - HEADER;
+        const pinStart = sectionTop + slotTop - headerH;
+        const pinEnd = sectionTop + slotBottom - headerH;
 
         if (scrollY < pinStart) {
           card.style.position = "absolute";
@@ -57,7 +64,7 @@ export function ProjectsStickyStack() {
           card.style.height = `${viewH}px`;
         } else {
           card.style.position = "fixed";
-          card.style.top = `${HEADER}px`;
+          card.style.top = `${headerH}px`;
           card.style.height = `${viewH}px`;
         }
 
@@ -85,10 +92,10 @@ export function ProjectsStickyStack() {
   return (
     <section
       ref={sectionRef}
-      className="relative bg-black text-white"
+      className="relative z-[1] bg-black text-white"
       style={{
-        // title + one full viewport per project
-        minHeight: `calc(${viewSlots} * (100dvh - ${HEADER}px) + 140px)`,
+        // title + one full viewport per project (refined dynamically to exact titleH in sync)
+        height: `calc(${viewSlots} * (100dvh - ${HEADER}px) + 140px)`,
       }}
     >
       <div className="relative z-0 px-5 pb-6 pt-10 text-center">

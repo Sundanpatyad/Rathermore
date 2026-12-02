@@ -12,6 +12,7 @@ import { services } from "@/data/home";
 export function ServicesOfferPin() {
   const sectionRef = useRef<HTMLElement>(null);
   const pinRef = useRef<HTMLDivElement>(null);
+  const trackRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     let raf = 0;
@@ -20,12 +21,17 @@ export function ServicesOfferPin() {
     const sync = () => {
       const section = sectionRef.current;
       const pin = pinRef.current;
+      const track = trackRef.current;
       if (!section || !pin) return;
 
       const headerEl = document.querySelector("header");
       const headerH = headerEl ? Math.round(headerEl.getBoundingClientRect().height) : 64;
       const rect = section.getBoundingClientRect();
       const viewH = Math.max(window.innerHeight - headerH, 420);
+
+      if (track && track.style.paddingTop !== `${viewH}px`) {
+        track.style.paddingTop = `${viewH}px`;
+      }
 
       if (rect.top > headerH) {
         pin.style.position = "absolute";
@@ -60,7 +66,7 @@ export function ServicesOfferPin() {
     <section
       ref={sectionRef}
       id="services"
-      className="relative bg-black text-white"
+      className="relative z-20 bg-black text-white"
     >
       {/* Pinned black dotted title canvas — visible first on entry */}
       <div
@@ -90,8 +96,11 @@ export function ServicesOfferPin() {
         </div>
       </div>
 
-      {/* Natural-height card track starting after ~1 viewport so heading shows first cleanly */}
-      <div className="relative z-10 flex flex-col items-center gap-8 px-5 pb-16 pt-[90dvh]">
+      {/* Natural-height card track starting strictly below 1 pinned viewport so heading enters cleanly first */}
+      <div
+        ref={trackRef}
+        className="relative z-10 flex flex-col items-center gap-8 px-5 pb-16 pt-[calc(100dvh-64px)]"
+      >
         {services.items.map((item) => (
           <article
             key={item.title}
