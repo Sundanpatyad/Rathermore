@@ -64,11 +64,11 @@ export const serviceDetails: ServiceDetail[] = [
     image: "/images/fills/34a917c439e2997fcfbd56e6143d7efa0e1e6474.webp",
     tags: ["Paid Media & Campaigns", "Content Marketing", "Analytics & Reporting"],
     deliverables: [
-      "Channel architecture & media mix modeling",
-      "Creative testing sprints & hook matrices",
-      "Live attribution dashboards & weekly pacing",
+      "Channel architecture and media mix modeling",
+      "Creative testing sprints and hook matrices",
+      "Live attribution dashboards and weekly pacing",
     ],
-    timeline: "4–6 weeks to full velocity",
+    timeline: "4 to 6 weeks to full velocity",
     outcome: "3.4x avg. blended ROAS across active accounts",
   },
   {
@@ -78,15 +78,15 @@ export const serviceDetails: ServiceDetail[] = [
     title: "Visual Identity",
     eyebrow: "Brand Craft",
     tagline: "Unmistakable systems that own shelf and screen.",
-    body: "We craft distinctive visual identities—wordmarks, typography, color architecture, and art direction—that capture what you stand for and make your brand impossible to ignore.",
+    body: "We craft distinctive visual identities across wordmarks, typography, color architecture, and art direction that capture what you stand for and make your brand impossible to ignore.",
     image: "/images/fills/37ad3fd2506e0e12635bc939d9c5bae7940043a3.png",
     tags: ["Logo & Identity Design", "Brand Guidelines", "Typography & Colour Systems"],
     deliverables: [
-      "Primary & responsive logomark suite",
-      "Editorial typography & color token system",
-      "Interactive brand book & social templates",
+      "Primary and responsive logomark suite",
+      "Editorial typography and color token system",
+      "Interactive brand book and social templates",
     ],
-    timeline: "5–8 weeks end-to-end",
+    timeline: "5 to 8 weeks end-to-end",
     outcome: "2.1x lift in unprompted brand recall",
   },
   {
@@ -100,12 +100,12 @@ export const serviceDetails: ServiceDetail[] = [
     image: "/images/fills/646e9467a56030cb4763f5f58b64c17e61b83a12.png",
     tags: ["Website Performance", "Custom Development & Integrations", "UI/UX & Responsive Design"],
     deliverables: [
-      "Conversion UX architecture & wireframes",
-      "Next.js + WebGL / Framer Motion build",
-      "CRM, analytics & headless CMS integration",
+      "Conversion UX architecture and wireframes",
+      "Next.js with interactive motion engineering",
+      "CRM, analytics, and headless CMS integration",
     ],
-    timeline: "6–10 weeks launch-ready",
-    outcome: "+46% average trial & demo conversion lift",
+    timeline: "6 to 10 weeks launch-ready",
+    outcome: "+46% average demo conversion lift",
   },
   {
     id: "seo-performance",
@@ -113,14 +113,14 @@ export const serviceDetails: ServiceDetail[] = [
     number: "04",
     title: "SEO & Performance",
     eyebrow: "Growth Systems",
-    tagline: "Compounding organic capture meets ruthless CRO.",
+    tagline: "Compounding organic capture meets disciplined CRO.",
     body: "We combine technical search intelligence, programmatic content, and continuous experimentation to capture high-intent demand and turn existing traffic into pipeline.",
     image: "/images/fills/b98ac1916d37c1d413385fcaaed5cd1a4a1274d5.png",
     tags: ["Conversion Optimisation", "Performance Marketing", "Search Engine Optimisation"],
     deliverables: [
-      "Technical crawl & Core Web Vitals overhaul",
-      "High-intent topic clusters & landing pages",
-      "A/B experiment roadmap & funnel diagnostics",
+      "Technical crawl and Core Web Vitals overhaul",
+      "High-intent topic clusters and landing pages",
+      "Experimentation roadmap and funnel diagnostics",
     ],
     timeline: "90-day compounding sprint",
     outcome: "+185% non-branded organic pipeline growth",
@@ -132,33 +132,41 @@ export const serviceDetails: ServiceDetail[] = [
     title: "Brand Strategy",
     eyebrow: "Positioning & Voice",
     tagline: "Sharp positioning that turns category noise into advantage.",
-    body: "We uncover the truth that separates your brand from the crowd and translate it into a sharp positioning strategy, messaging hierarchy, and go-to-market narrative.",
+    body: "We uncover what separates your brand from the crowd and translate it into a sharp positioning strategy, messaging hierarchy, and go-to-market narrative.",
     image: "/images/fills/8e3495f42c1d8faef299262a2966f291c664063a.png",
     tags: ["Brand Voice & Messaging", "Brand Positioning", "Market & Audience Research"],
     deliverables: [
-      "Customer interviews & competitor white-space map",
-      "Category positioning & value proposition matrix",
-      "Tone of voice playbook & founder narrative",
+      "Customer interviews and competitor white-space map",
+      "Category positioning and value proposition matrix",
+      "Tone of voice playbook and founder narrative",
     ],
-    timeline: "3–4 weeks strategy lock",
-    outcome: "Aligned leadership, sales & creative teams",
+    timeline: "3 to 4 weeks strategy lock",
+    outcome: "Aligned leadership, sales, and creative teams",
   },
 ];
 
 export const engagementModels = {
   sprint: {
     label: "Growth Sprint",
-    cadence: "4–8 Weeks",
-    ideal: "Rebrands, product launches, & flagship websites",
-    summary: "Dedicated senior pod shipping one high-impact milestone from positioning to launch.",
-    highlights: ["Fixed scope & clear weekly milestones", "Direct Slack & Figma collaboration", "Full handoff & team enablement"],
+    cadence: "4 to 8 Weeks",
+    ideal: "Rebrands, product launches, and flagship websites",
+    summary: "A dedicated senior pod shipping one high-impact milestone from positioning to launch.",
+    highlights: [
+      "Fixed scope with clear weekly milestones",
+      "Direct Slack and Figma collaboration",
+      "Complete handoff and team enablement",
+    ],
   },
   retainer: {
     label: "Embedded Partner",
     cadence: "Quarterly Partnership",
-    ideal: "Continuous campaign scaling, CRO & creative velocity",
-    summary: "Your fractional growth, creative, and engineering department working on weekly shipping rhythms.",
-    highlights: ["Always-on creative & paid experimentation", "Bi-weekly executive growth reviews", "Priority access to full-stack specialists"],
+    ideal: "Continuous campaign scaling, CRO, and creative velocity",
+    summary: "Your fractional growth, creative, and engineering team working on weekly shipping rhythms.",
+    highlights: [
+      "Always-on creative and paid experimentation",
+      "Bi-weekly executive growth reviews",
+      "Priority access to full-stack specialists",
+    ],
   },
 } as const;
 
@@ -174,7 +182,7 @@ export const workCaseStudies: WorkCaseStudy[] = [
     summary:
       "Reframing modern mental health support with a tactile visual system, calm editorial typography, and an unhurried digital flagship.",
     challenge:
-      "Alongside was entering a crowded digital wellness category dominated by sterile clinical blues and generic stock photography. They needed an identity that felt grounded, human, and trustworthy.",
+      "Alongside entered a crowded digital wellness category dominated by sterile clinical blues and generic stock photography. They needed an identity that felt grounded, human, and trustworthy.",
     approach:
       "We built an earth-toned identity anchored by warm architectural photography, crisp geometric spacing, and an interactive onboarding flow that lowered user anxiety before the first session.",
     deliverables: ["Visual Identity System", "Art Direction", "Marketing Website", "Design Tokens"],
@@ -203,7 +211,12 @@ export const workCaseStudies: WorkCaseStudy[] = [
       "Rising CPCs across search and paid social were compressing margins while generic product messaging failed to resonate with technical buyers.",
     approach:
       "We launched a modular creative testing engine pairing bold, human-first art direction with sharp technical proof points and frictionless interactive product tours.",
-    deliverables: ["Paid Social Architecture", "Creative Testing Engine", "Conversion Landing Pages", "Attribution Setup"],
+    deliverables: [
+      "Paid Social Architecture",
+      "Creative Testing Engine",
+      "Conversion Landing Pages",
+      "Attribution Setup",
+    ],
     metrics: [
       { label: "Blended ROAS", value: 4, suffix: ".2x" },
       { label: "CAC Reduction", value: 41, suffix: "%", prefix: "-" },
@@ -226,10 +239,15 @@ export const workCaseStudies: WorkCaseStudy[] = [
     summary:
       "Repositioning an industrial automation startup into a category-defining robotics brand ahead of Series B.",
     challenge:
-      "Investors and enterprise buyers loved the underlying technology, but the brand looked and sounded like a legacy hardware vendor.",
+      "Investors and enterprise buyers loved the underlying technology, yet the brand looked and sounded like a legacy hardware vendor.",
     approach:
-      "We conducted 24 buyer and founder interviews, carved out an unmistakable 'Human-Speed Automation' narrative, and built a motion-led web flagship.",
-    deliverables: ["Positioning Playbook", "Messaging Matrix", "Next.js Web Experience", "Investor Narrative"],
+      "We conducted 24 buyer and founder interviews, carved out an unmistakable human-speed automation narrative, and built a motion-led web flagship.",
+    deliverables: [
+      "Positioning Playbook",
+      "Messaging Matrix",
+      "Next.js Web Experience",
+      "Investor Narrative",
+    ],
     metrics: [
       { label: "Enterprise Demos", value: 240, suffix: "%", prefix: "+" },
       { label: "Avg. Session Duration", value: 4, suffix: "m 12s" },
@@ -250,7 +268,7 @@ export const workCaseStudies: WorkCaseStudy[] = [
     services: ["Media Planning", "Launch Campaign", "Content"],
     image: "/images/projects/whispering-forest.webp",
     summary:
-      "Orchestrating a multi-market UK & US launch campaign that turned a niche creator tool into a viral cultural moment.",
+      "Orchestrating a multi-market UK and US launch campaign that turned a niche creator tool into a viral cultural moment.",
     challenge:
       "Recap needed immediate launch momentum on a disciplined media budget without relying on broad, low-intent awareness buys.",
     approach:
@@ -262,7 +280,7 @@ export const workCaseStudies: WorkCaseStudy[] = [
       { label: "Day-7 Retention", value: 64, suffix: "%" },
     ],
     quote: {
-      text: "From London posters to TikTok threads, every touchpoint felt cohesive and unmistakably Recap.",
+      text: "From London posters to social threads, every touchpoint felt cohesive and unmistakably Recap.",
       author: "Tariq Ahmed",
       role: "Head of Brand, Recap",
     },
@@ -272,11 +290,11 @@ export const workCaseStudies: WorkCaseStudy[] = [
 export const careerPerks = [
   {
     title: "Remote-First, Globally Synced",
-    body: "Work from London, New York, or wherever your craft peaks — with intentional async rituals and zero micromanagement.",
+    body: "Work from London, New York, or wherever your craft peaks, with intentional async rituals and zero micromanagement.",
   },
   {
     title: "Senior Craft Only",
-    body: "No bloated layers. Strategists, designers, and engineers work side-by-side directly with ambitious founders.",
+    body: "No bloated layers. Strategists, designers, and engineers collaborate directly alongside ambitious founders.",
   },
   {
     title: "Annual Learning & Gear Stipend",
@@ -284,7 +302,7 @@ export const careerPerks = [
   },
   {
     title: "Real Ownership & Profit Share",
-    body: "When the work moves client numbers and our agency grows, every builder on the team shares the upside.",
+    body: "When our work moves client numbers and the agency grows, every builder on the team shares the upside.",
   },
 ] as const;
 
@@ -305,7 +323,7 @@ export const careerRoles: CareerRole[] = [
     requirements: [
       "4+ years at a brand studio or high-craft creative agency",
       "Portfolio demonstrating strong typographic rigor and systematic visual thinking",
-      "Fluency in Figma; motion tools (After Effects / Rive / Lottie) are a huge plus",
+      "Fluency in Figma; motion tools (After Effects, Rive, or Lottie) are a strong plus",
     ],
   },
   {
@@ -334,7 +352,7 @@ export const careerRoles: CareerRole[] = [
     location: "Remote",
     type: "Full-Time",
     summary:
-      "Build tactile, 60fps editorial websites and interactive product showcases using React, Next.js, Framer Motion, and shaders.",
+      "Build tactile, 60fps editorial websites and interactive product showcases using React, Next.js, Motion, and shaders.",
     responsibilities: [
       "Translate ambitious Figma prototypes into pixel-accurate, accessible production code",
       "Architect scroll-linked animations, WebGL transitions, and micro-interactions",
@@ -381,7 +399,7 @@ export const blogArticles: BlogArticle[] = [
     sections: [
       {
         heading: "The hidden tax of blending in",
-        body: "When two products look interchangeable in a 1.5-second scroll, the auction becomes a pure bidding war. Sharp positioning lowers acquisition costs before a single media dollar is spent because buyers immediately recognize who the brand is for—and who it is not for.",
+        body: "When two products look interchangeable in a 1.5-second scroll, the auction becomes a pure bidding war. Sharp positioning lowers acquisition costs before a single media dollar is spent because buyers immediately recognize who the brand is for, and who it is not for.",
       },
       {
         heading: "Build from a sharp point of view",
@@ -410,7 +428,7 @@ export const blogArticles: BlogArticle[] = [
       },
       {
         heading: "Respecting scroll momentum",
-        body: "Whether pinning a process deck or expanding a showreel, scroll-driven interactions must stay 1:1 with the user's thumb or trackpad—never hijacking control or introducing layout jumps.",
+        body: "Whether pinning a process deck or expanding a showreel, scroll-driven interactions must stay 1:1 with the user's thumb or trackpad, never hijacking control or introducing layout jumps.",
       },
     ],
   },
@@ -441,7 +459,7 @@ export const privacySections = [
   {
     id: "overview",
     title: "1. Information We Collect",
-    body: "When you submit a project inquiry, newsletter email, or career application on Rathermore, we collect the contact details you voluntarily provide—such as your name, email address, selected service, and message content—alongside standard privacy-preserving technical diagnostics.",
+    body: "When you submit a project inquiry, newsletter email, or career application on Rathermore, we collect the contact details you voluntarily provide, such as your name, email address, selected service, and message content, alongside standard privacy-preserving technical diagnostics.",
   },
   {
     id: "usage",

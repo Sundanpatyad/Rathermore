@@ -20,7 +20,7 @@ export function Cta() {
           </h2>
           <p className="mt-4 text-[16px] font-medium leading-6 text-muted">{cta.body}</p>
           <div className="mt-6">
-            <Button href="/#contact" variant="cta">
+            <Button href="/contact" variant="cta">
               Contact Us
             </Button>
           </div>

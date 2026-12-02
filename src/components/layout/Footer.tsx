@@ -7,7 +7,7 @@ import { footer } from "@/data/site";
 import { ArrowUpRight } from "@/components/ui/Icons";
 
 export function Footer({
-  submitLabel = "Contact us",
+  submitLabel = "Subscribe",
   mobileSubmitLabel,
 }: {
   submitLabel?: string;
@@ -37,7 +37,7 @@ export function Footer({
         </div>
         <form onSubmit={onSubmit} className="md:pt-1">
           <p className="text-[18px] font-semibold leading-7">{footer.formTitle}</p>
-          <div className="mt-4 flex h-14 items-center rounded-pill bg-input pl-5 pr-1.5">
+          <div className="mt-4 flex h-14 items-center rounded-pill border border-white/25 bg-input pl-5 pr-1.5">
             <label className="sr-only" htmlFor="footer-email">
               Email
             </label>

@@ -13,6 +13,7 @@ import home from "@/data/frames/home.v3.json";
 import about from "@/data/frames/about.v9.json";
 import contact from "@/data/frames/contact.v2.json";
 import { SiteHeader } from "@/components/layout/SiteHeader";
+import { Footer } from "@/components/layout/Footer";
 import { ContactMobile } from "@/components/contact/ContactMobile";
 import { HomeMobile } from "@/components/home/HomeMobile";
 import { AboutMobile } from "@/components/about/AboutMobile";
@@ -509,6 +510,7 @@ const PROJECT_CARD_IDS = ["22:2138", "22:2155", "22:2172", "22:2189"] as const;
 
 /** Projects: each card fills the view, sticks, then the next stacks over it. */
 function ProjectsPinSection({ node, px, py }: { node: Node; px: number; py: number }) {
+  const wrapRef = useRef<HTMLDivElement>(null);
   const shellRef = useRef<HTMLDivElement>(null);
   const cardRefs = useRef<(HTMLDivElement | null)[]>([]);
   const cards = useMemo(
@@ -516,7 +518,6 @@ function ProjectsPinSection({ node, px, py }: { node: Node; px: number; py: numb
     [node.c],
   );
   const alignY = cards[0]?.y ?? node.y;
-  const lastTravel = (cards[cards.length - 1]?.y ?? alignY) - alignY;
   // Only one card tall while pinned — so the stack never paints over FAQ below.
   const pinH = cards[0]?.h ?? 1280;
 
@@ -525,18 +526,19 @@ function ProjectsPinSection({ node, px, py }: { node: Node; px: number; py: numb
     let running = true;
 
     const sync = () => {
+      const wrap = wrapRef.current;
       const shell = shellRef.current;
       const root = document.querySelector<HTMLElement>("[data-frame-root]");
-      if (!shell || !root || !cards.length) return;
+      if (!wrap || !shell || !root || !cards.length) return;
 
       const designW = parseFloat(root.style.width) || 1920;
       const scale = root.getBoundingClientRect().width / designW;
       if (!scale) return;
 
-      const scrollDesign = window.scrollY / scale;
+      const wrapTopDesign = wrap.getBoundingClientRect().top / scale;
       const stickyLocalY = alignY - node.y;
-      const maxOffset = Math.max(lastTravel + pinH * 0.15, 1);
-      const offset = Math.min(Math.max(scrollDesign - node.y, 0), maxOffset);
+      const maxOffset = Math.max(node.h - pinH, 1);
+      const offset = Math.min(Math.max(-wrapTopDesign, 0), maxOffset);
 
       shell.style.transform = offset > 0.5 ? `translate3d(0, ${offset}px, 0)` : "none";
       shell.dataset.projectsProgress = (offset / maxOffset).toFixed(3);
@@ -560,10 +562,11 @@ function ProjectsPinSection({ node, px, py }: { node: Node; px: number; py: numb
       running = false;
       if (raf) window.cancelAnimationFrame(raf);
     };
-  }, [alignY, cards, lastTravel, node.y, pinH]);
+  }, [alignY, cards, node.h, node.y, pinH]);
 
   return (
     <div
+      ref={wrapRef}
       data-node-id={node.id}
       data-projects-pin="1"
       style={{
@@ -573,6 +576,7 @@ function ProjectsPinSection({ node, px, py }: { node: Node; px: number; py: numb
         width: node.w,
         height: node.h,
         boxSizing: "border-box",
+        overflow: "hidden",
         pointerEvents: "none",
         zIndex: 1,
       }}
@@ -637,12 +641,19 @@ function FaqInteractiveSection({ node, px, py }: { node: Node; px: number; py: n
       const extra = Math.max(0, Math.round(el.offsetHeight - BASELINE_H));
       const root = document.querySelector<HTMLElement>("[data-frame-root]");
       if (!root) return;
+      const designW = parseFloat(root.style.width) || 1920;
+      const scale = root.getBoundingClientRect().width / designW;
       for (const id of ["5:1361", "5:1375"]) {
         const target = root.querySelector<HTMLElement>(`[data-node-id="${id}"]`);
         if (target) {
           target.style.transition = "transform 0.22s ease";
           target.style.transform = extra > 0 ? `translate3d(0, ${extra}px, 0)` : "none";
         }
+      }
+      const homeFooterWrap = document.querySelector<HTMLElement>('[data-home-footer="1"]');
+      if (homeFooterWrap) {
+        homeFooterWrap.style.transition = "margin-top 0.22s ease";
+        homeFooterWrap.style.marginTop = extra > 0 ? `${Math.round(extra * scale)}px` : "0px";
       }
     };
     syncFollowingSections();
@@ -1361,6 +1372,19 @@ function hasMarqueeDescendant(node: Node): boolean {
 /** Footer bottom "rathermore" wordmark and dark footer background nodes across pages. */
 const FOOTER_WORDMARK_IDS = new Set(["5:1455", "230:270", "365:8844"]);
 const FOOTER_BG_IDS = new Set(["5:1375", "230:194", "365:8768"]);
+const FOOTER_HREF_MAP: Record<string, string> = {
+  About: "/about",
+  Work: "/work",
+  Services: "/services",
+  Career: "/career",
+  Contact: "/contact",
+  "Work Details": "/work/alongside",
+  "Blog Details": "/blog/category-of-one",
+  "404": "/404",
+  "Coming Soon": "/coming-soon",
+  "Privacy Policy": "/privacy-policy",
+  "Terms & Conditions": "/terms",
+};
 /** Light page-wide background containers made transparent so the white-theme KineticGrid shines through. */
 const LIGHT_CANVAS_BG_IDS = new Set([
   "1:3",
@@ -1484,6 +1508,22 @@ function cloneSpec(spec: Spec): Spec {
       cloned.tree.h = Math.max(1, cloned.tree.h - totalTrim);
       cloned.h = Math.max(1, cloned.h - totalTrim);
     }
+
+    // Use the shared interactive React <Footer /> on Home desktop/tablet as well.
+    const homeFooter = findNode(cloned.tree, "5:1375");
+    const homeBody = findNode(cloned.tree, "27:2902");
+    if (homeFooter) {
+      const footerTop = homeFooter.y;
+      if (homeBody?.c) {
+        homeBody.c = homeBody.c.filter((c) => c.id !== "5:1375");
+        homeBody.h = Math.max(1, footerTop - homeBody.y);
+      }
+      if (bodyRoot) {
+        bodyRoot.h = Math.max(1, footerTop - bodyRoot.y);
+      }
+      cloned.tree.h = footerTop;
+      cloned.h = footerTop;
+    }
   }
 
   if (isAbout) {
@@ -1497,7 +1537,12 @@ function cloneSpec(spec: Spec): Spec {
     if (LIGHT_CANVAS_BG_IDS.has(n.id)) delete n.f;
     if (SPIN_NODE_IDS.has(n.id)) n.spin = 1;
     if ((n.id === "6:1574" || n.id === "6:1584") && !n.href) n.href = "/contact";
+    if ((n.id === "309:6158" || n.id === "309:6159") && !n.href) n.href = "/career";
     if (n.id === "6:1578" || n.id === "6:1579") delete n.svg;
+    if (n.tx != null && n.y > 3000) {
+      const mapped = FOOTER_HREF_MAP[n.tx.trim()];
+      if (mapped) n.href = mapped;
+    }
     if (FOOTER_BG_IDS.has(n.id)) footerBgNodes.push(n);
 
     if (FOOTER_WORDMARK_IDS.has(n.id)) {
@@ -1621,6 +1666,11 @@ export function FigmaScreen({ page }: { page: "home" | "about" | "contact" }) {
         // Slight inset when scaling wide desktop frames on tablet.
         padX={mode === "tablet" ? 12 : 0}
       />
+      {page === "home" ? (
+        <div data-home-footer="1" className="relative z-20">
+          <Footer submitLabel="Subscribe" />
+        </div>
+      ) : null}
     </div>
   );
 }
