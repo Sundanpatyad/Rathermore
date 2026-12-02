@@ -229,7 +229,7 @@ function ProcessPinSection({ node, px, py }: { node: Node; px: number; py: numbe
       if (!scale) return;
 
       const vhDesign = window.innerHeight / scale;
-      const stageH = Math.round(Math.min(Math.max(vhDesign, 820), node.h - 100));
+      const stageH = Math.round(Math.min(Math.max(vhDesign, 820), 1320, node.h - 100));
       const maxOffset = Math.max(node.h - stageH, 1);
       const wrapperTopDesign = wrapper.getBoundingClientRect().top / scale;
       const offset = Math.min(Math.max(-wrapperTopDesign, 0), maxOffset);

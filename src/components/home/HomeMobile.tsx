@@ -12,6 +12,7 @@ import { Footer } from "@/components/layout/Footer";
 import { ProcessHorizontalPin } from "@/components/home/ProcessHorizontalPin";
 import { ProjectsStickyStack } from "@/components/home/ProjectsStickyStack";
 import { ServicesOfferPin } from "@/components/home/ServicesOfferPin";
+import { StatementExpandMobile } from "@/components/home/StatementExpandMobile";
 import { BrandsShaped } from "@/components/about/BrandsShaped";
 import { useState } from "react";
 
@@ -88,24 +89,28 @@ export function HomeMobile() {
             <div className="flex flex-col items-start gap-3">
               <Link
                 href="/contact"
-                className="inline-flex h-12 items-center gap-2 rounded-full bg-white px-5 text-[15px] font-semibold text-[#FF4C39]"
+                className="group inline-flex h-12 items-center gap-2 rounded-full bg-white px-5 text-[15px] font-semibold text-[#FF4C39] transition-all duration-300 ease-out hover:-translate-y-0.5 hover:shadow-[0_12px_28px_rgba(0,0,0,0.22)] active:scale-[0.98]"
               >
                 Start your project
-                <ArrowUpRight />
+                <span className="transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5">
+                  <ArrowUpRight />
+                </span>
               </Link>
               <Link
                 href="/contact"
-                className="inline-flex h-12 items-center gap-2 rounded-full border border-white/85 bg-transparent px-5 text-[15px] font-semibold text-white"
+                className="group inline-flex h-12 items-center gap-2 rounded-full border border-white/85 bg-transparent px-5 text-[15px] font-semibold text-white transition-all duration-300 ease-out hover:-translate-y-0.5 hover:border-white hover:bg-white/15 active:scale-[0.98]"
               >
                 Start your project
-                <ArrowUpRight />
+                <span className="transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5">
+                  <ArrowUpRight />
+                </span>
               </Link>
             </div>
             <ul className="flex flex-col items-start gap-2 pt-1">
               {["Clarity in positioning", "Performance-Driven Marketing", "Media Planning", "Growth Systems"].map(
                 (pill) => (
                   <li key={pill}>
-                    <span className="inline-flex h-9 items-center rounded-full border border-white/40 bg-black/25 px-3.5 text-[13px] font-medium backdrop-blur-sm">
+                    <span className="inline-flex h-9 items-center rounded-full border border-white/40 bg-black/25 px-3.5 text-[13px] font-medium backdrop-blur-sm transition-all duration-300 ease-out hover:border-white/75 hover:bg-white/15">
                       {pill}
                     </span>
                   </li>
@@ -132,14 +137,8 @@ export function HomeMobile() {
         </motion.div>
       </div>
 
-      {/* Statement */}
-      <section className="px-5 py-12 text-center">
-        <p className="mx-auto max-w-[340px] text-[26px] font-bold leading-[1.2] tracking-[-0.02em]">
-          We don&apos;t do generic. Every brand we touch gets a strategy built from scratch, obsessed
-          with data, and executed with precision,{" "}
-          <span className="text-muted">until the numbers actually move.</span>
-        </p>
-      </section>
+      {/* Statement — responsive scroll-driven curved open & waist-squeeze showreel video */}
+      <StatementExpandMobile />
 
       {/* Clients */}
       <section className="pb-10 pt-2">
