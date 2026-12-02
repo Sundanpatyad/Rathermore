@@ -84,9 +84,10 @@ function HSVtoRGB(h: number, s: number, v: number) {
 }
 
 function nextFluidColor(hue: number) {
-  // Whisper-soft neutral-warm gray mist so it never muddies cream or dark sections.
-  const c = HSVtoRGB(hue, 0.06, 0.96);
-  return { r: c.r * 0.10, g: c.g * 0.10, b: c.b * 0.10 };
+  // Subtle warm brand-orange (#FC5D01) / peach-coral range matching the site palette.
+  const orangeHue = 0.035 + Math.sin(hue * Math.PI * 2) * 0.018;
+  const c = HSVtoRGB(orangeHue, 0.72, 0.98);
+  return { r: c.r * 0.14, g: c.g * 0.14, b: c.b * 0.14 };
 }
 
 /**
@@ -313,12 +314,12 @@ export function FluidCursor() {
           float spec = pow(max(dot(normal, halfDir), 0.0), 8.0);
 
           vec3 dyeTint = c / max(h, 0.0001);
-          vec3 body = mix(vec3(0.84, 0.83, 0.82), dyeTint * 0.86 + 0.12, 0.15);
-          vec3 shaded = mix(body * 0.92, body * 1.03, diff) + vec3(1.0) * spec * 0.18;
+          vec3 body = mix(vec3(0.99, 0.56, 0.30), dyeTint * 0.92 + 0.06, 0.35);
+          vec3 shaded = mix(body * 0.94, body * 1.04, diff) + vec3(1.0, 0.96, 0.92) * spec * 0.16;
           shaded = clamp(shaded, 0.0, 1.0);
 
-          float mask = smoothstep(0.02, 0.60, h);
-          float alpha = clamp(mask * 0.16, 0.0, 0.18);
+          float mask = smoothstep(0.02, 0.55, h);
+          float alpha = clamp(mask * 0.22, 0.0, 0.24);
           gl_FragColor = vec4(shaded * alpha, alpha);
         }
       `,

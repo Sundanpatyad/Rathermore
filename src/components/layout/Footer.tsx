@@ -108,8 +108,8 @@ export function Footer({
         <Image
           src="/images/brand/wordmark-footer.png"
           alt=""
-          width={3338}
-          height={512}
+          width={2030}
+          height={318}
           className="h-auto w-full"
         />
       </div>

@@ -16,6 +16,10 @@ import { SiteHeader } from "@/components/layout/SiteHeader";
 import { ContactMobile } from "@/components/contact/ContactMobile";
 import { HomeMobile } from "@/components/home/HomeMobile";
 import { AboutMobile } from "@/components/about/AboutMobile";
+import {
+  STATEMENT_SECTION_H,
+  StatementExpandSection,
+} from "@/components/home/StatementExpandSection";
 import webpFills from "@/data/webp-fills.json";
 import { brandCards } from "@/data/brand-cards";
 import { faqContent } from "@/data/faq";
@@ -72,6 +76,7 @@ type Node = {
   offerPin?: number;
   projectsPin?: number;
   faqInteractive?: number;
+  statementExpand?: number;
   spin?: number;
   href?: string;
   f?: Fill;
@@ -177,55 +182,81 @@ function isBrandCard(node: Node) {
   return Math.abs(node.w - 218.33) < 2 && Math.abs(node.h - 220) < 2 && (node.c?.length ?? 0) > 0;
 }
 
-const PROCESS_CARD_GROUPS = [
-  { id: "5:695", startY: 2297.7312927246094 },
-  { id: "5:706", startY: 2791.361328125 },
-  { id: "5:717", startY: 3284.9913330078125 },
-  { id: "5:728", startY: 3778.621337890625 },
+const PROCESS_SECTION_H = 3000;
+const PROCESS_CARD_IDS = ["5:695", "5:706", "5:717", "5:728"] as const;
+const PROCESS_FALLBACK_START_Y = [
+  2297.7312927246094,
+  2791.361328125,
+  3284.9913330078125,
+  3778.621337890625,
 ] as const;
-const PROCESS_ALIGN_Y = PROCESS_CARD_GROUPS[0].startY;
 
 /**
  * Framer-style process pin (marketinglab.framer.ai):
- * section sticks, each card is sticky at the same Y — scroll brings them up one-by-one into a row.
- * CSS sticky can't run under our scaled frame, so we simulate it 1:1 with scroll.
+ * outer wrapper holds full scroll runway; inner stage pins 1:1 to viewport until runway ends,
+ * so the next section ("Why choose us") never slides over the Process cards.
  */
 function ProcessPinSection({ node, px, py }: { node: Node; px: number; py: number }) {
+  const wrapperRef = useRef<HTMLDivElement>(null);
   const shellRef = useRef<HTMLDivElement>(null);
+  const contentRef = useRef<HTMLDivElement>(null);
   const cardRefs = useRef<(HTMLDivElement | null)[]>([]);
-  const stickyLocalY = PROCESS_ALIGN_Y - node.y;
-  const lastTravel = PROCESS_CARD_GROUPS[PROCESS_CARD_GROUPS.length - 1].startY - PROCESS_ALIGN_Y;
+  const cardStartYs = useMemo(
+    () =>
+      PROCESS_CARD_IDS.map((id, i) => {
+        const found = (node.c || []).find((c) => c.id === id);
+        return found?.y ?? PROCESS_FALLBACK_START_Y[i];
+      }),
+    [node.c],
+  );
+  const alignY = cardStartYs[0];
+  const stickyLocalY = alignY - node.y;
 
   useEffect(() => {
     let raf = 0;
     let running = true;
+    let lastStageH = -1;
 
     const sync = () => {
+      const wrapper = wrapperRef.current;
       const shell = shellRef.current;
+      const content = contentRef.current;
       const root = document.querySelector<HTMLElement>("[data-frame-root]");
-      if (!shell || !root) return;
+      if (!wrapper || !shell || !root) return;
 
       const designW = parseFloat(root.style.width) || 1920;
       const scale = root.getBoundingClientRect().width / designW;
       if (!scale) return;
 
-      const scrollDesign = window.scrollY / scale;
       const vhDesign = window.innerHeight / scale;
-      // Travel for last card to stick + short hold, like Framer's sticky runway.
-      const maxOffset = Math.max(lastTravel + vhDesign * 0.4, node.h - Math.min(vhDesign, 900));
-      const offset = Math.min(Math.max(scrollDesign - node.y, 0), maxOffset);
+      const stageH = Math.round(Math.min(Math.max(vhDesign, 820), node.h - 100));
+      const maxOffset = Math.max(node.h - stageH, 1);
+      const wrapperTopDesign = wrapper.getBoundingClientRect().top / scale;
+      const offset = Math.min(Math.max(-wrapperTopDesign, 0), maxOffset);
 
-      shell.style.transform = offset > 0.5 ? `translate3d(0, ${offset}px, 0)` : "none";
+      if (stageH !== lastStageH) {
+        lastStageH = stageH;
+        shell.style.height = `${stageH}px`;
+        if (content) {
+          // Natural content box (5:689 header + 454px cards) spans y: 59.8..694.3 (634.5px tall, 1200px wide).
+          const contentTop = 59.8;
+          const contentH = 634.5;
+          const contentScale = Math.min(1.36, Math.max(1.05, (stageH - 130) / contentH));
+          const desiredTop = (stageH - contentH * contentScale) / 2;
+          const dy = desiredTop - contentTop;
+          content.style.transform = `translate3d(0, ${dy.toFixed(1)}px, 0) scale(${contentScale.toFixed(4)})`;
+        }
+      }
+      shell.style.transform = offset > 0.5 ? `translate3d(0, ${offset.toFixed(2)}px, 0)` : "none";
       shell.dataset.processProgress = (offset / maxOffset).toFixed(3);
 
-      PROCESS_CARD_GROUPS.forEach((card, idx) => {
+      cardStartYs.forEach((startY, idx) => {
         const el = cardRefs.current[idx];
         if (!el) return;
-        const naturalLocalY = card.startY - node.y;
-        // sticky top: visualY = max(stickyY, naturalY - scrollOffset)
+        const naturalLocalY = startY - node.y;
         const visualLocalY = Math.max(stickyLocalY, naturalLocalY - offset);
         const yShift = visualLocalY - naturalLocalY;
-        el.style.transform = `translate3d(0, ${yShift}px, 0)`;
+        el.style.transform = `translate3d(0, ${yShift.toFixed(2)}px, 0)`;
       });
     };
 
@@ -240,15 +271,15 @@ function ProcessPinSection({ node, px, py }: { node: Node; px: number; py: numbe
       running = false;
       if (raf) window.cancelAnimationFrame(raf);
     };
-  }, [node.h, node.y, lastTravel, stickyLocalY]);
+  }, [node.h, node.y, cardStartYs, stickyLocalY]);
 
   const cardIndex = new Map<string, number>(
-    PROCESS_CARD_GROUPS.map((c, i) => [c.id, i]),
+    PROCESS_CARD_IDS.map((id, i) => [id, i]),
   );
 
   return (
     <div
-      ref={shellRef}
+      ref={wrapperRef}
       data-node-id={node.id}
       data-process-pin="1"
       style={{
@@ -260,35 +291,60 @@ function ProcessPinSection({ node, px, py }: { node: Node; px: number; py: numbe
         boxSizing: "border-box",
         overflow: "hidden",
         backgroundColor: node.f?.solid || "#000000",
-        willChange: "transform",
       }}
     >
-      {node.c?.map((child) => {
-        const idx = cardIndex.get(child.id);
-        if (idx == null) {
-          return <NodeView key={child.id} node={child} px={node.x} py={node.y} />;
-        }
-        return (
-          <div
-            key={child.id}
-            ref={(el) => {
-              cardRefs.current[idx] = el;
-            }}
-            data-process-card={idx}
-            style={{
-              position: "absolute",
-              left: 0,
-              top: 0,
-              width: "100%",
-              height: "100%",
-              willChange: "transform",
-              zIndex: idx + 1,
-            }}
-          >
-            <NodeView node={child} px={node.x} py={node.y} />
-          </div>
-        );
-      })}
+      <div
+        ref={shellRef}
+        style={{
+          position: "absolute",
+          left: 0,
+          top: 0,
+          width: "100%",
+          height: 900,
+          overflow: "hidden",
+          willChange: "transform",
+        }}
+      >
+        <div
+          ref={contentRef}
+          style={{
+            position: "absolute",
+            left: 0,
+            top: 0,
+            width: "100%",
+            height: "100%",
+            transformOrigin: "960px 59.8px",
+            willChange: "transform",
+          }}
+        >
+          {node.c?.map((child) => {
+            const idx = cardIndex.get(child.id);
+            if (idx == null) {
+              return <NodeView key={child.id} node={child} px={node.x} py={node.y} />;
+            }
+            return (
+              <div
+                key={child.id}
+                ref={(el) => {
+                  cardRefs.current[idx] = el;
+                }}
+                data-process-card={idx}
+                style={{
+                  position: "absolute",
+                  left: 0,
+                  top: 0,
+                  width: "100%",
+                  height: "100%",
+                  willChange: "transform",
+                  zIndex: idx + 1,
+                }}
+              >
+                <NodeView node={child} px={node.x} py={node.y} />
+              </div>
+            );
+          })}
+        </div>
+      </div>
     </div>
   );
 }
@@ -884,6 +940,9 @@ function NodeView({
   if (node.faqInteractive) {
     return <FaqInteractiveSection node={node} px={px} py={py} />;
   }
+  if (node.statementExpand) {
+    return <StatementExpandSection node={node} px={px} py={py} />;
+  }
 
   const ty = node.ty;
   const isCta =
@@ -1233,11 +1292,75 @@ function hasMarqueeDescendant(node: Node): boolean {
   return false;
 }
 
+/** Footer bottom "rathermore" wordmark and dark footer background nodes across pages. */
+const FOOTER_WORDMARK_IDS = new Set(["5:1455", "230:270", "365:8844"]);
+const FOOTER_BG_IDS = new Set(["5:1375", "230:194", "365:8768"]);
+
 function cloneSpec(spec: Spec): Spec {
   const cloned = JSON.parse(JSON.stringify(spec)) as Spec;
+  const isHome = cloned.id === "1:3";
+
+  if (isHome) {
+    const findNode = (n: Node, id: string): Node | null => {
+      if (n.id === id) return n;
+      for (const c of n.c || []) {
+        const found = findNode(c, id);
+        if (found) return found;
+      }
+      return null;
+    };
+    const processNode = findNode(cloned.tree, "52:4292");
+    if (processNode && processNode.h < PROCESS_SECTION_H) {
+      const processExtraH = PROCESS_SECTION_H - processNode.h;
+      const shiftBelowProcess = (n: Node) => {
+        if (n.y >= 4290) n.y += processExtraH;
+        for (const c of n.c || []) shiftBelowProcess(c);
+      };
+      shiftBelowProcess(cloned.tree);
+      processNode.h = PROCESS_SECTION_H;
+      const bodyContainer = findNode(cloned.tree, "52:4299");
+      if (bodyContainer) bodyContainer.h += processExtraH;
+      cloned.tree.h += processExtraH;
+      cloned.h += processExtraH;
+    }
+
+    const stmtNode = findNode(cloned.tree, "7:1706");
+    if (stmtNode) {
+      const statementExtraH = STATEMENT_SECTION_H - stmtNode.h;
+      const shiftBelow = (n: Node) => {
+        if (n.y >= 1600) n.y += statementExtraH;
+        for (const c of n.c || []) shiftBelow(c);
+      };
+      shiftBelow(cloned.tree);
+
+      stmtNode.statementExpand = 1;
+      stmtNode.x = 0;
+      stmtNode.w = cloned.w;
+      stmtNode.h = STATEMENT_SECTION_H;
+
+      for (const containerId of ["7:1711", "27:2903", "52:4299"]) {
+        const container = findNode(cloned.tree, containerId);
+        if (container) container.h += statementExtraH;
+      }
+      cloned.tree.h += statementExtraH;
+      cloned.h += statementExtraH;
+    }
+  }
+
+  let minFrameBottom = cloned.h;
+  const footerBgNodes: Node[] = [];
   const walk = (n: Node) => {
     if (FIGMA_NAV_IDS.has(n.id)) n.o = 0;
     if (SPIN_NODE_IDS.has(n.id)) n.spin = 1;
+    if ((n.id === "6:1574" || n.id === "6:1584") && !n.href) n.href = "/contact";
+    if (FOOTER_BG_IDS.has(n.id)) footerBgNodes.push(n);
+
+    if (FOOTER_WORDMARK_IDS.has(n.id)) {
+      n.x = 60;
+      n.w = spec.w - 120;
+      n.h = Math.round(n.w * (318 / 2030));
+      minFrameBottom = Math.max(minFrameBottom, n.y + n.h + 24);
+    }
 
     // Avoid double-scrolling when both a wrapper and its inner strip are marked marquee,
     // and anchor negatively-offset Figma marquee strips to the full artboard width.
@@ -1268,6 +1391,13 @@ function cloneSpec(spec: Spec): Spec {
     for (const c of n.c || []) walk(c);
   };
   walk(cloned.tree);
+  if (minFrameBottom > cloned.h) {
+    cloned.h = minFrameBottom;
+    cloned.tree.h = Math.max(cloned.tree.h, minFrameBottom);
+    for (const bg of footerBgNodes) {
+      bg.h = Math.max(bg.h, minFrameBottom - bg.y);
+    }
+  }
   return cloned;
 }
 
@@ -1334,7 +1464,7 @@ export function FigmaScreen({ page }: { page: "home" | "about" | "contact" }) {
   return (
     <div
       data-viewport={mode}
-      style={{ background: "#F3EFE8", minHeight: "100vh", overflowX: "hidden" }}
+      style={{ background: "#F3EFE8", minHeight: "100vh", overflowX: "clip" }}
     >
       <SiteHeader />
       <ScaledFrame
