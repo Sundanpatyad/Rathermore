@@ -1,8 +1,8 @@
 export const navLinks = [
-  { label: "Service", href: "/#services" },
-  { label: "Work", href: "/#projects" },
+  { label: "Service", href: "/services" },
+  { label: "Work", href: "/work" },
   { label: "About", href: "/about" },
-  { label: "Career", href: "/contact" },
+  { label: "Career", href: "/career" },
 ] as const;
 
 export const ticker = [
@@ -26,31 +26,31 @@ export const footer = {
       title: "Main Pages",
       links: [
         { label: "About", href: "/about" },
-        { label: "Work", href: "/#projects" },
-        { label: "Services", href: "/#services" },
-        { label: "Career", href: "/contact" },
+        { label: "Work", href: "/work" },
+        { label: "Services", href: "/services" },
+        { label: "Career", href: "/career" },
         { label: "Contact", href: "/contact" },
       ],
     },
     {
       title: "CMS Pages",
       links: [
-        { label: "Work Details", href: "/#projects" },
-        { label: "Blog Details", href: "/#projects" },
+        { label: "Work Details", href: "/work/alongside" },
+        { label: "Blog Details", href: "/blog/category-of-one" },
       ],
     },
     {
       title: "Utility Pages",
       links: [
-        { label: "404", href: "/#contact" },
-        { label: "Coming Soon", href: "/#contact" },
+        { label: "404", href: "/404" },
+        { label: "Coming Soon", href: "/coming-soon" },
       ],
     },
     {
       title: "Legal",
       links: [
-        { label: "Privacy Policy", href: "/#contact" },
-        { label: "Terms & Conditions", href: "/#contact" },
+        { label: "Privacy Policy", href: "/privacy-policy" },
+        { label: "Terms & Conditions", href: "/terms" },
       ],
     },
     {

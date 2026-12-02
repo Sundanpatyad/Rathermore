@@ -38,6 +38,9 @@ export function SiteHeader() {
   const isActive = (href: string) => {
     if (href === "/about") return pathname === "/about";
     if (href === "/contact") return pathname === "/contact";
+    if (href === "/services") return pathname.startsWith("/services");
+    if (href === "/work") return pathname.startsWith("/work");
+    if (href === "/career") return pathname.startsWith("/career");
     if (href.startsWith("/#")) return pathname === "/";
     return false;
   };
