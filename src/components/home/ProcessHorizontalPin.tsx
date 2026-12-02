@@ -79,34 +79,38 @@ export function ProcessHorizontalPin() {
     >
       <div
         ref={pinRef}
-        className="z-10 flex flex-col justify-center overflow-hidden bg-black py-6"
+        className="z-10 flex flex-col justify-start overflow-hidden bg-black pb-5 pt-4"
         style={{ position: "absolute", top: 0, left: 0, right: 0 }}
       >
-        <div className="px-5 text-center">
+        <div className="shrink-0 px-5 text-center">
           <h2 className="text-[34px] font-bold leading-[1.05] tracking-[-0.02em]">
             {process.title}
           </h2>
-          <p className="mx-auto mt-3 max-w-[320px] text-[14px] font-medium leading-5 text-white/70">
+          <p className="mx-auto mt-2 max-w-[320px] text-[14px] font-medium leading-5 text-white/70">
             {process.body}
           </p>
         </div>
 
-        <div className="mt-8 overflow-hidden">
-          <div ref={trackRef} className="flex w-max gap-4 will-change-transform" style={{ paddingLeft: 20, paddingRight: 20 }}>
+        <div className="mt-4 min-h-0 flex-1 overflow-hidden">
+          <div
+            ref={trackRef}
+            className="flex h-full w-max gap-4 will-change-transform"
+            style={{ paddingLeft: 16, paddingRight: 16 }}
+          >
             {process.steps.map((step) => (
               <article
                 key={step.n}
-                className="relative h-[min(52vh,400px)] w-[min(78vw,300px)] shrink-0 overflow-hidden rounded-[24px] border border-white/15"
+                className="relative h-full w-[calc(100vw-32px)] shrink-0 overflow-hidden rounded-[24px] border border-white/15"
               >
-                <Image src={step.image} alt="" fill className="object-cover" sizes="300px" />
+                <Image src={step.image} alt="" fill className="object-cover" sizes="(max-width: 767px) 100vw, 400px" />
                 <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/25 to-black/10" />
-                <div className="absolute inset-0 flex flex-col justify-between p-5 text-center">
-                  <p className="font-[family-name:var(--font-urbanist)] text-[56px] font-bold leading-none tracking-[-0.04em]">
+                <div className="absolute inset-0 flex flex-col justify-between p-6 text-center">
+                  <p className="font-[family-name:var(--font-urbanist)] text-[64px] font-bold leading-none tracking-[-0.04em]">
                     {step.n}
                   </p>
                   <div>
-                    <h3 className="text-[22px] font-semibold leading-7">{step.title}</h3>
-                    <p className="mx-auto mt-2 max-w-[240px] text-[14px] font-medium leading-5 text-white/90">
+                    <h3 className="text-[24px] font-semibold leading-7">{step.title}</h3>
+                    <p className="mx-auto mt-2 max-w-[280px] text-[15px] font-medium leading-5 text-white/90">
                       {step.text}
                     </p>
                   </div>

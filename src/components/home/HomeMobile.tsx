@@ -3,7 +3,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { motion } from "framer-motion";
-import { cta, faq, hero } from "@/data/home";
+import { cta, faq } from "@/data/home";
 import { ticker } from "@/data/site";
 import { ArrowUpRight, Diamond } from "@/components/ui/Icons";
 import { Accordion } from "@/components/ui/Accordion";
@@ -17,9 +17,9 @@ import { BrandsShaped } from "@/components/about/BrandsShaped";
 import { useState } from "react";
 
 const STATS = [
-  { value: "10+", label: "Years of Experience" },
-  { value: "500M+", label: "Impressions Delivered" },
-  { value: "220+", label: "Successful Projects" },
+  { value: "10+", label: "Years Exp." },
+  { value: "500M+", label: "Impressions" },
+  { value: "220+", label: "Projects" },
 ];
 
 /**
@@ -34,56 +34,71 @@ export function HomeMobile() {
 
   return (
     <div className="bg-transparent text-ink">
-      {/* Cream top — MARKETING wordmark right under header */}
-      <section className="px-4 pb-2.5 pt-1">
-        <div className="relative h-[72px] w-full">
-          <Image
-            src="/images/hero/marketing.png"
-            alt="Marketing"
-            fill
-            priority
-            className="object-contain object-center"
-            sizes="402px"
-          />
-        </div>
+      {/* Crisp SVG vector MARKETING headline over white KineticGrid */}
+      <section className="px-4 pb-3 pt-2">
+        <div
+          role="img"
+          aria-label="MARKETING"
+          className="w-full"
+          style={{
+            aspectRatio: "1680.75 / 368.99",
+            backgroundImage:
+              "radial-gradient(50.5% 339.1% at 53.2% 63.9%, #000000 0.59%, #0D0301 5.93%, #C70701 21.93%, #FC5B00 36.32%, #FC5B01 63.91%, #650604 90.22%)",
+            WebkitMaskImage: "url(/svgs/marketing_6-1554.svg)",
+            maskImage: "url(/svgs/marketing_6-1554.svg)",
+            WebkitMaskSize: "contain",
+            maskSize: "contain",
+            WebkitMaskRepeat: "no-repeat",
+            maskRepeat: "no-repeat",
+            WebkitMaskPosition: "center",
+            maskPosition: "center",
+          }}
+        />
       </section>
 
-      {/*
-        Full-bleed image panel with content overlaid (marketinglab mobile).
-        Hero copy stays left-aligned so the face/readability stay clean.
-      */}
-      <section className="relative min-h-[calc(100dvh-180px)] overflow-hidden bg-black text-white">
-        <Image
-          src={hero.portrait}
-          alt=""
-          fill
-          priority
-          className="object-cover object-[34%_32%]"
-          sizes="100vw"
-        />
-        <div className="absolute inset-0 bg-gradient-to-b from-black/40 via-black/25 to-black/72" />
+      {/* Editorial rounded HD portrait hero card */}
+      <section className="px-4 pb-4">
+        <div className="relative flex min-h-[530px] flex-col justify-between overflow-hidden rounded-[24px] bg-[#9B0B03] px-5 pb-6 pt-5 text-white shadow-[0_22px_50px_rgba(10,10,10,0.20)] sm:min-h-[580px] sm:px-6 sm:pb-7 sm:pt-6">
+          <Image
+            src="/images/fills/4bd53cc5bf59da6e574104b168a4e4e5e7747c9d.webp"
+            alt=""
+            fill
+            priority
+            className="object-cover object-[52%_20%]"
+            sizes="(max-width: 767px) 100vw, 720px"
+          />
+          <div
+            aria-hidden
+            className="absolute inset-0 bg-gradient-to-b from-black/55 via-black/10 to-black/88"
+          />
 
-        <div className="relative flex min-h-[calc(100dvh-180px)] flex-col justify-between px-5 pb-8 pt-10 text-left">
-          <div className="space-y-4">
+          {/* Compact 3-column metrics strip so center portrait eyes stay uncluttered */}
+          <div className="relative z-10 grid grid-cols-3 gap-2 border-b border-white/15 pb-3.5 text-left">
             {STATS.map((stat) => (
               <div key={stat.label}>
-                <p className="font-[family-name:var(--font-urbanist)] text-[28px] font-bold leading-none tracking-[-0.02em]">
+                <p className="font-[family-name:var(--font-urbanist)] text-[22px] font-bold leading-none tracking-[-0.02em] sm:text-[26px]">
                   {stat.value}
                 </p>
-                <p className="mt-1 text-[14px] font-medium text-white/90">{stat.label}</p>
+                <p className="mt-1 text-[11px] font-medium text-white/75 sm:text-[12px]">
+                  {stat.label}
+                </p>
               </div>
             ))}
           </div>
 
-          <div className="space-y-4">
-            <p className="max-w-[300px] text-[15px] font-medium leading-6 text-white">
-              Brand strategy, visual identity, digital campaigns, and media planning — crafted to grow
-              your market share
+          {/* Open portrait breathing room */}
+          <div aria-hidden className="min-h-[175px] sm:min-h-[210px]" />
+
+          {/* Bottom value proposition, paired CTAs, and capability pills */}
+          <div className="relative z-10 space-y-3.5 text-left">
+            <p className="max-w-[330px] text-[14.5px] font-medium leading-[1.45] text-white/95 sm:text-[15.5px]">
+              Brand strategy, visual identity, digital campaigns, and media planning — crafted to
+              grow your market share.
             </p>
-            <div className="flex flex-col items-start gap-3">
+            <div className="flex flex-wrap items-center gap-2.5">
               <Link
                 href="/contact"
-                className="group inline-flex h-12 items-center gap-2 rounded-full bg-white px-5 text-[15px] font-semibold text-[#FF4C39] transition-all duration-300 ease-out hover:-translate-y-0.5 hover:shadow-[0_12px_28px_rgba(0,0,0,0.22)] active:scale-[0.98]"
+                className="group inline-flex h-11 items-center gap-2 rounded-full bg-white px-5 text-[14px] font-semibold text-[#FC5D01] shadow-[0_8px_22px_rgba(0,0,0,0.2)] transition-all duration-300 ease-out hover:-translate-y-0.5 active:scale-[0.98]"
               >
                 Start your project
                 <span className="transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5">
@@ -91,20 +106,20 @@ export function HomeMobile() {
                 </span>
               </Link>
               <Link
-                href="/contact"
-                className="group inline-flex h-12 items-center gap-2 rounded-full border border-white/85 bg-transparent px-5 text-[15px] font-semibold text-white transition-all duration-300 ease-out hover:-translate-y-0.5 hover:border-white hover:bg-white/15 active:scale-[0.98]"
+                href="/about"
+                className="group inline-flex h-11 items-center gap-1.5 rounded-full border border-white/35 bg-white/10 px-4 text-[14px] font-medium text-white backdrop-blur-md transition-all duration-300 ease-out hover:border-white/70 hover:bg-white/20 active:scale-[0.98]"
               >
-                Start your project
+                About us
                 <span className="transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5">
                   <ArrowUpRight />
                 </span>
               </Link>
             </div>
-            <ul className="flex flex-col items-start gap-2 pt-1">
-              {["Clarity in positioning", "Performance-Driven Marketing", "Media Planning", "Growth Systems"].map(
+            <ul className="flex flex-wrap items-center gap-1.5 pt-0.5">
+              {["Branding & Identity", "Performance Ads", "Web & SEO", "Growth Systems"].map(
                 (pill) => (
                   <li key={pill}>
-                    <span className="inline-flex h-9 items-center rounded-full border border-white/40 bg-black/25 px-3.5 text-[13px] font-medium backdrop-blur-sm transition-all duration-300 ease-out hover:border-white/75 hover:bg-white/15">
+                    <span className="inline-flex h-7 items-center rounded-full border border-white/25 bg-black/25 px-3 text-[11.5px] font-medium text-white/90 backdrop-blur-sm">
                       {pill}
                     </span>
                   </li>
@@ -116,7 +131,7 @@ export function HomeMobile() {
       </section>
 
       {/* Services marquee */}
-      <div className="overflow-hidden border-y border-ink/10 bg-cream py-4">
+      <div className="overflow-hidden border-y border-ink/10 bg-white/80 py-3.5 backdrop-blur-sm">
         <motion.div
           className="flex w-max items-center gap-6 pr-6"
           animate={{ x: ["0%", "-50%"] }}

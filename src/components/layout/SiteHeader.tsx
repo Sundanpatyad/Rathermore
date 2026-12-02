@@ -4,6 +4,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
+import { AnimatePresence, motion } from "framer-motion";
 import { navLinks } from "@/data/site";
 import { ArrowUpRight, MenuIcon } from "@/components/ui/Icons";
 
@@ -42,28 +43,22 @@ export function SiteHeader() {
   };
 
   return (
-    <header
-      className={[
-        "sticky top-0 z-[60] bg-white/90 backdrop-blur-md",
-        scrolled ? "shadow-[0_1px_0_rgba(10,10,10,0.08)]" : "",
-      ].join(" ")}
-    >
+    <>
+      <header
+        className={[
+          "sticky top-0 z-[60] transition-colors duration-200",
+          open ? "bg-white" : "bg-white/90 backdrop-blur-md",
+          scrolled || open ? "shadow-[0_1px_0_rgba(10,10,10,0.08)]" : "",
+        ].join(" ")}
+      >
       <div className="mx-auto flex h-16 w-full max-w-[1901px] items-center justify-between gap-4 px-4 sm:h-[68px] sm:px-6 md:h-[72px] md:gap-6 md:px-10 lg:h-[74px] lg:px-[100px] min-[1100px]:grid min-[1100px]:grid-cols-[1fr_auto_1fr]">
         <Link href="/" className="relative block shrink-0 justify-self-start" aria-label="Rathermore home">
-          <Image
-            src="/images/brand/mark-rm.png"
-            alt=""
-            width={52}
-            height={24}
-            className="h-6 w-[52px] lg:hidden"
-            priority
-          />
           <Image
             src="/images/brand/wordmark-nav.png"
             alt="rathermore"
             width={284}
             height={44}
-            className="hidden h-10 w-auto object-contain object-left lg:block"
+            className="block h-7 w-auto object-contain object-left sm:h-8 lg:h-10"
             priority
           />
         </Link>
@@ -101,7 +96,7 @@ export function SiteHeader() {
         {/* Phone + tablet: hamburger */}
         <button
           type="button"
-          className="grid h-11 w-11 place-items-center rounded-full text-ink min-[1100px]:hidden"
+          className="grid h-11 w-11 place-items-center rounded-full text-ink transition-transform duration-200 active:scale-90 min-[1100px]:hidden"
           aria-expanded={open}
           aria-label={open ? "Close menu" : "Open menu"}
           onClick={() => setOpen((v) => !v)}
@@ -109,33 +104,85 @@ export function SiteHeader() {
           <MenuIcon open={open} />
         </button>
       </div>
+      </header>
 
-      {open ? (
-        <div className="fixed inset-0 top-16 z-40 flex flex-col bg-[#F3EFE8] px-6 py-8 sm:top-[68px] md:top-[72px] min-[1100px]:hidden">
-          <nav className="flex flex-col gap-2" aria-label="Mobile">
-            {navLinks.map((link) => (
-              <Link
-                key={link.label}
-                href={link.href}
-                onClick={() => setOpen(false)}
-                className="border-b border-ink/10 py-4 text-[26px] font-semibold leading-8 md:text-[28px]"
+      {/* Rendered outside <header> so backdrop-blur never traps fixed positioning; 100% opaque white panel */}
+      <AnimatePresence>
+        {open ? (
+          <motion.div
+            key="mobile-menu-drawer"
+            initial={{ opacity: 0, clipPath: "inset(0% 0% 100% 0%)" }}
+            animate={{ opacity: 1, clipPath: "inset(0% 0% 0% 0%)" }}
+            exit={{ opacity: 0, clipPath: "inset(0% 0% 100% 0%)" }}
+            transition={{ duration: 0.42, ease: [0.22, 1, 0.36, 1] }}
+            className="fixed inset-x-0 bottom-0 top-16 z-[55] flex flex-col justify-between overflow-y-auto bg-[#FFFFFF] px-6 py-8 sm:top-[68px] md:top-[72px] min-[1100px]:hidden"
+          >
+            <div>
+              <nav className="flex flex-col" aria-label="Mobile">
+                {navLinks.map((link, idx) => {
+                  const active = isActive(link.href);
+                  return (
+                    <motion.div
+                      key={link.label}
+                      initial={{ opacity: 0, y: 18 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      exit={{ opacity: 0, y: 8 }}
+                      transition={{
+                        duration: 0.34,
+                        delay: 0.08 + idx * 0.055,
+                        ease: [0.22, 1, 0.36, 1],
+                      }}
+                    >
+                      <Link
+                        href={link.href}
+                        onClick={() => setOpen(false)}
+                        className={`group flex items-center justify-between border-b border-ink/10 py-4 text-[26px] font-semibold leading-8 transition-colors md:text-[28px] ${
+                          active ? "text-[#FC5D01]" : "text-ink hover:text-[#FC5D01]"
+                        }`}
+                      >
+                        <span className="flex items-baseline gap-3">
+                          <span className="text-[12px] font-semibold tracking-[0.12em] text-muted">
+                            0{idx + 1}
+                          </span>
+                          <span>{link.label}</span>
+                        </span>
+                        <ArrowUpRight className="h-5 w-5 text-ink/40 transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-[#FC5D01]" />
+                      </Link>
+                    </motion.div>
+                  );
+                })}
+              </nav>
+
+              <motion.div
+                initial={{ opacity: 0, y: 16 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, y: 8 }}
+                transition={{ duration: 0.35, delay: 0.3, ease: [0.22, 1, 0.36, 1] }}
+                className="mt-8"
               >
-                {link.label}
-              </Link>
-            ))}
-          </nav>
-          <div className="mt-8">
-            <Link
-              href="/contact"
-              onClick={() => setOpen(false)}
-              className="inline-flex h-12 items-center gap-2 rounded-full bg-[#FC5D01] px-6 text-[16px] font-semibold text-white"
+                <Link
+                  href="/contact"
+                  onClick={() => setOpen(false)}
+                  className="inline-flex h-12 w-full items-center justify-center gap-2 rounded-full bg-[#FC5D01] px-6 text-[16px] font-semibold text-white shadow-[0_12px_28px_rgba(252,93,1,0.28)] transition-transform duration-200 active:scale-[0.98]"
+                >
+                  Contact Us
+                  <ArrowUpRight className="h-3.5 w-3.5" />
+                </Link>
+              </motion.div>
+            </div>
+
+            <motion.p
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              transition={{ duration: 0.3, delay: 0.34 }}
+              className="pt-6 text-[12px] font-medium uppercase tracking-[0.12em] text-muted"
             >
-              Contact Us
-              <ArrowUpRight className="h-3.5 w-3.5" />
-            </Link>
-          </div>
-        </div>
-      ) : null}
-    </header>
+              Rathermore • Creative Growth Agency
+            </motion.p>
+          </motion.div>
+        ) : null}
+      </AnimatePresence>
+    </>
   );
 }

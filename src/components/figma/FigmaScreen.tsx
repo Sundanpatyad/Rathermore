@@ -22,6 +22,7 @@ import {
 } from "@/components/home/StatementExpandSection";
 import webpFills from "@/data/webp-fills.json";
 import { brandCards } from "@/data/brand-cards";
+import { BrandCardPeekModal, type BrandPeekSelection } from "@/components/about/BrandCardPeekModal";
 import { faqContent } from "@/data/faq";
 import { ChevronDown, Minus, Plus } from "lucide-react";
 
@@ -877,12 +878,13 @@ function Reveal({ children, delay = 0, disabled }: { children: ReactNode; delay?
 function BrandOverlays({ cards, px, py }: { cards: Node[]; px: number; py: number }) {
   const [active, setActive] = useState(0);
   const [paused, setPaused] = useState(false);
+  const [selection, setSelection] = useState<BrandPeekSelection | null>(null);
 
   useEffect(() => {
-    if (paused || cards.length === 0) return;
+    if (paused || selection !== null || cards.length === 0) return;
     const id = window.setInterval(() => setActive((i) => (i + 1) % cards.length), 2200);
     return () => window.clearInterval(id);
-  }, [paused, cards.length]);
+  }, [paused, selection, cards.length]);
 
   return (
     <>
@@ -893,11 +895,31 @@ function BrandOverlays({ cards, px, py }: { cards: Node[]; px: number; py: numbe
         return (
           <div
             key={`overlay-${card.id}`}
+            role="button"
+            tabIndex={0}
+            aria-label={copy.title}
             onMouseEnter={() => {
               setPaused(true);
               setActive(index);
             }}
             onMouseLeave={() => setPaused(false)}
+            onClick={(e) => {
+              const r = e.currentTarget.getBoundingClientRect();
+              setSelection({
+                index,
+                rect: { left: r.left, top: r.top, width: r.width, height: r.height },
+              });
+            }}
+            onKeyDown={(e) => {
+              if (e.key === "Enter" || e.key === " ") {
+                e.preventDefault();
+                const r = e.currentTarget.getBoundingClientRect();
+                setSelection({
+                  index,
+                  rect: { left: r.left, top: r.top, width: r.width, height: r.height },
+                });
+              }
+            }}
             style={{
               position: "absolute",
               left: card.x - px,
@@ -916,7 +938,7 @@ function BrandOverlays({ cards, px, py }: { cards: Node[]; px: number; py: numbe
               opacity: on ? 1 : 0,
               transition: "opacity 0.45s ease, background 0.45s ease",
               pointerEvents: "auto",
-              cursor: "default",
+              cursor: "pointer",
               zIndex: 2,
             }}
           >
@@ -948,6 +970,7 @@ function BrandOverlays({ cards, px, py }: { cards: Node[]; px: number; py: numbe
           </div>
         );
       })}
+      <BrandCardPeekModal selection={selection} onClose={() => setSelection(null)} />
     </>
   );
 }
