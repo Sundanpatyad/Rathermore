@@ -1,5 +1,12 @@
 export const aboutHero = {
   label: "About Us",
+  headline: ["Not just another", "marketing agency."],
+  /** Emphasised word inside the last headline line. */
+  accent: "agency.",
+  sub: "A UK-based creative marketing and branding agency combining strategy, design and digital thinking to make ambitious brands stand out.",
+  primaryCta: { label: "Start your project", href: "/contact" },
+  secondaryCta: { label: "See our work", href: "/work" },
+  image: "/images/about/team-group.png",
   body: "We're not just a marketing agency—we're a growth partner. We help brands find their position, express it clearly, and scale it through smart execution. Every decision we make is rooted in strategy, driven by data, and designed to create real impact.",
 };
 

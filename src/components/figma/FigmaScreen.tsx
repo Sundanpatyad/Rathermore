@@ -18,6 +18,7 @@ import { ContactMobile } from "@/components/contact/ContactMobile";
 import { ContactFormFields } from "@/components/contact/ContactFormFields";
 import { HomeMobile } from "@/components/home/HomeMobile";
 import { AboutMobile } from "@/components/about/AboutMobile";
+import { AboutHeroSection } from "@/components/about/AboutHeroSection";
 import {
   STATEMENT_SECTION_H,
   StatementExpandSection,
@@ -1665,6 +1666,76 @@ function cloneSpec(spec: Spec): Spec {
 
   if (isAbout) {
     collapseClientsSection("291:4490", "191:8810", ["191:8810"], 509, 2100);
+
+    const adjustFrameH = (delta: number) => {
+      cloned.tree.h = Math.max(1, cloned.tree.h + delta);
+      cloned.h = Math.max(1, cloned.h + delta);
+      const canvas = findNode(cloned.tree, "191:8810");
+      if (canvas) canvas.h = Math.max(1, canvas.h + delta);
+    };
+    const shiftX = (n: Node, dx: number) => {
+      n.x += dx;
+      for (const c of n.c || []) shiftX(c, dx);
+    };
+    /** Center a content column on the canvas so every section shares one left/right edge. */
+    const centerColumn = (id: string) => {
+      const col = findNode(cloned.tree, id);
+      if (!col) return;
+      const dx = (cloned.w - col.w) / 2 - col.x;
+      if (Math.abs(dx) > 1) shiftX(col, dx);
+    };
+
+    // 1) The hero is now a real React section (AboutHeroSection) rendered above the frame.
+    for (const hideId of ["191:8811", "365:10870"]) {
+      const target = findNode(cloned.tree, hideId);
+      if (target) target.o = 0;
+    }
+
+    // 2) Align every column to the same centered 1200px container.
+    centerColumn("291:4799"); // Made to Make a Difference (was 44px right of center)
+    {
+      // The card row was drawn 1173px wide; stretch it to the shared 1200px container edges.
+      const row = findNode(cloned.tree, "291:4805");
+      const CONTAINER_W = 1200;
+      if (row && row.w > 0 && row.w < CONTAINER_W) {
+        const k = CONTAINER_W / row.w;
+        const originX = row.x;
+        const stretch = (n: Node) => {
+          n.x = originX + (n.x - originX) * k;
+          n.w *= k;
+          for (const c of n.c || []) stretch(c);
+        };
+        stretch(row);
+        shiftX(row, (cloned.w - CONTAINER_W) / 2 - row.x);
+      }
+    }
+    centerColumn("191:9596"); // FAQ section (was 19px left of center)
+    centerColumn("191:9452"); // Our Values
+    centerColumn("309:6147"); // People title
+
+    // 3) Even out vertical rhythm: People was tight against Values, Made sat too far from Values.
+    const people = findNode(cloned.tree, "309:6146");
+    const values = findNode(cloned.tree, "191:9451");
+    let netShift = 0;
+    if (people) {
+      const PEOPLE_GAP = 100;
+      shiftFromY(cloned.tree, people.y - 0.5, PEOPLE_GAP);
+      netShift += PEOPLE_GAP;
+    }
+    if (values) {
+      const VALUES_GAP_TRIM = 47;
+      shiftFromY(cloned.tree, values.y - 0.5, -VALUES_GAP_TRIM);
+      netShift -= VALUES_GAP_TRIM;
+    }
+
+    // 4) Remove the vacated hero band so the frame starts right under the React hero.
+    const made = findNode(cloned.tree, "291:4798");
+    if (made) {
+      const HERO_BAND_TRIM = Math.max(0, Math.round(made.y - 40));
+      shiftFromY(cloned.tree, made.y - 93, -HERO_BAND_TRIM);
+      netShift -= HERO_BAND_TRIM;
+    }
+    adjustFrameH(netShift);
   }
 
   if (isContact) {
@@ -1837,6 +1908,7 @@ export function FigmaScreen({ page }: { page: "home" | "about" | "contact" }) {
       style={{ background: "transparent", minHeight: "100vh", overflowX: "clip" }}
     >
       <SiteHeader />
+      {page === "about" ? <AboutHeroSection /> : null}
       <ScaledFrame
         spec={desktop}
         // Slight inset when scaling wide desktop frames on tablet.

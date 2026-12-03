@@ -2,7 +2,8 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { aboutHero, people, values } from "@/data/about";
+import { people, values } from "@/data/about";
+import { AboutHeroSection } from "@/components/about/AboutHeroSection";
 import { cta, faq } from "@/data/home";
 import { ArrowUpRight } from "@/components/ui/Icons";
 import { Accordion } from "@/components/ui/Accordion";
@@ -28,12 +29,7 @@ export function AboutMobile() {
 
   return (
     <div className="bg-cream text-ink">
-      <section className="px-5 pb-8 pt-6 text-center">
-        <p className="text-[14px] font-medium text-muted">{aboutHero.label}</p>
-        <h1 className="mx-auto mt-4 max-w-[340px] text-[24px] font-semibold leading-[1.35] tracking-[-0.01em]">
-          {aboutHero.body}
-        </h1>
-      </section>
+      <AboutHeroSection />
 
       <section className="px-5 pb-10">
         <h2 className="text-center text-[30px] font-bold leading-[1.1] tracking-[-0.02em]">
