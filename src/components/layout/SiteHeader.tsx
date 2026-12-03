@@ -3,10 +3,71 @@
 import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { navLinks } from "@/data/site";
 import { ArrowUpRight, MenuIcon } from "@/components/ui/Icons";
+
+// "mixed" = the light/dark boundary currently sits behind the header.
+type HeaderTone = "light" | "dark" | "mixed";
+
+const DARK_LUMINANCE = 0.42;
+const imageLuminanceCache = new WeakMap<HTMLImageElement, number>();
+
+function luminanceOf(r: number, g: number, b: number) {
+  return (0.2126 * r + 0.7152 * g + 0.0722 * b) / 255;
+}
+
+function imageLuminance(img: HTMLImageElement): number | null {
+  const cached = imageLuminanceCache.get(img);
+  if (cached !== undefined) return cached;
+  if (!img.complete || !img.naturalWidth) return null;
+  try {
+    const canvas = document.createElement("canvas");
+    canvas.width = 8;
+    canvas.height = 8;
+    const ctx = canvas.getContext("2d", { willReadFrequently: true });
+    if (!ctx) return null;
+    ctx.drawImage(img, 0, 0, 8, 8);
+    const data = ctx.getImageData(0, 0, 8, 8).data;
+    let sum = 0;
+    let n = 0;
+    for (let i = 0; i < data.length; i += 4) {
+      if (data[i + 3] < 128) continue;
+      sum += luminanceOf(data[i], data[i + 1], data[i + 2]);
+      n += 1;
+    }
+    if (!n) return null;
+    const value = sum / n;
+    imageLuminanceCache.set(img, value);
+    return value;
+  } catch {
+    return null;
+  }
+}
+
+/** Is the page content under this viewport point dark? Walks the element stack top-down. */
+function isDarkAt(x: number, y: number, header: HTMLElement | null): boolean {
+  const stack = document.elementsFromPoint(x, y);
+  for (const el of stack) {
+    if (header?.contains(el) || el.closest("[data-header-ignore]")) continue;
+    if (!(el instanceof HTMLElement || el instanceof SVGElement)) continue;
+    const style = getComputedStyle(el);
+    if (style.visibility === "hidden" || parseFloat(style.opacity) < 0.1) continue;
+    if (el instanceof HTMLVideoElement || el instanceof HTMLCanvasElement) return true;
+    if (el instanceof HTMLImageElement) {
+      const lum = imageLuminance(el);
+      if (lum !== null) return lum < DARK_LUMINANCE;
+      continue;
+    }
+    const m = style.backgroundColor.match(/rgba?\(([^)]+)\)/);
+    if (m) {
+      const [r, g, b, a = "1"] = m[1].split(/[ ,/]+/).filter(Boolean);
+      if (parseFloat(a) >= 0.6) return luminanceOf(+r, +g, +b) < DARK_LUMINANCE;
+    }
+  }
+  return false;
+}
 
 /**
  * One shared header for home / about / contact (and mobile).
@@ -15,11 +76,79 @@ import { ArrowUpRight, MenuIcon } from "@/components/ui/Icons";
 export function SiteHeader() {
   const pathname = usePathname();
   const [scrolled, setScrolled] = useState(false);
+  const [hidden, setHidden] = useState(false);
   const [open, setOpen] = useState(false);
+  const [tone, setTone] = useState<HeaderTone>("light");
+  const headerRef = useRef<HTMLElement>(null);
 
+  // Header follows what is behind it: dark section -> dark glass, light section -> light glass.
   useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 8);
-    onScroll();
+    let raf = 0;
+    let last = 0;
+    let trailing = 0;
+    const sample = () => {
+      raf = 0;
+      last = performance.now();
+      const header = headerRef.current;
+      const h = header?.offsetHeight ?? 72;
+      const ys = [h * 0.15, h * 0.85];
+      const w = window.innerWidth;
+      const xs = [w * 0.15, w * 0.5, w * 0.85];
+      let darkVotes = 0;
+      for (const y of ys) for (const x of xs) if (isDarkAt(x, y, header)) darkVotes += 1;
+      const total = ys.length * xs.length;
+      setTone(darkVotes === 0 ? "light" : darkVotes === total ? "dark" : "mixed");
+    };
+    const schedule = () => {
+      window.clearTimeout(trailing);
+      trailing = window.setTimeout(sample, 120);
+      if (raf || performance.now() - last < 90) return;
+      raf = window.requestAnimationFrame(sample);
+    };
+    sample();
+    window.addEventListener("scroll", schedule, { passive: true });
+    window.addEventListener("resize", schedule);
+    const settle = window.setTimeout(sample, 600);
+    // Page transitions / lazy sections can change what is behind the header without a scroll event.
+    const poll = window.setInterval(() => {
+      if (!document.hidden) sample();
+    }, 500);
+    return () => {
+      window.removeEventListener("scroll", schedule);
+      window.removeEventListener("resize", schedule);
+      window.cancelAnimationFrame(raf);
+      window.clearTimeout(trailing);
+      window.clearTimeout(settle);
+      window.clearInterval(poll);
+    };
+  }, [pathname]);
+  const dark = tone !== "light" && !open;
+  const mixed = tone === "mixed" && !open;
+
+  // Hide on scroll down, reveal on any upward scroll (and always near the top).
+  useEffect(() => {
+    let lastY = window.scrollY;
+    let ticking = false;
+    const update = () => {
+      ticking = false;
+      const y = window.scrollY;
+      const delta = y - lastY;
+      setScrolled(y > 8);
+      if (y < 80) {
+        setHidden(false);
+      } else if (delta > 6) {
+        setHidden(true);
+      } else if (delta < -4) {
+        setHidden(false);
+      }
+      if (Math.abs(delta) > 4) lastY = y;
+    };
+    const onScroll = () => {
+      if (ticking) return;
+      ticking = true;
+      window.requestAnimationFrame(update);
+    };
+    update();
     window.addEventListener("scroll", onScroll, { passive: true });
     return () => window.removeEventListener("scroll", onScroll);
   }, []);
@@ -47,14 +176,27 @@ export function SiteHeader() {
 
   return (
     <>
+      {/* Placeholder keeps the page layout steady while the header itself is fixed. */}
+      <div className="h-16 w-full sm:h-[68px] md:h-[72px] lg:h-[74px]" aria-hidden />
       <motion.header
+        ref={headerRef}
+        data-tone={dark ? "dark" : "light"}
         initial={{ y: -16, opacity: 0 }}
-        animate={{ y: 0, opacity: 1 }}
-        transition={{ duration: 0.55, ease: [0.22, 1, 0.36, 1] }}
+        animate={{ y: hidden && !open ? "-110%" : 0, opacity: 1 }}
+        transition={{ duration: 0.4, ease: [0.22, 1, 0.36, 1] }}
         className={[
-          "sticky top-0 z-[60] transition-[background-color,box-shadow,backdrop-filter] duration-300",
-          open ? "bg-white" : scrolled ? "bg-white/85 backdrop-blur-xl" : "bg-white/70 backdrop-blur-md",
-          scrolled || open ? "shadow-[0_1px_0_rgba(10,10,10,0.08)]" : "",
+          "fixed inset-x-0 top-0 z-[60] backdrop-blur-xl backdrop-saturate-150 transition-[background-color,box-shadow] duration-300",
+          open
+            ? "bg-white"
+            : dark
+              ? mixed
+                ? "bg-[#0A0A0A]/80 shadow-[0_10px_30px_-12px_rgba(0,0,0,0.45)]"
+                : scrolled
+                  ? "bg-[#0A0A0A]/55 shadow-[0_10px_30px_-12px_rgba(0,0,0,0.45)]"
+                  : "bg-[#0A0A0A]/40"
+              : scrolled
+                ? "bg-white/55 shadow-[0_10px_30px_-12px_rgba(10,10,10,0.12)]"
+                : "bg-white/45",
         ].join(" ")}
       >
       <div className="mx-auto flex h-16 w-full max-w-[1901px] items-center justify-between gap-4 px-4 sm:h-[68px] sm:px-6 md:h-[72px] md:gap-6 md:px-10 lg:h-[74px] lg:px-[100px] min-[1100px]:grid min-[1100px]:grid-cols-[1fr_auto_1fr]">
@@ -64,7 +206,16 @@ export function SiteHeader() {
             alt="rathermore"
             width={284}
             height={44}
-            className="block h-7 w-auto object-contain object-left sm:h-8 lg:h-10"
+            className={`block h-7 w-auto object-contain object-left transition-opacity duration-300 sm:h-8 lg:h-10 ${dark ? "opacity-0" : "opacity-100"}`}
+            priority
+          />
+          <Image
+            src="/images/brand/wordmark-nav-light.png"
+            alt=""
+            aria-hidden
+            width={284}
+            height={44}
+            className={`absolute left-0 top-0 block h-7 w-auto object-contain object-left transition-opacity duration-300 sm:h-8 lg:h-10 ${dark ? "opacity-100" : "opacity-0"}`}
             priority
           />
         </Link>
@@ -80,7 +231,9 @@ export function SiteHeader() {
               <Link
                 key={link.label}
                 href={link.href}
-                className={`relative font-[family-name:var(--font-urbanist)] text-[17px] font-medium leading-6 tracking-[-0.01em] transition-colors xl:text-[20px] ${active ? "text-ink" : "text-nav hover:text-brand"
+                className={`relative font-[family-name:var(--font-urbanist)] text-[17px] font-medium leading-6 tracking-[-0.01em] transition-colors xl:text-[20px] ${active
+                    ? dark ? "text-white" : "text-ink"
+                    : dark ? "text-white/70 hover:text-brand" : "text-nav hover:text-brand"
                   }`}
               >
                 {link.label}
@@ -110,7 +263,7 @@ export function SiteHeader() {
         {/* Phone + tablet: hamburger */}
         <button
           type="button"
-          className="grid h-11 w-11 place-items-center rounded-full text-ink transition-transform duration-200 active:scale-90 min-[1100px]:hidden"
+          className={`grid h-11 w-11 place-items-center rounded-full transition-[transform,color] duration-200 active:scale-90 min-[1100px]:hidden ${dark ? "text-white" : "text-ink"}`}
           aria-expanded={open}
           aria-label={open ? "Close menu" : "Open menu"}
           onClick={() => setOpen((v) => !v)}

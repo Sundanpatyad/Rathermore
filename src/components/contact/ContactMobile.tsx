@@ -1,6 +1,7 @@
 "use client";
 
 import { ContactFormFields } from "@/components/contact/ContactFormFields";
+import { Footer } from "@/components/layout/Footer";
 
 /**
  * Phone layout for /contact — Figma has no contact mobile frame,
@@ -52,6 +53,7 @@ export function ContactMobile() {
           ))}
         </div>
       </section>
+      <Footer mobileSubmitLabel="Send" />
     </div>
   );
 }

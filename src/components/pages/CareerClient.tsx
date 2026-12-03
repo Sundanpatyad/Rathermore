@@ -43,13 +43,15 @@ export function CareerClient() {
         <div className="mt-6 grid gap-6 lg:grid-cols-[1.2fr_0.8fr] lg:items-end">
           <MaskReveal>
             <h1 className="text-[44px] font-bold leading-[1.02] tracking-[-0.03em] sm:text-[64px] lg:text-[78px]">
-              Shape what ambitious brands become next.
+              Not made
+              <br />
+              to fit the mould.
             </h1>
           </MaskReveal>
           <Reveal delay={0.1}>
             <p className="text-[16px] font-medium leading-7 text-ash md:text-[18px]">
-              We&apos;re a tight-knit team of strategists, designers, and engineers who hate
-              generic templates and obsess over craft that moves real business needles.
+              We value the question nobody thought to ask, the perspective nobody expected and the
+              courage to try something unfamiliar. Come as you are. Bring something only you can.
             </p>
           </Reveal>
         </div>

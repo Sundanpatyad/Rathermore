@@ -284,7 +284,7 @@ export function StatementExpandSection({
             position: "absolute",
             left: 96,
             top: 64,
-            width: 1180,
+            width: 1500,
             margin: 0,
             textAlign: "left",
             fontFamily: "var(--font-urbanist)",
@@ -297,8 +297,8 @@ export function StatementExpandSection({
             willChange: "transform, opacity",
           }}
         >
-          <span style={{ display: "block", paddingLeft: 280 }}>Bold Ideas,</span>
-          <span style={{ display: "block" }}>Built to Scale</span>
+          <span style={{ display: "block", paddingLeft: 280 }}>Think Beyond.</span>
+          <span style={{ display: "block" }}>Build Better</span>
         </h2>
 
         {/* Right-side editorial statement + CTA pill */}
@@ -323,7 +323,7 @@ export function StatementExpandSection({
               color: "#0A0A0A",
             }}
           >
-            We don’t do generic. Every Brand we touch gets a strategy built from scratch, obsessed with data and executed with precision, until the numbers actually move.
+            Visibility is only the beginning. We create brands that people recognise, connect with and return to, bringing clarity to complex challenges and character to every creative expression.
           </p>
           <a
             href="/contact"

@@ -18,17 +18,17 @@ export const values = {
     {
       id: "collaboration",
       title: "Collaboration",
-      text: "Great UX writing doesn't happen in isolation. We partner closely with designers, product managers, and developers from concept to launch—ensuring every word is tested, refined, and aligned with the broader user journey.",
+      text: "The best idea doesn't have a job title. We welcome different perspectives, invite honest conversations and believe the strongest work comes from creating together, not competing for credit.",
     },
     {
       id: "innovation",
       title: "Innovation",
-      text: "We push beyond conventional copywriting, experimenting with voice, tone, and structure to create experiences that feel fresh and intuitive. Our UX writers embrace emerging tools and methodologies to craft copy that sets new standards for digital experiences.",
+      text: "We question the familiar, explore the unexpected and resist the comfort of doing things the way they've always been done. Curiosity keeps our thinking fresh and our work worth noticing.",
     },
     {
       id: "integrity",
       title: "Integrity",
-      text: "We write with honesty and transparency, never using dark patterns or misleading language to manipulate users. Every piece of copy we craft is rooted in trust, accessibility, and a genuine commitment to serving the people who interact with our work.",
+      text: "We take responsibility for the work we put into the world. That means honest advice, thoughtful decisions and the courage to say what's right, even when it isn't the easiest thing to hear.",
     },
   ],
 };

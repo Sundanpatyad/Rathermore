@@ -20,7 +20,7 @@ export function PageShell({
       <SiteHeader />
       <main>{children}</main>
       {showCta ? <Cta /> : null}
-      <Footer mobileSubmitLabel="Send" />
+      <Footer submitLabel="Subscribe" mobileSubmitLabel="Send" />
     </div>
   );
 }

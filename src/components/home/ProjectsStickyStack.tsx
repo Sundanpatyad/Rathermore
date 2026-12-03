@@ -2,7 +2,7 @@
 
 import Image from "next/image";
 import { useEffect, useRef } from "react";
-import { projects } from "@/data/home";
+import { projects, stackProjects } from "@/data/home";
 
 const HEADER = 64;
 
@@ -87,7 +87,7 @@ export function ProjectsStickyStack() {
     };
   }, []);
 
-  const viewSlots = projects.items.length;
+  const viewSlots = stackProjects.length;
 
   return (
     <section
@@ -105,7 +105,7 @@ export function ProjectsStickyStack() {
         </h2>
       </div>
 
-      {projects.items.map((project, i) => (
+      {stackProjects.map((project, i) => (
         <article
           key={project.title}
           ref={(el) => {
@@ -129,6 +129,14 @@ export function ProjectsStickyStack() {
             <p className="mt-2 text-[15px] font-medium text-white/80">
               {project.year} · {project.services.join(" · ")}
             </p>
+            <a
+              href={project.href}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="mt-4 inline-flex h-11 items-center rounded-full border border-white/70 px-5 text-[13px] font-semibold uppercase tracking-[0.08em] text-white transition-colors hover:bg-white hover:text-black"
+            >
+              View project
+            </a>
           </div>
         </article>
       ))}

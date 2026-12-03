@@ -263,9 +263,9 @@ export function StatementExpandMobile() {
             }}
           >
             <span className="block" style={{ paddingLeft: "clamp(42px, 15vw, 108px)" }}>
-              Bold Ideas,
+              Think Beyond.
             </span>
-            <span className="block">Built to Scale</span>
+            <span className="block">Build Better</span>
           </h2>
 
           <div
@@ -281,8 +281,9 @@ export function StatementExpandMobile() {
                 letterSpacing: "-0.015em",
               }}
             >
-              We don&apos;t do generic. Every Brand we touch gets a strategy built from scratch,
-              obsessed with data and executed with precision, until the numbers actually move.
+              Visibility is only the beginning. We create brands that people recognise, connect with
+              and return to, bringing clarity to complex challenges and character to every creative
+              expression.
             </p>
             <Link
               href="/contact"

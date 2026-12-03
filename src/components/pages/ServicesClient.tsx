@@ -36,7 +36,6 @@ export function ServicesClient() {
               <span className="h-2 w-2 rounded-full bg-brand" />
               Capabilities &amp; Systems
             </span>
-            <span className="text-[13px] font-medium text-muted">UK • US • Global</span>
           </div>
         </Reveal>
 
@@ -50,8 +49,9 @@ export function ServicesClient() {
           </div>
           <Reveal delay={0.12}>
             <p className="text-[16px] font-medium leading-7 text-ash md:text-[18px]">
-              We don&apos;t bolt tactics onto weak positioning. Strategy, visual identity, web
-              engineering, and performance media operate as one integrated system.
+              We connect the disciplines that shape how brands are understood, experienced and
+              chosen. From the thinking behind the identity to every interaction that follows, each
+              piece works towards something greater.
             </p>
             <div className="mt-6 flex flex-wrap gap-3">
               <Link

@@ -109,6 +109,7 @@ export function SplashScreen() {
     <aside
       data-preloader="1"
       aria-hidden
+      data-header-ignore=""
       className="pointer-events-none fixed inset-0 z-[10000]"
     >
       {/* Top & bottom split curtains — slit stays at center as underline under the mark */}

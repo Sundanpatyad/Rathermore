@@ -27,6 +27,7 @@ import webpFills from "@/data/webp-fills.json";
 import { brandCards } from "@/data/brand-cards";
 import { BrandCardPeekModal, type BrandPeekSelection } from "@/components/about/BrandCardPeekModal";
 import { faqContent } from "@/data/faq";
+import { stackProjects } from "@/data/home";
 import { AnimatePresence, motion } from "framer-motion";
 import { ChevronDown, Minus, Plus } from "lucide-react";
 
@@ -623,12 +624,19 @@ function ProjectsPinSection({ node, px, py }: { node: Node; px: number; py: numb
               left: 0,
               top: 0,
               width: "100%",
-              height: node.h,
+              // One card tall: a taller wrapper would sit over the cards beneath it and
+              // swallow clicks meant for their "VIEW PROJECT" links.
+              height: pinH,
               willChange: "transform",
               zIndex: idx + 1,
+              // The wrapper box is only a transform carrier and always overlaps the card above;
+              // only its drawn content should take pointer events.
+              pointerEvents: "none",
             }}
           >
-            <NodeView node={card} px={node.x} py={node.y} />
+            <div style={{ pointerEvents: "auto" }}>
+              <NodeView node={card} px={node.x} py={node.y} />
+            </div>
           </div>
         ))}
       </div>
@@ -682,14 +690,14 @@ function FaqInteractiveSection({ node, px, py }: { node: Node; px: number; py: n
       if (!root) return;
       const designW = parseFloat(root.style.width) || 1920;
       const scale = root.getBoundingClientRect().width / designW;
-      for (const id of ["5:1361", "5:1375"]) {
+      for (const id of ["5:1361", "5:1375", "191:9651"]) {
         const target = root.querySelector<HTMLElement>(`[data-node-id="${id}"]`);
         if (target) {
           target.style.transition = "transform 0.22s ease";
           target.style.transform = extra > 0 ? `translate3d(0, ${extra}px, 0)` : "none";
         }
       }
-      const homeFooterWrap = document.querySelector<HTMLElement>('[data-home-footer="1"]');
+      const homeFooterWrap = document.querySelector<HTMLElement>('[data-site-footer="1"]');
       if (homeFooterWrap) {
         homeFooterWrap.style.transition = "margin-top 0.22s ease";
         homeFooterWrap.style.marginTop = extra > 0 ? `${Math.round(extra * scale)}px` : "0px";
@@ -1338,7 +1346,13 @@ function NodeView({
   const useAnchor = !!node.href && !insideLink;
 
   const body = useAnchor ? (
-    <a data-node-id={node.id} href={node.href} style={{ ...shellStyle, color: "inherit", textDecoration: "none" }} {...interactiveProps}>
+    <a
+      data-node-id={node.id}
+      href={node.href}
+      {...(/^https?:\/\//i.test(node.href ?? "") ? { target: "_blank", rel: "noopener noreferrer" } : {})}
+      style={{ ...shellStyle, color: "inherit", textDecoration: "none" }}
+      {...interactiveProps}
+    >
       {kids}
     </a>
   ) : (
@@ -1511,6 +1525,27 @@ function cloneSpec(spec: Spec): Spec {
     for (const c of n.c || []) shiftFromY(c, minY, dy);
   };
 
+  /** Drop the static Figma footer so the shared React footer can sit underneath. */
+  const replaceFigmaFooter = (footerId: string, parentIds: string[]) => {
+    const footer = findNode(cloned.tree, footerId);
+    if (!footer) return;
+    const footerTop = footer.y;
+    const detach = (n: Node) => {
+      if (!n.c) return;
+      n.c = n.c.filter((c) => c.id !== footerId);
+      for (const c of n.c) detach(c);
+    };
+    detach(cloned.tree);
+    for (const id of parentIds) {
+      const parent = findNode(cloned.tree, id);
+      if (parent && parent.y + parent.h > footerTop) {
+        parent.h = Math.max(1, footerTop - parent.y);
+      }
+    }
+    cloned.tree.h = Math.min(cloned.tree.h, footerTop);
+    cloned.h = Math.min(cloned.h, footerTop);
+  };
+
   /**
    * Swap static Figma fields for real HTML inputs and tighten the photo column
    * to the interactive form height. Returns pixels removed from the section.
@@ -1633,6 +1668,63 @@ function cloneSpec(spec: Spec): Spec {
       }
     }
 
+    // Projects stack: show the real client projects (name, year, services, link) and drop the
+    // spare Figma card, since there are three projects for four drawn cards.
+    {
+      const pin = findNode(cloned.tree, "22:2137");
+      if (pin?.c) {
+        const oldBottom = pin.y + pin.h;
+        const cardH = pin.c[0]?.h ?? 0;
+        const usedCards = pin.c.slice(0, stackProjects.length);
+        const removedCards = pin.c.length - usedCards.length;
+
+        usedCards.forEach((card, i) => {
+          const project = stackProjects[i];
+          const texts: Node[] = [];
+          let viewGroup = null as Node | null;
+          const collect = (n: Node, parent: Node | null, grand: Node | null) => {
+            if (n.tx) {
+              texts.push(n);
+              if (n.tx.trim() === "VIEW PROJECT") viewGroup = grand;
+            }
+            for (const c of n.c || []) collect(c, n, parent);
+          };
+          collect(card, null, null);
+          // Figma order per card: title, year, three services, "VIEW PROJECT".
+          if (texts.length !== 6 || !viewGroup) return;
+          const [title, year, ...rest] = texts;
+          const services = rest.slice(0, 3);
+          title.tx = project.title;
+          title.w = Math.max(title.w, 640); // long names must not wrap
+          year.tx = `Year\n${project.year}`;
+          services.forEach((svc, s) => {
+            svc.tx = project.services[s] ?? "";
+            svc.w = Math.max(svc.w, 220);
+          });
+          (viewGroup as Node).href = project.href;
+        });
+
+        if (removedCards > 0 && cardH > 0) {
+          const delta = removedCards * cardH;
+          pin.c = usedCards;
+          pin.h -= delta;
+          shiftFromY(cloned.tree, oldBottom - 0.5, -delta);
+          // Shrink every container that wrapped the removed cards.
+          const shrinkAncestors = (n: Node) => {
+            for (const c of n.c || []) {
+              if (c !== pin && c.y <= pin.y && c.y + c.h >= oldBottom - 1) {
+                c.h = Math.max(1, c.h - delta);
+                shrinkAncestors(c);
+              }
+            }
+          };
+          shrinkAncestors(cloned.tree);
+          cloned.tree.h = Math.max(1, cloned.tree.h - delta);
+          cloned.h = Math.max(1, cloned.h - delta);
+        }
+      }
+    }
+
     // Service-card subtext was italic #818181 on every card (unreadable on the orange one).
     // Upright, slightly larger, and tinted per card background for proper contrast.
     const SERVICE_SUBTEXT: Record<string, string> = {
@@ -1646,6 +1738,24 @@ function cloneSpec(spec: Spec): Spec {
       if (!sub?.ty) continue;
       sub.ty = { ...sub.ty, it: false, fw: 500, fs: 16, lh: 22, c: color };
       sub.w = Math.max(sub.w, 220);
+    }
+
+    // Process card descriptions are longer now: slightly smaller type, and the title + text
+    // block moves up so the copy stays inside the card.
+    for (const [groupId, textId] of [
+      ["5:700", "5:702"],
+      ["5:712", "5:714"],
+      ["5:724", "5:726"],
+      ["5:736", "5:738"],
+    ] as const) {
+      const text = findNode(cloned.tree, textId);
+      if (!text?.ty) continue;
+      text.ty = { ...text.ty, fs: 16, lh: 22 };
+      text.y -= 34;
+      text.h = 22 * 8;
+      const group = findNode(cloned.tree, groupId);
+      const title = group?.c?.find((c) => c.id !== textId);
+      if (title) title.y -= 34;
     }
 
     // Remove the "2026 / Agency" meta row and pull the MARKETING hero fold cleanly up under SiteHeader.
@@ -1756,6 +1866,21 @@ function cloneSpec(spec: Spec): Spec {
       netShift -= HERO_BAND_TRIM;
     }
     adjustFrameH(netShift);
+
+    // Pull the spinning CTA up under the FAQ so the gap matches the home page.
+    const aboutFaq = findNode(cloned.tree, "191:9596");
+    const aboutCta = findNode(cloned.tree, "191:9651");
+    if (aboutFaq && aboutCta) {
+      const HOME_FAQ_TO_NEXT = 650;
+      const trim = Math.round(aboutCta.y - (aboutFaq.y + HOME_FAQ_TO_NEXT));
+      if (trim > 0) {
+        shiftFromY(cloned.tree, aboutCta.y - 0.5, -trim);
+        aboutFaq.h = HOME_FAQ_TO_NEXT;
+        adjustFrameH(-trim);
+      }
+    }
+
+    replaceFigmaFooter("230:194", ["191:8810", "191:8809"]);
   }
 
   if (isContact) {
@@ -1795,6 +1920,8 @@ function cloneSpec(spec: Spec): Spec {
         cloned.h = Math.max(1, cloned.h - trim);
       }
     }
+
+    replaceFigmaFooter("365:8768", ["365:8012", "365:8011"]);
   }
 
   let minFrameBottom = cloned.h;
@@ -1830,7 +1957,7 @@ function cloneSpec(spec: Spec): Spec {
     }
 
     // Keep Brands We Shaped heading visually centered in the artboard and match "What we offer / Service" size.
-    if (n.tx?.includes("Brands We Shaped") && n.ty) {
+    if (n.tx?.includes("Depth in Every Dimension") && n.ty) {
       n.ty.ff = "Urbanist";
       n.ty.fw = 700;
       n.ty.fs = 89;
@@ -1839,7 +1966,7 @@ function cloneSpec(spec: Spec): Spec {
       n.w = Math.min(spec.w - 48, Math.max(n.w, spec.w * 0.7));
       n.x = (spec.w - n.w) / 2;
     }
-    if (n.tx?.trim() === "Why choose us" || n.tx?.includes("Why choose us")) {
+    if (n.tx?.trim() === "What we do" || n.tx?.includes("What we do")) {
       if (n.ty) n.ty.ah = "CENTER";
       n.w = Math.min(220, spec.w);
       n.x = (spec.w - n.w) / 2;
@@ -1934,11 +2061,9 @@ export function FigmaScreen({ page }: { page: "home" | "about" | "contact" }) {
         // Slight inset when scaling wide desktop frames on tablet.
         padX={mode === "tablet" ? 12 : 0}
       />
-      {page === "home" ? (
-        <div data-home-footer="1" className="relative z-20">
-          <Footer submitLabel="Subscribe" />
-        </div>
-      ) : null}
+      <div data-site-footer="1" className="relative z-20">
+        <Footer submitLabel="Subscribe" />
+      </div>
     </div>
   );
 }

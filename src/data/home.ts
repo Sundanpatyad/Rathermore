@@ -30,10 +30,10 @@ export const process = {
   title: "Our Process",
   body: "A disciplined four step framework that eliminates guesswork and delivers predictable growth.",
   steps: [
-    { n: "01", title: "Discover", text: "We go deep into your brand, market, audience, and competitors.", image: "/images/process/discover.jpg" },
-    { n: "02", title: "Strategize", text: "We build a precise roadmap before a single dollar is spent.", image: "/images/process/strategize.jpg" },
-    { n: "03", title: "Execute", text: "Designers, strategists, and media buyers launch with detail.", image: "/images/process/execute.jpg" },
-    { n: "04", title: "Optimize", text: "We track every metric, kill what doesn’t work, scale what does.", image: "/images/process/optimize.jpg" },
+    { n: "01", title: "Discover", text: "We begin with curiosity, not assumptions. Understanding your business, challenging perspectives and uncovering opportunities that aren't immediately obvious.", image: "/images/process/discover.jpg" },
+    { n: "02", title: "Strategize", text: "We turn insight into direction. Establishing where your brand needs to go, who it needs to reach and what it takes to get there.", image: "/images/process/strategize.jpg" },
+    { n: "03", title: "Execute", text: "This is where thinking takes shape. We translate strategy into identities, experiences and campaigns that make people pay attention.", image: "/images/process/execute.jpg" },
+    { n: "04", title: "Optimize", text: "Good work never stands still. We measure, learn and refine, building on what works and continually finding better ways forward.", image: "/images/process/optimize.jpg" },
   ],
 };
 
@@ -92,6 +92,31 @@ export const projects = {
     { title: "Recap", year: "2023", services: ["Media Planning"], image: "/images/projects/recap.jpg" },
   ],
 };
+
+/**
+ * Real client work shown in the stacked "Projects" cards (desktop Figma stack + phone stack).
+ * Edit here to change the heading, year, services, or link of a card.
+ */
+export const stackProjects = [
+  {
+    title: "Cake Art Studio",
+    year: "2026",
+    services: ["Web design", "Web development", "WhatsApp ordering"],
+    href: "https://cakeartstudio.com.au/",
+  },
+  {
+    title: "INNZO",
+    year: "2026",
+    services: ["Product design", "Web design", "Web development"],
+    href: "https://innzoweb.vercel.app/",
+  },
+  {
+    title: "The Blue Boar Inn",
+    year: "2026",
+    services: ["Web design", "Web development", "Hospitality website"],
+    href: "https://theblueboar.co.uk/",
+  },
+] as const;
 
 export const awards = {
   eyebrow: "Recognition",

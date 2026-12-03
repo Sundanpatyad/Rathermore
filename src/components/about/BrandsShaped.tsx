@@ -17,9 +17,9 @@ export function BrandsShaped() {
 
   return (
     <section className="px-5 py-12 text-center">
-      <p className="text-[13px] font-medium text-muted">Why choose us</p>
+      <p className="text-[13px] font-medium text-muted">What we do</p>
       <h2 className="mt-2 text-[34px] font-bold leading-[1.1] tracking-[-0.02em]">
-        Brands We Shaped
+        Depth in Every Dimension
       </h2>
 
       <div className="mx-auto mt-8 grid max-w-[320px] grid-cols-3 gap-3">

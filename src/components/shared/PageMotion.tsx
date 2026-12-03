@@ -14,6 +14,11 @@ const HIDDEN_BELOW = "inset(100% 0% 0% 0%)";
 const COVERING = "inset(0% 0% 0% 0%)";
 const HIDDEN_ABOVE = "inset(0% 0% 100% 0%)";
 
+/** Tileable white noise; alpha is driven by the noise itself so it reads as grain on dark. */
+const PAGE_GRAIN_SVG = encodeURIComponent(
+  "<svg xmlns='http://www.w3.org/2000/svg' width='180' height='180'><filter id='n' x='0' y='0' width='100%' height='100%'><feTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 1.4 0 0 0 -0.45'/></filter><rect width='100%' height='100%' filter='url(#n)'/></svg>",
+);
+
 const PAGE_LABELS: Record<string, string> = {
   "": "Home",
   about: "About",
@@ -187,11 +192,37 @@ export function PageMotion({ children }: { children: ReactNode }) {
       <div
         ref={rootRef}
         aria-hidden
+        data-header-ignore=""
         className="fixed inset-0 z-[9990] hidden"
         style={{ pointerEvents: "auto" }}
       >
         <div ref={accentRef} className="absolute inset-0 bg-[#FC5D01]" />
-        <div ref={inkRef} className="absolute inset-0 bg-[#0A0A0A]" />
+        <div ref={inkRef} className="absolute inset-0 overflow-hidden bg-[#0A0A0A]">
+          {/* Faint blueprint grid (same 64px rhythm as the site grid), fading out toward the top */}
+          <div
+            aria-hidden
+            className="absolute inset-0"
+            style={{
+              backgroundImage:
+                "linear-gradient(to right, rgba(243,239,232,0.07) 1px, transparent 1px), linear-gradient(to bottom, rgba(243,239,232,0.07) 1px, transparent 1px)",
+              backgroundSize: "64px 64px",
+              backgroundPosition: "center center",
+              WebkitMaskImage: "radial-gradient(ellipse 85% 80% at 30% 100%, #000 0%, rgba(0,0,0,0.35) 55%, transparent 100%)",
+              maskImage: "radial-gradient(ellipse 85% 80% at 30% 100%, #000 0%, rgba(0,0,0,0.35) 55%, transparent 100%)",
+            }}
+          />
+          {/* Fine film grain */}
+          <div
+            aria-hidden
+            className="absolute inset-0"
+            style={{
+              opacity: 0.22,
+              mixBlendMode: "screen",
+              backgroundImage: `url("data:image/svg+xml;utf8,${PAGE_GRAIN_SVG}")`,
+              backgroundSize: "180px 180px",
+            }}
+          />
+        </div>
         <div className="pointer-events-none absolute inset-x-0 bottom-0 overflow-hidden px-6 pb-8 md:px-[100px] md:pb-12">
           <div
             ref={labelRef}

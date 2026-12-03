@@ -47,8 +47,8 @@ export function WorkClient() {
           </MaskReveal>
           <Reveal delay={0.1}>
             <p className="text-[16px] font-medium leading-7 text-ash md:text-[18px]">
-              Strategy, visual systems, and performance engines shipped for ambitious teams across
-              wellness, SaaS, robotics, and consumer media.
+              Different businesses, different challenges, no borrowed answers. A selection of work
+              that reflects our curiosity, versatility and commitment to getting the details right.
             </p>
           </Reveal>
         </div>
