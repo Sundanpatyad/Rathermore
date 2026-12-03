@@ -20,7 +20,6 @@ export function StatementExpandMobile() {
   const copyRef = useRef<HTMLDivElement>(null);
   const ribbonSvgRef = useRef<SVGSVGElement>(null);
   const ribbonRef = useRef<SVGPathElement>(null);
-  const overlayRef = useRef<HTMLDivElement>(null);
   const cornersRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -28,7 +27,7 @@ export function StatementExpandMobile() {
     const video = videoRef.current;
     if (!canvas || !video) return;
 
-    const renderer = createVideoMeshRenderer(canvas, video, "/images/fills/statement-wave-h.webp");
+    const renderer = createVideoMeshRenderer(canvas, video, "/images/fills/statement-hero-poster.jpg");
 
     const tryPlay = () => {
       if (video.paused) {
@@ -60,7 +59,6 @@ export function StatementExpandMobile() {
       const copy = copyRef.current;
       const ribbonSvg = ribbonSvgRef.current;
       const ribbon = ribbonRef.current;
-      const overlay = overlayRef.current;
       const corners = cornersRef.current;
       if (!section || !stage) return;
 
@@ -133,13 +131,6 @@ export function StatementExpandMobile() {
       const endW = viewW - 20;
       const endH = viewH - 20;
 
-      if (overlay) {
-        overlay.style.left = `${endX}px`;
-        overlay.style.top = `${endY}px`;
-        overlay.style.width = `${endW}px`;
-        overlay.style.height = `${endH}px`;
-      }
-
       section.dataset.statementMobileProgress = p.toFixed(3);
 
       // Text exits smoothly upward ahead of the expanding video mesh.
@@ -181,14 +172,6 @@ export function StatementExpandMobile() {
         deformScale: Math.max(0.28, viewW / 1150),
       });
 
-      if (overlay) {
-        const reveal = Math.min(Math.max((t - 0.65) / 0.3, 0), 1);
-        const easedReveal = easeInOutCubic(reveal);
-        overlay.style.opacity = `${easedReveal.toFixed(3)}`;
-        overlay.style.transform = `translate3d(0, ${(16 * (1 - easedReveal)).toFixed(1)}px, 0)`;
-        overlay.style.pointerEvents = easedReveal > 0.55 ? "auto" : "none";
-      }
-
       if (corners) {
         const cornerAlpha = Math.min(Math.max((t - 0.8) / 0.18, 0), 1);
         corners.style.opacity = `${cornerAlpha.toFixed(3)}`;
@@ -221,8 +204,8 @@ export function StatementExpandMobile() {
       {/* Hidden looping showreel video feeding the WebGL curved mesh */}
       <video
         ref={videoRef}
-        src="/videos/showreel.mp4"
-        poster="/images/fills/statement-wave-h.webp"
+        src="/videos/rathermore-hero.mp4"
+        poster="/images/fills/statement-hero-poster.jpg"
         autoPlay
         loop
         muted
@@ -318,44 +301,6 @@ export function StatementExpandMobile() {
           className="pointer-events-none absolute inset-0 z-10 h-full w-full"
           style={{ filter: "drop-shadow(0 18px 34px rgba(0, 0, 0, 0.22))" }}
         />
-
-        {/* Centered showcase overlay revealed once mesh settles full-screen */}
-        <div
-          ref={overlayRef}
-          className="absolute z-20 flex flex-col items-center justify-center px-6 text-center opacity-0"
-          style={{ willChange: "transform, opacity" }}
-        >
-          <span className="inline-flex items-center gap-2 rounded-full border border-white/35 bg-white/15 px-3.5 py-1.5 text-[11px] font-semibold uppercase tracking-[0.1em] text-white backdrop-blur-md">
-            <span className="inline-block h-1.5 w-1.5 rounded-full bg-[#FC5D01]" />
-            Built To Move Numbers
-          </span>
-          <h2
-            className="mt-4 font-bold text-white"
-            style={{
-              fontSize: "clamp(28px, 7.8vw, 44px)",
-              lineHeight: 1.06,
-              letterSpacing: "-0.025em",
-            }}
-          >
-            We don&apos;t do generic.
-          </h2>
-          <p
-            className="mt-3 max-w-[440px] font-medium text-white/90"
-            style={{
-              fontSize: "clamp(14px, 3.8vw, 18px)",
-              lineHeight: 1.4,
-            }}
-          >
-            Every Brand we touch gets a strategy built from scratch, obsessed with data and
-            executed with precision, until the numbers actually move.
-          </p>
-          <Link
-            href="/contact"
-            className="rm-statement-pill mt-5 inline-flex h-11 items-center gap-2 rounded-full bg-[#FC5D01] px-6 text-[14px] font-semibold text-white shadow-[0_12px_28px_rgba(252,93,1,0.35)]"
-          >
-            Start your project ↗
-          </Link>
-        </div>
 
         {/* Corner "+" crosshair frame */}
         <div

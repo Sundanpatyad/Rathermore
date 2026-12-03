@@ -198,7 +198,12 @@ function getMarqueeContentWidth(node: Node): number {
   const maxRight = Math.max(...sorted.map((c) => c.x - node.x + c.w), 0);
   const firstGap = sorted.length >= 2 ? sorted[1].x - (sorted[0].x + sorted[0].w) : 0;
   const trailingGap = firstGap > 0 ? firstGap : 0;
-  return Math.max(node.w, maxRight + trailingGap - startOffset);
+  const contentW = maxRight + trailingGap - startOffset;
+  // Some Figma strips are drawn far wider than their tags (e.g. 2910px box, 1992px of tags).
+  // Using the box width would leave a long empty stretch before the loop repeats, so when the
+  // box is much wider than its content, loop on the content width instead.
+  if (contentW < node.w * 0.8) return contentW;
+  return Math.max(node.w, contentW);
 }
 
 function isBrandCard(node: Node) {
@@ -1626,6 +1631,21 @@ function cloneSpec(spec: Spec): Spec {
         cloned.tree.h = Math.max(1, cloned.tree.h - saved);
         cloned.h = Math.max(1, cloned.h - saved);
       }
+    }
+
+    // Service-card subtext was italic #818181 on every card (unreadable on the orange one).
+    // Upright, slightly larger, and tinted per card background for proper contrast.
+    const SERVICE_SUBTEXT: Record<string, string> = {
+      "309:6364": "#B8B8B8", // black card
+      "321:6443": "#FFEFE6", // orange card
+      "321:6485": "#5A5A5A", // white card
+      "321:6506": "#B8B8B8", // black card
+    };
+    for (const [id, color] of Object.entries(SERVICE_SUBTEXT)) {
+      const sub = findNode(cloned.tree, id);
+      if (!sub?.ty) continue;
+      sub.ty = { ...sub.ty, it: false, fw: 500, fs: 16, lh: 22, c: color };
+      sub.w = Math.max(sub.w, 220);
     }
 
     // Remove the "2026 / Agency" meta row and pull the MARKETING hero fold cleanly up under SiteHeader.

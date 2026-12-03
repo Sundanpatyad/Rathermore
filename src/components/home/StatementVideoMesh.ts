@@ -47,12 +47,8 @@ const FRAG_SRC = `
     }
     uv = uv / uZoom + 0.5;
 
+    // Video is shown as-is: no scrim or tint on top of it.
     vec3 col = texture2D(uTex, clamp(uv, 0.0, 1.0)).rgb;
-
-    // Subtle dark gradient for crisp headline contrast.
-    float rad = length(vUv - 0.5);
-    float scrim = mix(0.24, 0.52, clamp(rad * 1.4, 0.0, 1.0));
-    col *= (1.0 - scrim);
 
     gl_FragColor = vec4(col * mask, mask);
   }
