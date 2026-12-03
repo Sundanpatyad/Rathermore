@@ -204,7 +204,7 @@ export function PageMotion({ children }: { children: ReactNode }) {
             className="absolute inset-0"
             style={{
               backgroundImage:
-                "linear-gradient(to right, rgba(243,239,232,0.07) 1px, transparent 1px), linear-gradient(to bottom, rgba(243,239,232,0.07) 1px, transparent 1px)",
+                "linear-gradient(to right, rgba(243,239,232,0.085) 1px, transparent 1px), linear-gradient(to bottom, rgba(243,239,232,0.085) 1px, transparent 1px)",
               backgroundSize: "64px 64px",
               backgroundPosition: "center center",
               WebkitMaskImage: "radial-gradient(ellipse 85% 80% at 30% 100%, #000 0%, rgba(0,0,0,0.35) 55%, transparent 100%)",
@@ -216,7 +216,7 @@ export function PageMotion({ children }: { children: ReactNode }) {
             aria-hidden
             className="absolute inset-0"
             style={{
-              opacity: 0.22,
+              opacity: 0.12,
               mixBlendMode: "screen",
               backgroundImage: `url("data:image/svg+xml;utf8,${PAGE_GRAIN_SVG}")`,
               backgroundSize: "180px 180px",
