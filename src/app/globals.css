@@ -54,7 +54,8 @@ body {
   margin: 0;
   background: #ffffff;
   color: var(--ink);
-  font-family: var(--font-sans);
+  /* --font-sans lives in `@theme inline` (never emitted as a CSS var), so point at the font directly. */
+  font-family: var(--font-urbanist), ui-sans-serif, system-ui, sans-serif;
   font-weight: 500;
   overflow-x: hidden;
 }
