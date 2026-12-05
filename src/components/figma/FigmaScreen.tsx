@@ -1992,8 +1992,8 @@ function cloneSpec(spec: Spec): Spec {
 function useViewportMode(): ViewportMode | null {
   const [mode, setMode] = useState<ViewportMode | null>(null);
   useEffect(() => {
-    const phone = window.matchMedia("(max-width: 767px)");
-    const tablet = window.matchMedia("(min-width: 768px) and (max-width: 1279px)");
+    const phone = window.matchMedia("(max-width: 1024px)");
+    const tablet = window.matchMedia("(min-width: 1025px) and (max-width: 1279px)");
     const apply = () => {
       if (phone.matches) setMode("phone");
       else if (tablet.matches) setMode("tablet");
@@ -2012,8 +2012,8 @@ function useViewportMode(): ViewportMode | null {
 
 /**
  * Viewport strategy:
- * - phone (<768): stacked React mobile layouts (marketinglab-quality type/spacing)
- * - tablet (768–1279): Figma DESKTOP frames scaled to width
+ * - phone + tablet (≤1024): stacked React layouts (readable type; widen to 2–4 columns at md)
+ * - small laptop (1025–1279): Figma DESKTOP frames scaled to width
  * - desktop (≥1280): Figma desktop frames 1:1
  */
 export function FigmaScreen({ page }: { page: "home" | "about" | "contact" }) {

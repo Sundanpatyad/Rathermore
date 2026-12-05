@@ -14,7 +14,8 @@ const EASE = [0.22, 1, 0.36, 1] as const;
  * (1200 / 1901 = 63.13vw). Everything below the hero then lines up to the
  * exact same left and right edge, at every width.
  */
-export const ABOUT_CONTAINER = "mx-auto w-full px-5 md:w-[63.13vw] md:px-0";
+export const ABOUT_CONTAINER =
+  "mx-auto w-full px-5 sm:px-6 md:max-w-[900px] md:px-8 min-[1025px]:w-[63.13vw] min-[1025px]:max-w-none min-[1025px]:px-0";
 
 function HeadlineLine({
   text,
@@ -69,22 +70,22 @@ export function AboutHeroSection() {
   return (
     <section
       aria-labelledby="about-hero-title"
-      className="relative z-10 pb-12 pt-8 md:pb-[4.2vw] md:pt-[3.6vw]"
+      className="relative z-10 pb-12 pt-8 md:pb-16 md:pt-12 min-[1025px]:pb-[4.2vw] min-[1025px]:pt-[3.6vw]"
     >
       <div
-        className={`${ABOUT_CONTAINER} grid items-center gap-10 md:grid-cols-12 md:gap-x-[2.4vw] md:gap-y-0`}
+        className={`${ABOUT_CONTAINER} grid items-center gap-10 md:grid-cols-12 md:gap-x-10 md:gap-y-0 min-[1025px]:grid-cols-12 min-[1025px]:gap-x-[2.4vw] min-[1025px]:gap-y-0`}
       >
         <div className="md:col-span-7">
           <motion.p
             {...fadeUp(0.05)}
-            className="inline-flex h-8 items-center rounded-full border border-ink/15 bg-white/60 px-4 text-[13px] font-semibold tracking-[0.01em] text-ink backdrop-blur-sm md:h-[2.1vw] md:min-h-8 md:px-[1.1vw] md:text-[clamp(12px,0.95vw,16px)]"
+            className="inline-flex h-8 items-center rounded-full border border-ink/15 bg-white/60 px-4 text-[13px] font-semibold tracking-[0.01em] text-ink backdrop-blur-sm min-[1025px]:h-[2.1vw] min-[1025px]:min-h-8 min-[1025px]:px-[1.1vw] min-[1025px]:text-[clamp(12px,0.95vw,16px)]"
           >
             {aboutHero.label}
           </motion.p>
 
           <h1
             id="about-hero-title"
-            className="mt-6 text-[clamp(38px,10.5vw,52px)] font-bold leading-[1.04] tracking-[-0.035em] text-ink md:mt-[1.8vw] md:text-[clamp(26px,4.1vw,88px)]"
+            className="mt-6 text-[clamp(38px,10.5vw,52px)] font-bold leading-[1.04] tracking-[-0.035em] text-ink md:text-[clamp(44px,6vw,60px)] min-[1025px]:mt-[1.8vw] min-[1025px]:text-[clamp(26px,4.1vw,88px)]"
           >
             {aboutHero.headline.map((line, i) => (
               <HeadlineLine
@@ -99,45 +100,45 @@ export function AboutHeroSection() {
 
           <motion.p
             {...fadeUp(0.42)}
-            className="mt-5 max-w-[34ch] text-[16px] font-medium leading-[1.6] text-ash md:mt-[1.6vw] md:max-w-[30vw] md:text-[clamp(14px,1.18vw,22px)]"
+            className="mt-5 max-w-[34ch] text-[16px] font-medium leading-[1.6] text-ash md:max-w-[38ch] md:text-[17px] min-[1025px]:mt-[1.6vw] min-[1025px]:max-w-[30vw] min-[1025px]:text-[clamp(14px,1.18vw,22px)]"
           >
             {aboutHero.sub}
           </motion.p>
 
           <motion.div
             {...fadeUp(0.54)}
-            className="mt-7 flex flex-wrap items-center gap-3 md:mt-[2.2vw] md:gap-[0.9vw]"
+            className="mt-7 flex flex-wrap items-center gap-3 min-[1025px]:mt-[2.2vw] min-[1025px]:gap-[0.9vw]"
           >
             <Link
               href={aboutHero.primaryCta.href}
-              className="group inline-flex h-12 items-center gap-2 whitespace-nowrap rounded-full bg-cta px-6 text-[16px] font-semibold text-white shadow-[0_10px_24px_rgba(255,76,57,0.28)] transition-[transform,box-shadow,background-color] duration-300 hover:-translate-y-0.5 hover:shadow-[0_14px_30px_rgba(255,76,57,0.36)] active:translate-y-0 active:scale-[0.98] md:h-[3.3vw] md:min-h-11 md:px-[1.9vw] md:text-[clamp(14px,1.1vw,20px)]"
+              className="group inline-flex h-12 items-center gap-2 whitespace-nowrap rounded-full bg-cta px-6 text-[16px] font-semibold text-white shadow-[0_10px_24px_rgba(255,76,57,0.28)] transition-[transform,box-shadow,background-color] duration-300 hover:-translate-y-0.5 hover:shadow-[0_14px_30px_rgba(255,76,57,0.36)] active:translate-y-0 active:scale-[0.98] min-[1025px]:h-[3.3vw] min-[1025px]:min-h-11 min-[1025px]:px-[1.9vw] min-[1025px]:text-[clamp(14px,1.1vw,20px)]"
             >
               {aboutHero.primaryCta.label}
               <ArrowUpRight className="h-4 w-4 transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
             </Link>
             <Link
               href={aboutHero.secondaryCta.href}
-              className="inline-flex h-12 items-center whitespace-nowrap rounded-full border border-ink/20 px-6 text-[16px] font-semibold text-ink transition-[background-color,color,border-color,transform] duration-300 hover:border-ink hover:bg-ink hover:text-white active:scale-[0.98] md:h-[3.3vw] md:min-h-11 md:px-[1.9vw] md:text-[clamp(14px,1.1vw,20px)]"
+              className="inline-flex h-12 items-center whitespace-nowrap rounded-full border border-ink/20 px-6 text-[16px] font-semibold text-ink transition-[background-color,color,border-color,transform] duration-300 hover:border-ink hover:bg-ink hover:text-white active:scale-[0.98] min-[1025px]:h-[3.3vw] min-[1025px]:min-h-11 min-[1025px]:px-[1.9vw] min-[1025px]:text-[clamp(14px,1.1vw,20px)]"
             >
               {aboutHero.secondaryCta.label}
             </Link>
           </motion.div>
         </div>
 
-        <div className="relative md:col-span-5">
+        <div className="relative mx-auto w-full max-w-[420px] md:col-span-5 md:max-w-none">
           {/* Brand-colour plate sits behind the photo to add depth without overlays on the image. */}
           <motion.div
             aria-hidden
             initial={reduce ? false : { opacity: 0, rotate: 0 }}
             animate={{ opacity: 1, rotate: -4 }}
             transition={{ duration: reduce ? 0 : 1, delay: 0.35, ease: EASE }}
-            className="absolute inset-0 rounded-[24px] bg-brand md:rounded-[1.8vw]"
+            className="absolute inset-0 rounded-[24px] bg-brand min-[1025px]:rounded-[1.8vw]"
           />
           <motion.div
             initial={reduce ? false : { clipPath: "inset(100% 0% 0% 0%)" }}
             animate={{ clipPath: "inset(0% 0% 0% 0%)" }}
             transition={{ duration: reduce ? 0 : 1.1, delay: 0.2, ease: EASE }}
-            className="relative aspect-[4/5] overflow-hidden rounded-[24px] bg-[#EAE0CF] md:rounded-[1.8vw]"
+            className="relative aspect-[4/5] overflow-hidden rounded-[24px] bg-[#EAE0CF] min-[1025px]:rounded-[1.8vw]"
           >
             <motion.div
               className="absolute inset-0"
@@ -150,7 +151,7 @@ export function AboutHeroSection() {
                 alt="The Rathermore team in the studio"
                 fill
                 priority
-                sizes="(min-width: 768px) 28vw, 90vw"
+                sizes="(min-width: 1025px) 28vw, (min-width: 768px) 40vw, 90vw"
                 className="object-cover object-[42%_30%]"
               />
             </motion.div>

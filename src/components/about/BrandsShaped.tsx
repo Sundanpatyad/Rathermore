@@ -16,13 +16,13 @@ export function BrandsShaped() {
   const [selection, setSelection] = useState<BrandPeekSelection | null>(null);
 
   return (
-    <section className="px-5 py-12 text-center">
+    <section className="px-5 py-12 text-center md:py-20">
       <p className="text-[13px] font-medium text-muted">What we do</p>
-      <h2 className="mt-2 text-[34px] font-bold leading-[1.1] tracking-[-0.02em]">
+      <h2 className="mt-2 text-balance text-[34px] font-bold leading-[1.1] tracking-[-0.02em] md:text-[48px]">
         Depth in Every Dimension
       </h2>
 
-      <div className="mx-auto mt-8 grid max-w-[320px] grid-cols-3 gap-3">
+      <div className="mx-auto mt-8 grid max-w-[320px] grid-cols-3 gap-3 sm:max-w-[400px] md:mt-10 md:max-w-[600px] md:grid-cols-4 md:gap-4">
         {brandCards.map((card, i) => {
           const isPopped = selection?.index === i;
           return (

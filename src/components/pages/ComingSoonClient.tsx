@@ -69,7 +69,7 @@ export function ComingSoonClient() {
                 required
                 type="email"
                 placeholder="you@company.com"
-                className="h-11 w-full bg-transparent px-4 text-[14px] text-ink outline-none placeholder:text-ash/65"
+                className="h-11 w-full bg-transparent px-4 text-[16px] text-ink outline-none xl:text-[14px] placeholder:text-ash/65"
               />
               <button
                 type="submit"
