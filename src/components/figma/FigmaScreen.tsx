@@ -17,6 +17,7 @@ import { Footer } from "@/components/layout/Footer";
 import { ContactMobile } from "@/components/contact/ContactMobile";
 import { ContactFormFields } from "@/components/contact/ContactFormFields";
 import { HomeMobile } from "@/components/home/HomeMobile";
+import { HeroShowreel } from "@/components/home/HeroShowreel";
 import { AboutMobile } from "@/components/about/AboutMobile";
 import { AboutHeroSection } from "@/components/about/AboutHeroSection";
 import {
@@ -91,6 +92,7 @@ type Node = {
   faqInteractive?: number;
   contactFormInteractive?: number;
   statementExpand?: number;
+  showreel?: number;
   spin?: number;
   href?: string;
   f?: Fill;
@@ -210,6 +212,10 @@ function getMarqueeContentWidth(node: Node): number {
 function isBrandCard(node: Node) {
   return Math.abs(node.w - 218.33) < 2 && Math.abs(node.h - 220) < 2 && (node.c?.length ?? 0) > 0;
 }
+
+/** Desktop hero showreel: card width + vertical breathing room, in Figma design px. */
+const SHOWREEL_W = 1560;
+const SHOWREEL_PAD_Y = 70;
 
 const PROCESS_SECTION_H = 3000;
 const PROCESS_CARD_IDS = ["5:695", "5:706", "5:717", "5:728"] as const;
@@ -1111,6 +1117,30 @@ function NodeView({
   if (node.statementExpand) {
     return <StatementExpandSection node={node} px={px} py={py} />;
   }
+  if (node.showreel) {
+    // Hero showreel: 16:9 video card, centred in the frame with even breathing room.
+    const w = Math.min(SHOWREEL_W, node.w);
+    return (
+      <div
+        data-node-id={node.id}
+        data-hero-showreel-slot="1"
+        style={{
+          position: "absolute",
+          left: node.x - px,
+          top: node.y - py,
+          width: node.w,
+          height: node.h,
+          display: "flex",
+          justifyContent: "center",
+          alignItems: "center",
+        }}
+      >
+        <div style={{ width: w, height: Math.round((w * 9) / 16) }}>
+          <HeroShowreel fill radius={40} />
+        </div>
+      </div>
+    );
+  }
 
   const ty = node.ty;
   const isCta =
@@ -1630,6 +1660,30 @@ function cloneSpec(spec: Spec): Spec {
       }
       cloned.tree.h += statementExtraH;
       cloned.h += statementExtraH;
+    }
+
+    // Hero showreel block: sits between the hero ticker and the "Think Beyond" statement.
+    if (stmtNode) {
+      const showreelH = Math.round((SHOWREEL_W * 9) / 16) + SHOWREEL_PAD_Y * 2;
+      const showreelY = stmtNode.y;
+      shiftFromY(cloned.tree, showreelY - 0.5, showreelH);
+      const host = findNode(cloned.tree, "7:1711");
+      if (host) {
+        (host.c ||= []).push({
+          id: "hero-showreel",
+          x: 0,
+          y: showreelY,
+          w: cloned.w,
+          h: showreelH,
+          showreel: 1,
+        });
+      }
+      for (const containerId of ["7:1711", "27:2903", "52:4299"]) {
+        const container = findNode(cloned.tree, containerId);
+        if (container) container.h += showreelH;
+      }
+      cloned.tree.h += showreelH;
+      cloned.h += showreelH;
     }
 
     const homeClients = findNode(cloned.tree, "5:543");

@@ -9,6 +9,7 @@ import { ArrowUpRight, Diamond } from "@/components/ui/Icons";
 import { Accordion } from "@/components/ui/Accordion";
 import { Tabs } from "@/components/ui/Tabs";
 import { Footer } from "@/components/layout/Footer";
+import { HeroShowreel } from "@/components/home/HeroShowreel";
 import { ProcessHorizontalPin } from "@/components/home/ProcessHorizontalPin";
 import { ProjectsStickyStack } from "@/components/home/ProjectsStickyStack";
 import { ServicesOfferPin } from "@/components/home/ServicesOfferPin";
@@ -145,6 +146,14 @@ export function HomeMobile() {
           ))}
         </motion.div>
       </div>
+
+      {/* Hero showreel — vertical cut on phones, landscape cut on tablets */}
+      <section
+        aria-label="Showreel"
+        className="mx-auto w-full max-w-[1000px] px-4 pb-8 pt-6 sm:px-6 md:px-8 md:pb-12 md:pt-10"
+      >
+        <HeroShowreel />
+      </section>
 
       {/* Statement — responsive scroll-driven curved open & waist-squeeze showreel video */}
       <StatementExpandMobile />
