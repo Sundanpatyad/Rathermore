@@ -7,11 +7,8 @@ import { AnimatePresence, motion } from "framer-motion";
 import { ArrowUpRight } from "lucide-react";
 import { blogArticles } from "@/data/pages";
 import { PageShell } from "@/components/shared/PageShell";
-import {
-  MagneticTiltCard,
-  MaskReveal
-} from "@/components/shared/KineticAnimations";
-import { Reveal } from "@/components/ui/Reveal";
+import { PageHero } from "@/components/shared/PageHero";
+import { MagneticTiltCard } from "@/components/shared/KineticAnimations";
 
 const BLOG_FILTERS = ["All", "Brand Strategy", "Performance", "Design Systems"] as const;
 
@@ -22,19 +19,9 @@ export function BlogClient() {
 
   return (
     <PageShell>
-      <section className="wrap pb-10 pt-12 md:pt-20">
-        <Reveal>
-          <p className="text-[13px] font-semibold uppercase tracking-[0.12em] text-brand">
-            Journal &amp; Insights
-          </p>
-        </Reveal>
-        <MaskReveal className="mt-3">
-          <h1 className="max-w-[820px] text-[44px] font-bold leading-[1.03] tracking-[-0.03em] sm:text-[62px] lg:text-[74px]">
-            Sharp thinking on brand, motion, and scale.
-          </h1>
-        </MaskReveal>
-
-        <div className="mt-10 flex flex-wrap gap-2">
+      <PageHero page="blog" />
+      <section className="wrap pb-10 pt-12 md:pt-16">
+        <div className="flex flex-wrap gap-2">
           {BLOG_FILTERS.map((cat) => {
             const on = filter === cat;
             return (

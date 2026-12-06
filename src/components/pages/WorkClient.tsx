@@ -9,7 +9,7 @@ import { workCaseStudies } from "@/data/pages";
 import type { ProjectSlug } from "@/data/home";
 import { ProjectVideo } from "@/components/shared/ProjectVideo";
 import { PageShell } from "@/components/shared/PageShell";
-import { Reveal } from "@/components/ui/Reveal";
+import { PageHero } from "@/components/shared/PageHero";
 
 const HERO_PREVIEWS = workCaseStudies;
 const EASE = [0.22, 1, 0.36, 1] as const;
@@ -194,26 +194,7 @@ function WorkVideoFold({
 export function WorkClient() {
   return (
     <PageShell>
-      <section className="wrap pb-16 pt-12 md:pb-20 md:pt-20">
-        <div className="grid items-start gap-10 lg:grid-cols-[1.05fr_0.95fr] lg:gap-14">
-          <div>
-            <h1 className="max-w-[14ch] pb-1 text-[44px] font-bold leading-[1.12] tracking-[-0.03em] text-ink sm:text-[64px] lg:text-[76px]">
-              Brands shaped to own their category.
-            </h1>
-
-            <Reveal delay={0.08}>
-              <p className="mt-5 max-w-[48ch] text-[16px] font-medium leading-7 text-ash md:text-[18px]">
-                Different businesses, different challenges, no borrowed answers. A selection of work
-                that reflects our curiosity, versatility and commitment to getting the details right.
-              </p>
-            </Reveal>
-          </div>
-
-          <Reveal delay={0.15}>
-            <WorkHeroPreview />
-          </Reveal>
-        </div>
-      </section>
+      <PageHero page="work" aside={<WorkHeroPreview />} />
 
       {/* Full-bleed video folds — reference: PSQUARE work section */}
       <section className="bg-black" aria-label="Selected work">

@@ -21,6 +21,7 @@ import { HeroShowreel } from "@/components/home/HeroShowreel";
 import { HeroEmailLead } from "@/components/home/HeroEmailLead";
 import { AboutMobile } from "@/components/about/AboutMobile";
 import { AboutHeroSection } from "@/components/about/AboutHeroSection";
+import { PageHero } from "@/components/shared/PageHero";
 import {
   STATEMENT_SECTION_H,
   StatementExpandSection,
@@ -2148,6 +2149,7 @@ export function FigmaScreen({ page }: { page: "home" | "about" | "contact" }) {
     >
       <SiteHeader />
       {page === "about" ? <AboutHeroSection /> : null}
+      {page === "contact" ? <PageHero page="contact" /> : null}
       <ScaledFrame
         spec={desktop}
         // Slight inset when scaling wide desktop frames on tablet.

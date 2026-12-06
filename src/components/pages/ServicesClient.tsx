@@ -2,14 +2,13 @@
 
 import { useState } from "react";
 import Image from "next/image";
-import Link from "next/link";
 import { AnimatePresence, motion } from "framer-motion";
-import { ArrowUpRight, Check, ChevronDown } from "lucide-react";
+import { Check, ChevronDown } from "lucide-react";
 import { serviceDetails } from "@/data/pages";
 import { services } from "@/data/home";
 import { PageShell } from "@/components/shared/PageShell";
+import { PageHero } from "@/components/shared/PageHero";
 import { MagneticTiltCard } from "@/components/shared/KineticAnimations";
-import { Reveal } from "@/components/ui/Reveal";
 import { Faq } from "@/components/sections/Faq";
 import { ServicesProcessInteractive } from "@/components/pages/ServicesProcessInteractive";
 import { ServicesPartnerInteractive } from "@/components/pages/ServicesPartnerInteractive";
@@ -19,38 +18,7 @@ export function ServicesClient() {
 
   return (
     <PageShell>
-      {/* Editorial Hero */}
-      <section className="wrap pb-12 pt-12 md:pb-20 md:pt-20">
-        <div className="grid gap-8 lg:grid-cols-[1.15fr_0.85fr] lg:items-end lg:gap-14">
-          <div>
-            <h1 className="max-w-[14ch] text-[44px] font-bold leading-[1.08] tracking-[-0.03em] text-ink sm:text-[60px] lg:text-[78px]">
-              End-to-end craft built to move numbers.
-            </h1>
-          </div>
-          <Reveal delay={0.12}>
-            <p className="text-[16px] font-medium leading-7 text-ash md:text-[18px]">
-              We connect the disciplines that shape how brands are understood, experienced and
-              chosen. From the thinking behind the identity to every interaction that follows, each
-              piece works towards something greater.
-            </p>
-            <div className="mt-6 flex flex-wrap gap-3">
-              <Link
-                href="/contact"
-                className="inline-flex h-12 items-center gap-2 rounded-pill bg-cta px-6 text-[15px] font-semibold text-white transition-transform duration-200 hover:-translate-y-0.5"
-              >
-                Book a Discovery Call
-                <ArrowUpRight className="h-4 w-4" />
-              </Link>
-              <Link
-                href="/work"
-                className="inline-flex h-12 items-center gap-2 rounded-pill border border-ink/20 bg-white/70 px-6 text-[15px] font-semibold text-ink transition-colors hover:border-ink"
-              >
-                Explore Case Studies
-              </Link>
-            </div>
-          </Reveal>
-        </div>
-      </section>
+      <PageHero page="services" />
 
       {/* Dark Dotted Services Showcase (matches Home "What we offer" signature look) */}
       <section
