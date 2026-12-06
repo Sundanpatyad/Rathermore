@@ -1,100 +1,179 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
-import { AnimatePresence, motion } from "framer-motion";
+import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { ArrowUpRight } from "lucide-react";
 import { workCaseStudies } from "@/data/pages";
 import { PageShell } from "@/components/shared/PageShell";
 import {
   AnimatedCounter,
   MagneticTiltCard,
-  MaskReveal
+  MaskReveal,
 } from "@/components/shared/KineticAnimations";
 import { Reveal } from "@/components/ui/Reveal";
 
-const WORK_FILTERS = [
-  "All",
-  "Visual Identity",
-  "Digital Marketing",
-  "Brand Strategy",
-  "Media Planning",
-] as const;
+const HERO_PREVIEWS = workCaseStudies.slice(0, 3);
+const EASE = [0.22, 1, 0.36, 1] as const;
 
-export function WorkClient() {
-  const [activeFilter, setActiveFilter] = useState<(typeof WORK_FILTERS)[number]>("All");
+function WorkHeroPreview() {
+  const reduce = useReducedMotion();
+  const [active, setActive] = useState(0);
+  const [paused, setPaused] = useState(false);
+  const featured = HERO_PREVIEWS[active] ?? HERO_PREVIEWS[0];
 
-  const filtered =
-    activeFilter === "All"
-      ? workCaseStudies
-      : workCaseStudies.filter((item) => item.category === activeFilter);
+  useEffect(() => {
+    if (paused || reduce) return;
+    const id = window.setInterval(
+      () => setActive((i) => (i + 1) % HERO_PREVIEWS.length),
+      3200,
+    );
+    return () => window.clearInterval(id);
+  }, [paused, reduce]);
 
   return (
-    <PageShell>
-      <section className="wrap pb-12 pt-12 md:pb-16 md:pt-20">
-        <Reveal>
-          <p className="text-[13px] font-semibold uppercase tracking-[0.12em] text-brand">
-            Selected Work
-          </p>
-        </Reveal>
+    <div
+      className="relative mx-auto w-full max-w-[360px] [perspective:1200px] lg:ml-auto lg:mr-0 lg:max-w-[400px]"
+      onMouseEnter={() => setPaused(true)}
+      onMouseLeave={() => setPaused(false)}
+    >
+      {/* Aspect box reserves full height in layout so the stack can't spill into the grid below */}
+      <div className="relative aspect-[4/5] w-full">
+        <div
+          aria-hidden
+          className="pointer-events-none absolute left-1/2 top-[78%] h-24 w-[78%] -translate-x-1/2 rounded-[100%] bg-[radial-gradient(ellipse_at_center,rgba(252,93,1,0.22),transparent_70%)] blur-2xl"
+        />
 
-        <div className="mt-4 grid gap-6 lg:grid-cols-[1.2fr_0.8fr] lg:items-end">
-          <MaskReveal>
-            <h1 className="text-[44px] font-bold leading-[1.02] tracking-[-0.03em] sm:text-[64px] lg:text-[82px]">
-              Brands shaped to own their category.
-            </h1>
-          </MaskReveal>
-          <Reveal delay={0.1}>
-            <p className="text-[16px] font-medium leading-7 text-ash md:text-[18px]">
-              Different businesses, different challenges, no borrowed answers. A selection of work
-              that reflects our curiosity, versatility and commitment to getting the details right.
-            </p>
-          </Reveal>
-        </div>
+        {HERO_PREVIEWS.map((project, i) => {
+          const offset = i - active;
+          const abs = Math.abs(offset);
+          const order = offset === 0 ? 3 : offset === 1 || offset === -2 ? 2 : 1;
+          const x = offset === 0 ? 0 : offset > 0 ? 22 : -22;
+          const y = offset === 0 ? 0 : abs * 8;
+          const rot = offset === 0 ? -2 : offset > 0 ? 6 : -8;
+          const scale = offset === 0 ? 1 : 0.92;
+          const opacity = abs > 1 ? 0.4 : offset === 0 ? 1 : 0.75;
 
-        {/* Animated KPI Strip */}
-        <div className="mt-12 grid grid-cols-3 gap-3 md:gap-5">
-          {[
-            { label: "Years of Craft", value: 10, suffix: "+" },
-            { label: "Impressions Delivered", value: 500, suffix: "M+" },
-            { label: "Projects Shipped", value: 220, suffix: "+" },
-          ].map((stat) => (
-            <div
-              key={stat.label}
-              className="rounded-[20px] bg-[#EAE0CF] px-4 py-5 text-center md:px-6 md:py-7"
+          return (
+            <motion.button
+              key={project.slug}
+              type="button"
+              aria-label={`Preview ${project.title}`}
+              aria-current={offset === 0}
+              onClick={() => {
+                setPaused(true);
+                setActive(i);
+              }}
+              className="absolute inset-0 overflow-hidden rounded-[22px] border-0 bg-transparent p-0 shadow-[0_24px_50px_rgba(10,10,10,0.18)] outline-none focus-visible:ring-2 focus-visible:ring-brand"
+              style={{ zIndex: order }}
+              initial={false}
+              animate={{
+                x,
+                y,
+                rotate: reduce ? 0 : rot,
+                scale,
+                opacity,
+              }}
+              transition={
+                reduce
+                  ? { duration: 0 }
+                  : { type: "spring", stiffness: 260, damping: 28 }
+              }
             >
-              <p className="font-[family-name:var(--font-urbanist)] text-[28px] font-bold leading-none tracking-[-0.03em] md:text-[48px]">
-                <AnimatedCounter value={stat.value} suffix={stat.suffix} />
-              </p>
-              <p className="mt-2 text-[12px] font-medium text-ash md:text-[14px]">{stat.label}</p>
-            </div>
-          ))}
-        </div>
+              <Image
+                src={project.image}
+                alt=""
+                fill
+                className="object-cover"
+                sizes="(max-width: 1024px) 80vw, 400px"
+                priority={i === 0}
+              />
+              <div className="absolute inset-0 bg-gradient-to-t from-black/75 via-black/10 to-transparent" />
+            </motion.button>
+          );
+        })}
 
-        {/* Category Filter */}
-        <div className="mt-10 flex flex-wrap gap-2">
-          {WORK_FILTERS.map((cat) => {
-            const on = activeFilter === cat;
-            return (
-              <button
-                key={cat}
-                type="button"
-                onClick={() => setActiveFilter(cat)}
-                className={`relative h-11 rounded-pill px-5 text-[14px] font-semibold transition-colors md:text-[15px] ${on ? "text-white" : "bg-white text-ink hover:bg-[#EAE0CF]"
-                  }`}
-              >
-                {on ? (
-                  <motion.span
-                    layoutId="work-filter-pill"
-                    transition={{ type: "spring", stiffness: 380, damping: 30 }}
-                    className="absolute inset-0 rounded-pill bg-ink"
-                  />
-                ) : null}
-                <span className="relative z-10">{cat}</span>
-              </button>
-            );
-          })}
+        <AnimatePresence mode="wait">
+          <motion.div
+            key={featured.slug}
+            initial={reduce ? false : { opacity: 0, y: 10 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={reduce ? undefined : { opacity: 0, y: -8 }}
+            transition={{ duration: 0.3, ease: EASE }}
+            className="absolute inset-x-0 bottom-5 z-10 flex items-end justify-between gap-3 px-5"
+          >
+            <div className="min-w-0 text-left">
+              <p className="text-[11px] font-semibold uppercase tracking-[0.12em] text-white/60">
+                {featured.year} · {featured.category}
+              </p>
+              <p className="mt-1 truncate font-[family-name:var(--font-urbanist)] text-[22px] font-bold tracking-[-0.02em] text-white">
+                {featured.title}
+              </p>
+            </div>
+            <Link
+              href={`/work/${featured.slug}`}
+              className="grid h-11 w-11 shrink-0 place-items-center rounded-full bg-white text-ink transition hover:bg-brand hover:text-white"
+              aria-label={`Open ${featured.title}`}
+            >
+              <ArrowUpRight className="h-4 w-4" />
+            </Link>
+          </motion.div>
+        </AnimatePresence>
+      </div>
+    </div>
+  );
+}
+
+export function WorkClient() {
+  return (
+    <PageShell>
+      <section className="wrap pb-16 pt-12 md:pb-20 md:pt-20">
+        <div className="grid items-start gap-10 lg:grid-cols-[1.05fr_0.95fr] lg:gap-14">
+          <div>
+            <Reveal>
+              <p className="text-[13px] font-semibold uppercase tracking-[0.12em] text-brand">
+                Selected Work
+              </p>
+            </Reveal>
+
+            <MaskReveal>
+              <h1 className="mt-4 max-w-[14ch] pb-1 text-[44px] font-bold leading-[1.12] tracking-[-0.03em] sm:text-[64px] lg:text-[76px]">
+                Brands shaped to own their category.
+              </h1>
+            </MaskReveal>
+
+            <Reveal delay={0.08}>
+              <p className="mt-5 max-w-[48ch] text-[16px] font-medium leading-7 text-ash md:text-[18px]">
+                Different businesses, different challenges, no borrowed answers. A selection of work
+                that reflects our curiosity, versatility and commitment to getting the details right.
+              </p>
+            </Reveal>
+
+            {/* Typographic proof line — no cards */}
+            <Reveal delay={0.12}>
+              <ul className="mt-10 flex flex-wrap items-end gap-x-10 gap-y-6 border-y border-ink/10 py-6 md:gap-x-12 md:py-7">
+                {[
+                  { label: "Years of craft", value: 10, suffix: "+" },
+                  { label: "Impressions delivered", value: 500, suffix: "M+" },
+                  { label: "Projects shipped", value: 220, suffix: "+" },
+                ].map((stat) => (
+                  <li key={stat.label}>
+                    <p className="font-[family-name:var(--font-urbanist)] text-[36px] font-bold leading-none tracking-[-0.04em] md:text-[44px]">
+                      <AnimatedCounter value={stat.value} suffix={stat.suffix} />
+                    </p>
+                    <p className="mt-2 text-[12px] font-medium uppercase tracking-[0.1em] text-ash md:text-[13px]">
+                      {stat.label}
+                    </p>
+                  </li>
+                ))}
+              </ul>
+            </Reveal>
+          </div>
+
+          <Reveal delay={0.15}>
+            <WorkHeroPreview />
+          </Reveal>
         </div>
       </section>
 
@@ -102,7 +181,7 @@ export function WorkClient() {
       <section className="wrap pb-20">
         <motion.div layout className="grid gap-8 md:grid-cols-2">
           <AnimatePresence mode="popLayout">
-            {filtered.map((project, idx) => (
+            {workCaseStudies.map((project, idx) => (
               <motion.article
                 layout
                 key={project.slug}

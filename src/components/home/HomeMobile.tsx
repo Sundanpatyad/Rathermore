@@ -15,6 +15,7 @@ import { ProjectsStickyStack } from "@/components/home/ProjectsStickyStack";
 import { ServicesOfferPin } from "@/components/home/ServicesOfferPin";
 import { StatementExpandMobile } from "@/components/home/StatementExpandMobile";
 import { BrandsShaped } from "@/components/about/BrandsShaped";
+import { HeroEmailLead } from "@/components/home/HeroEmailLead";
 import { useState } from "react";
 
 const STATS = [
@@ -96,26 +97,16 @@ export function HomeMobile() {
               Brand strategy, visual identity, digital campaigns, and media planning — crafted to
               grow your market share.
             </p>
-            <div className="flex flex-wrap items-center gap-2.5">
-              <Link
-                href="/contact"
-                className="group inline-flex h-11 items-center gap-2 rounded-full bg-white px-5 text-[14px] font-semibold text-[#FC5D01] shadow-[0_8px_22px_rgba(0,0,0,0.2)] transition-all duration-300 ease-out hover:-translate-y-0.5 active:scale-[0.98]"
-              >
-                Start your project
-                <span className="transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5">
-                  <ArrowUpRight />
-                </span>
-              </Link>
-              <Link
-                href="/about"
-                className="group inline-flex h-11 items-center gap-1.5 rounded-full border border-white/35 bg-white/10 px-4 text-[14px] font-medium text-white backdrop-blur-md transition-all duration-300 ease-out hover:border-white/70 hover:bg-white/20 active:scale-[0.98]"
-              >
-                About us
-                <span className="transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5">
-                  <ArrowUpRight />
-                </span>
-              </Link>
-            </div>
+            <HeroEmailLead className="max-w-[420px]" />
+            <Link
+              href="/about"
+              className="group inline-flex h-10 items-center gap-1.5 text-[13px] font-medium text-white/80 transition-colors hover:text-white"
+            >
+              Or learn about us
+              <span className="transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5">
+                <ArrowUpRight />
+              </span>
+            </Link>
             <ul className="flex flex-wrap items-center gap-1.5 pt-0.5">
               {["Branding & Identity", "Performance Ads", "Web & SEO", "Growth Systems"].map(
                 (pill) => (

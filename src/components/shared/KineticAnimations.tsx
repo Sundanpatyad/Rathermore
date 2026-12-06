@@ -42,9 +42,9 @@ export function MaskReveal({
 }) {
   const reduce = useReducedMotion();
   return (
-    <div className={`overflow-hidden pb-1 ${className}`}>
+    <div className={`overflow-hidden pb-[0.18em] ${className}`}>
       <motion.div
-        initial={reduce ? false : { y: "100%", opacity: 0 }}
+        initial={reduce ? false : { y: "110%", opacity: 0 }}
         whileInView={{ y: "0%", opacity: 1 }}
         viewport={{ once: true, margin: "-40px" }}
         transition={{ duration: 0.72, delay, ease: EASE }}
