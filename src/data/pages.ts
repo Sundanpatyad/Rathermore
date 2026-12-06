@@ -181,7 +181,7 @@ export const workCaseStudies: WorkCaseStudy[] = [
     year: "2026",
     category: "Website Design & Development",
     services: ["Web design", "Web development", "WhatsApp ordering"],
-    image: "/videos/projects/cake-art-studio-poster.jpg",
+    image: "/videos/projects/cake-art-studio-v3-poster.jpg",
     href: "https://cakeartstudio.com.au/",
     summary:
       "A warm, image-led website for a custom cake studio, with WhatsApp ordering built in so customers can go from browsing the cakes to placing an order in a tap.",
@@ -194,7 +194,7 @@ export const workCaseStudies: WorkCaseStudy[] = [
     year: "2026",
     category: "Product Website & UI/UX",
     services: ["Product design", "Web design", "Web development"],
-    image: "/videos/projects/innzo-poster.jpg",
+    image: "/videos/projects/innzo-v3-poster.jpg",
     href: "https://innzoweb.vercel.app/",
     summary:
       "A product website for a hospitality platform built for restaurants, inns and boutique hotels, telling the product story clearly and showing the dashboard front and centre.",
@@ -207,7 +207,7 @@ export const workCaseStudies: WorkCaseStudy[] = [
     year: "2026",
     category: "Hospitality Website",
     services: ["Web design", "Web development", "Hospitality website"],
-    image: "/videos/projects/blue-boar-inn-poster.jpg",
+    image: "/videos/projects/blue-boar-inn-v3-poster.jpg",
     href: "https://theblueboar.co.uk/",
     summary:
       "A hospitality website for a historic country inn in Warwickshire, with editorial type and photography that carry the character of the place and make booking easy.",
@@ -220,7 +220,7 @@ export const workCaseStudies: WorkCaseStudy[] = [
     year: "2026",
     category: "EdTech Platform",
     services: ["Web design", "Web development", "EdTech platform"],
-    image: "/videos/projects/awakening-classes-poster.jpg",
+    image: "/videos/projects/awakening-classes-v3-poster.jpg",
     href: "https://awakeningclasses.in/",
     summary:
       "An exam-prep platform with study material, mock tests and AI-powered explanations, designed so students can find what they need and start studying quickly.",
