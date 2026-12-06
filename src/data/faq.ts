@@ -2,7 +2,7 @@
 
 export const faqContent = {
   title: "Frequently Asked Question",
-  body: "Frequently asked questions about Rathermore services",
+  body: "",
   tabs: [
     {
       id: "general",

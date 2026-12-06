@@ -101,6 +101,9 @@ export function FluidCursor() {
     const canvas = canvasRef.current;
     if (!canvas) return;
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    // Touch-only phones/tablets: no cursor to follow, and a second full-screen WebGL sim
+    // smears colour over content while scrolling and costs battery — skip it there.
+    if (window.matchMedia("(hover: none) and (pointer: coarse)").matches) return;
 
     const params: WebGLContextAttributes = {
       alpha: true,

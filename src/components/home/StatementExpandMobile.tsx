@@ -241,7 +241,7 @@ export function StatementExpandMobile() {
         </svg>
 
         {/* Flow-measured top meta + headline + statement copy (never overlaps preview card) */}
-        <div ref={headerGroupRef} className="relative z-10 px-4 pt-3 sm:px-6 sm:pt-4">
+        <div ref={headerGroupRef} className="relative z-10 mx-auto max-w-[1000px] px-4 pt-3 sm:px-6 sm:pt-4 md:px-8 md:pt-8">
           <div
             ref={topMetaRef}
             className="flex items-center justify-between text-[11px] font-semibold uppercase tracking-[0.14em] text-[#0A0A0A]/45"
@@ -256,7 +256,7 @@ export function StatementExpandMobile() {
             ref={headlineRef}
             className="mt-3 text-left font-medium text-[#0A0A0A]"
             style={{
-              fontSize: "clamp(36px, 10.6vw, 56px)",
+              fontSize: "clamp(36px, 10.6vw, 76px)",
               lineHeight: 0.99,
               letterSpacing: "-0.03em",
               willChange: "transform, opacity",
@@ -270,13 +270,13 @@ export function StatementExpandMobile() {
 
           <div
             ref={copyRef}
-            className="mt-3.5 max-w-[480px]"
+            className="mt-3.5 max-w-[480px] md:mt-5 md:max-w-[560px]"
             style={{ willChange: "transform, opacity" }}
           >
             <p
               className="font-medium text-[#0A0A0A]"
               style={{
-                fontSize: "clamp(14px, 3.85vw, 18px)",
+                fontSize: "clamp(14px, 3.85vw, 19px)",
                 lineHeight: 1.36,
                 letterSpacing: "-0.015em",
               }}

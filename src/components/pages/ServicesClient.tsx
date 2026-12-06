@@ -5,8 +5,8 @@ import Image from "next/image";
 import Link from "next/link";
 import { AnimatePresence, motion } from "framer-motion";
 import { ArrowUpRight, Check, ChevronDown } from "lucide-react";
-import { engagementModels, serviceDetails } from "@/data/pages";
-import { process, services } from "@/data/home";
+import { serviceDetails } from "@/data/pages";
+import { services } from "@/data/home";
 import { PageShell } from "@/components/shared/PageShell";
 import {
   MagneticTiltCard,
@@ -14,32 +14,17 @@ import {
 } from "@/components/shared/KineticAnimations";
 import { Reveal } from "@/components/ui/Reveal";
 import { Faq } from "@/components/sections/Faq";
-
-const CATEGORIES = ["All", "Strategy", "Creative", "Performance", "Engineering"] as const;
+import { ServicesProcessInteractive } from "@/components/pages/ServicesProcessInteractive";
+import { ServicesPartnerInteractive } from "@/components/pages/ServicesPartnerInteractive";
 
 export function ServicesClient() {
-  const [filter, setFilter] = useState<(typeof CATEGORIES)[number]>("All");
   const [expandedId, setExpandedId] = useState<string | null>(serviceDetails[0].id);
-  const [model, setModel] = useState<keyof typeof engagementModels>("sprint");
-
-  const visible =
-    filter === "All" ? serviceDetails : serviceDetails.filter((s) => s.category === filter);
-  const activeModel = engagementModels[model];
 
   return (
     <PageShell>
       {/* Editorial Hero */}
       <section className="wrap pb-12 pt-12 md:pb-20 md:pt-20">
-        <Reveal>
-          <div className="flex flex-wrap items-center gap-3">
-            <span className="inline-flex items-center gap-2 rounded-pill bg-[#EAE0CF] px-4 py-1.5 text-[13px] font-semibold uppercase tracking-[0.08em] text-ink">
-              <span className="h-2 w-2 rounded-full bg-brand" />
-              Capabilities &amp; Systems
-            </span>
-          </div>
-        </Reveal>
-
-        <div className="mt-6 grid gap-8 lg:grid-cols-[1.2fr_0.8fr] lg:items-end">
+        <div className="grid gap-8 lg:grid-cols-[1.2fr_0.8fr] lg:items-end">
           <div>
             <MaskReveal>
               <h1 className="text-[44px] font-bold leading-[1.02] tracking-[-0.03em] sm:text-[60px] lg:text-[78px]">
@@ -70,31 +55,6 @@ export function ServicesClient() {
             </div>
           </Reveal>
         </div>
-
-        {/* Interactive LayoutId Filter Bar */}
-        <div className="mt-12 flex flex-wrap items-center gap-2">
-          {CATEGORIES.map((cat) => {
-            const on = filter === cat;
-            return (
-              <button
-                key={cat}
-                type="button"
-                onClick={() => setFilter(cat)}
-                className={`relative h-11 rounded-pill px-5 text-[15px] font-semibold transition-colors ${on ? "text-white" : "bg-white text-ink hover:bg-[#EAE0CF]"
-                  }`}
-              >
-                {on ? (
-                  <motion.span
-                    layoutId="service-filter-pill"
-                    transition={{ type: "spring", stiffness: 380, damping: 30 }}
-                    className="absolute inset-0 rounded-pill bg-ink"
-                  />
-                ) : null}
-                <span className="relative z-10">{cat}</span>
-              </button>
-            );
-          })}
-        </div>
       </section>
 
       {/* Dark Dotted Services Showcase (matches Home "What we offer" signature look) */}
@@ -123,7 +83,7 @@ export function ServicesClient() {
 
           <motion.div layout className="grid gap-6 md:grid-cols-2">
             <AnimatePresence mode="popLayout">
-              {visible.map((item) => {
+              {serviceDetails.map((item) => {
                 const open = expandedId === item.id;
                 return (
                   <motion.div
@@ -232,112 +192,9 @@ export function ServicesClient() {
         </div>
       </section>
 
-      {/* Engagement Model Switcher + 4-Step Process */}
       <section className="wrap py-16 md:py-24">
-        <div className="grid gap-10 lg:grid-cols-[0.9fr_1.1fr] lg:items-center">
-          <div>
-            <p className="text-[13px] font-semibold uppercase tracking-[0.1em] text-brand">
-              How We Partner
-            </p>
-            <h2 className="mt-2 text-[36px] font-bold leading-[1.08] tracking-[-0.02em] md:text-[52px]">
-              Built for speed or compounding scale.
-            </h2>
-            <p className="mt-4 text-[16px] font-medium leading-6 text-muted">
-              Choose a focused sprint to ship a high-stakes launch, or embed our senior pod for
-              ongoing experimentation and creative velocity.
-            </p>
-
-            <div className="mt-7 inline-flex rounded-pill bg-[#EAE0CF] p-1.5">
-              {(["sprint", "retainer"] as const).map((key) => {
-                const active = model === key;
-                return (
-                  <button
-                    key={key}
-                    type="button"
-                    onClick={() => setModel(key)}
-                    className={`relative rounded-pill px-5 py-2.5 text-[14px] font-semibold transition-colors ${active ? "text-white" : "text-ink"
-                      }`}
-                  >
-                    {active ? (
-                      <motion.span
-                        layoutId="engagement-pill"
-                        transition={{ type: "spring", stiffness: 360, damping: 28 }}
-                        className="absolute inset-0 rounded-pill bg-ink"
-                      />
-                    ) : null}
-                    <span className="relative z-10">{engagementModels[key].label}</span>
-                  </button>
-                );
-              })}
-            </div>
-          </div>
-
-          <AnimatePresence mode="wait">
-            <motion.div
-              key={model}
-              initial={{ opacity: 0, y: 14, scale: 0.98 }}
-              animate={{ opacity: 1, y: 0, scale: 1 }}
-              exit={{ opacity: 0, y: -10, scale: 0.98 }}
-              transition={{ duration: 0.3, ease: [0.22, 1, 0.36, 1] }}
-              className="rounded-[28px] bg-[#0A0A0A] p-7 text-white md:p-10"
-            >
-              <div className="flex flex-wrap items-center justify-between gap-3">
-                <span className="rounded-pill bg-brand px-3.5 py-1 text-[12px] font-semibold uppercase tracking-wider text-white">
-                  {activeModel.cadence}
-                </span>
-                <span className="text-[13px] font-medium text-white/60">{activeModel.ideal}</span>
-              </div>
-              <h3 className="mt-5 text-[28px] font-bold tracking-[-0.02em] md:text-[34px]">
-                {activeModel.label}
-              </h3>
-              <p className="mt-3 text-[16px] font-medium leading-6 text-white/80">
-                {activeModel.summary}
-              </p>
-              <ul className="mt-6 space-y-3 border-t border-white/10 pt-6">
-                {activeModel.highlights.map((h) => (
-                  <li key={h} className="flex items-center gap-3 text-[15px] font-medium">
-                    <span className="grid h-6 w-6 shrink-0 place-items-center rounded-full bg-brand text-white">
-                      <Check className="h-3.5 w-3.5" strokeWidth={2.5} />
-                    </span>
-                    {h}
-                  </li>
-                ))}
-              </ul>
-              <div className="mt-8">
-                <Link
-                  href="/contact"
-                  className="inline-flex h-12 items-center gap-2 rounded-pill bg-white px-6 text-[15px] font-semibold text-ink transition-transform duration-200 hover:-translate-y-0.5"
-                >
-                  Start a {activeModel.label}
-                  <ArrowUpRight className="h-4 w-4 text-brand" />
-                </Link>
-              </div>
-            </motion.div>
-          </AnimatePresence>
-        </div>
-
-        {/* 4-Step Process Strip */}
-        <div className="mt-20">
-          <div className="mb-8 flex flex-col justify-between gap-3 md:flex-row md:items-end">
-            <h2 className="text-[32px] font-bold tracking-[-0.02em] md:text-[44px]">
-              {process.title}
-            </h2>
-            <p className="max-w-[420px] text-[15px] font-medium text-muted">{process.body}</p>
-          </div>
-          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-            {process.steps.map((step, idx) => (
-              <Reveal key={step.n} delay={idx * 0.07}>
-                <div className="group h-full rounded-[24px] bg-[#EAE0CF] p-6 transition-transform duration-300 hover:-translate-y-1.5">
-                  <span className="font-[family-name:var(--font-urbanist)] text-[44px] font-bold leading-none text-brand">
-                    {step.n}
-                  </span>
-                  <h3 className="mt-4 text-[22px] font-bold tracking-[-0.01em]">{step.title}</h3>
-                  <p className="mt-2 text-[14px] font-medium leading-5 text-ash">{step.text}</p>
-                </div>
-              </Reveal>
-            ))}
-          </div>
-        </div>
+        <ServicesPartnerInteractive />
+        <ServicesProcessInteractive />
       </section>
 
       <Faq />

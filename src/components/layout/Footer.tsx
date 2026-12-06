@@ -31,7 +31,7 @@ export function Footer({
             height={34}
             className="h-8 w-auto"
           />
-          <p className="mt-3 max-w-[420px] text-[12px] font-medium leading-5 text-white/80 md:mt-5 md:text-[15px] md:leading-6">
+          <p className="mt-3 max-w-[420px] text-[14px] font-medium leading-6 text-white/80 md:mt-5 md:text-[15px] md:leading-6">
             {footer.blurb}
           </p>
         </div>
@@ -47,7 +47,7 @@ export function Footer({
               type="email"
               required
               placeholder={footer.emailPlaceholder}
-              className="h-full w-full bg-transparent text-[15px] text-white outline-none placeholder:text-white/50"
+              className="h-full w-full min-w-0 bg-transparent text-[16px] text-white md:text-[15px] outline-none placeholder:text-white/50"
             />
             <button
               type="submit"
@@ -64,14 +64,14 @@ export function Footer({
         </form>
       </div>
 
-      <div className="wrap-wide grid grid-cols-3 gap-x-3 gap-y-6 pb-6 text-[11px] leading-4 md:grid-cols-6 md:gap-x-6 md:pb-14 md:text-[15px] md:leading-6">
+      <div className="wrap-wide grid grid-cols-2 gap-x-4 gap-y-8 pb-8 text-[14px] leading-5 sm:grid-cols-3 md:gap-x-6 md:pb-14 md:text-[15px] md:leading-6 xl:grid-cols-6">
         {footer.columns.map((column) => (
           <div key={column.title}>
-            <p className="text-[10px] font-medium text-white/45 md:text-[13px]">{column.title}</p>
-            <ul className="mt-4 space-y-3">
+            <p className="text-[12px] font-medium uppercase tracking-[0.08em] text-white/45 md:text-[13px] md:normal-case md:tracking-normal">{column.title}</p>
+            <ul className="mt-3 space-y-1 md:mt-4 md:space-y-3">
               {column.links.map((link) => (
                 <li key={link.label}>
-                  <Link href={link.href} className="text-[11px] font-medium leading-4 hover:text-brand md:text-[15px] md:leading-6">
+                  <Link href={link.href} className="inline-flex min-h-9 items-center text-[14px] font-medium leading-5 hover:text-brand md:min-h-0 md:text-[15px] md:leading-6">
                     {link.label}
                   </Link>
                 </li>
@@ -79,9 +79,9 @@ export function Footer({
             </ul>
           </div>
         ))}
-        <div>
-          <p className="text-[10px] font-medium text-white/45 md:text-[13px]">{footer.contact.title}</p>
-          <ul className="mt-3 space-y-3 text-[11px] leading-4 md:mt-4 md:space-y-4 md:text-[15px] md:leading-6">
+        <div className="col-span-2 sm:col-span-1">
+          <p className="text-[12px] font-medium uppercase tracking-[0.08em] text-white/45 md:text-[13px] md:normal-case md:tracking-normal">{footer.contact.title}</p>
+          <ul className="mt-3 space-y-3 break-words text-[14px] leading-5 md:mt-4 md:space-y-4 md:text-[15px] md:leading-6">
             <li>
               <a href={`tel:${footer.contact.phone.replace(/\s/g, "")}`} className="font-semibold">
                 {footer.contact.phone}

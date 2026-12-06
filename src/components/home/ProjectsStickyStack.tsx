@@ -98,9 +98,9 @@ export function ProjectsStickyStack() {
         height: `calc(${viewSlots} * (100dvh - ${HEADER}px) + 140px)`,
       }}
     >
-      <div className="relative z-0 px-5 pb-6 pt-10 text-center">
+      <div className="relative z-0 px-5 pb-6 pt-10 text-center md:pb-10 md:pt-16">
         <p className="text-[13px] font-medium tracking-wide text-white/60">{projects.eyebrow}</p>
-        <h2 className="mt-2 text-[40px] font-bold leading-[1.05] tracking-[-0.03em]">
+        <h2 className="mt-2 text-[40px] font-bold leading-[1.05] tracking-[-0.03em] md:text-[56px]">
           {projects.title}
         </h2>
       </div>
@@ -122,11 +122,11 @@ export function ProjectsStickyStack() {
             sizes="100vw"
           />
           <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/25 to-black/30" />
-          <div className="absolute inset-x-0 bottom-0 p-6 pb-10 text-center">
-            <h3 className="text-[36px] font-semibold leading-tight tracking-[-0.02em]">
+          <div className="absolute inset-x-0 bottom-0 mx-auto max-w-[720px] p-6 pb-10 text-center md:pb-16">
+            <h3 className="text-balance text-[32px] font-semibold leading-tight tracking-[-0.02em] min-[400px]:text-[36px] md:text-[52px]">
               {project.title}
             </h3>
-            <p className="mt-2 text-[15px] font-medium text-white/80">
+            <p className="mt-2 text-balance text-[15px] font-medium text-white/80 md:text-[17px]">
               {project.year} · {project.services.join(" · ")}
             </p>
             <a

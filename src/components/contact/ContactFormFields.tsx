@@ -52,8 +52,10 @@ export function ContactFormFields({ density = "desktop", className, style }: Con
 
   const compact = density === "mobile";
   const labelSize = compact ? 13 : 14;
-  const controlSize = compact ? 13 : 14;
-  const controlH = compact ? 40 : 44;
+  // ≥16px on touch layouts stops iOS Safari from zooming the page when a field is focused.
+  const controlSize = compact ? 16 : 14;
+  // 44px minimum keeps every control a comfortable tap target on touch screens.
+  const controlH = 44;
   const labelGap = compact ? 6 : 8;
   const rowGap = compact ? 12 : 14;
   const radiusPill = 999;
@@ -62,6 +64,8 @@ export function ContactFormFields({ density = "desktop", className, style }: Con
   const labelStyle: CSSProperties = {
     display: "block",
     marginBottom: labelGap,
+    // Optical inset so labels line up with the text inside the pill controls on phones.
+    paddingInline: compact ? 4 : 0,
     fontSize: labelSize,
     fontWeight: 500,
     lineHeight: 1.2,

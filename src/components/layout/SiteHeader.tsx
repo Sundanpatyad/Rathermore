@@ -282,7 +282,8 @@ export function SiteHeader() {
             animate={{ opacity: 1, clipPath: "inset(0% 0% 0% 0%)" }}
             exit={{ opacity: 0, clipPath: "inset(0% 0% 100% 0%)" }}
             transition={{ duration: 0.42, ease: [0.22, 1, 0.36, 1] }}
-            className="fixed inset-x-0 bottom-0 top-16 z-[55] flex flex-col justify-between overflow-y-auto bg-[#FFFFFF] px-6 py-8 sm:top-[68px] md:top-[72px] min-[1100px]:hidden"
+            data-lenis-prevent
+            className="fixed inset-x-0 bottom-0 top-16 z-[55] flex flex-col justify-between overflow-y-auto overscroll-contain bg-[#FFFFFF] px-6 py-8 sm:top-[68px] md:top-[72px] min-[1100px]:hidden"
           >
             <div>
               <nav className="flex flex-col" aria-label="Mobile">

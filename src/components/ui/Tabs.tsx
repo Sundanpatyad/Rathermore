@@ -24,7 +24,7 @@ export function Tabs({
             key={tab.id}
             type="button"
             onClick={() => onChange(tab.id)}
-            className={`h-11 w-full min-w-0 truncate rounded-pill px-3 font-manrope text-[14px] font-semibold leading-6 transition-colors md:px-5 md:text-[15px] ${
+            className={`h-11 w-full min-w-0 truncate rounded-pill px-1.5 font-manrope text-[13px] font-semibold leading-6 transition-colors min-[400px]:px-3 min-[400px]:text-[14px] md:px-5 md:text-[15px] ${
               on ? "bg-ink text-white" : "bg-white text-ink hover:bg-soft"
             }`}
           >

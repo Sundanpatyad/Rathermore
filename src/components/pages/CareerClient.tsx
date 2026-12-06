@@ -260,7 +260,8 @@ export function CareerClient() {
               exit={{ opacity: 0, scale: 0.92, y: 12 }}
               transition={{ type: "spring", stiffness: 360, damping: 28 }}
               onClick={(e) => e.stopPropagation()}
-              className="relative w-full max-w-[480px] rounded-[28px] bg-cream p-7 text-ink shadow-2xl md:p-8"
+              data-lenis-prevent
+              className="relative max-h-[calc(100dvh-32px)] w-full max-w-[480px] overflow-y-auto overscroll-contain rounded-[28px] bg-cream p-6 text-ink shadow-2xl sm:p-7 md:p-8"
             >
               <button
                 type="button"
@@ -302,24 +303,24 @@ export function CareerClient() {
                     required
                     type="text"
                     placeholder="Your full name"
-                    className="h-12 w-full rounded-pill bg-[#EAE0CF] px-5 text-[14px] outline-none placeholder:text-muted"
+                    className="h-12 w-full rounded-pill bg-[#EAE0CF] px-5 text-[16px] outline-none xl:text-[14px] placeholder:text-muted"
                   />
                   <input
                     required
                     type="email"
                     placeholder="Email address"
-                    className="h-12 w-full rounded-pill bg-[#EAE0CF] px-5 text-[14px] outline-none placeholder:text-muted"
+                    className="h-12 w-full rounded-pill bg-[#EAE0CF] px-5 text-[16px] outline-none xl:text-[14px] placeholder:text-muted"
                   />
                   <input
                     required
                     type="url"
                     placeholder="Portfolio / LinkedIn / GitHub URL"
-                    className="h-12 w-full rounded-pill bg-[#EAE0CF] px-5 text-[14px] outline-none placeholder:text-muted"
+                    className="h-12 w-full rounded-pill bg-[#EAE0CF] px-5 text-[16px] outline-none xl:text-[14px] placeholder:text-muted"
                   />
                   <textarea
                     rows={3}
                     placeholder="Why Rathermore? (2–3 sentences)"
-                    className="w-full resize-none rounded-2xl bg-[#EAE0CF] px-5 py-3.5 text-[14px] outline-none placeholder:text-muted"
+                    className="w-full resize-none rounded-2xl bg-[#EAE0CF] px-5 py-3.5 text-[16px] outline-none xl:text-[14px] placeholder:text-muted"
                   />
                   <button
                     type="submit"

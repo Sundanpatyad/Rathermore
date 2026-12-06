@@ -87,10 +87,10 @@ export function ServicesOfferPin() {
           <p className="text-[13px] font-medium tracking-wide text-white/60">
             {services.mobileEyebrow}
           </p>
-          <h2 className="mt-2 text-[36px] font-bold leading-[1.05] tracking-[-0.02em] sm:text-[42px]">
+          <h2 className="mt-2 text-[36px] font-bold leading-[1.05] tracking-[-0.02em] sm:text-[42px] md:text-[56px]">
             {services.mobileTitle}
           </h2>
-          <p className="mx-auto mt-3 max-w-[300px] text-[14px] font-medium leading-5 text-white/60">
+          <p className="mx-auto mt-3 max-w-[300px] text-[14px] font-medium leading-5 text-white/60 md:max-w-[440px] md:text-[16px] md:leading-6">
             {services.body}
           </p>
         </div>
@@ -99,15 +99,15 @@ export function ServicesOfferPin() {
       {/* Natural-height card track starting strictly below 1 pinned viewport so heading enters cleanly first */}
       <div
         ref={trackRef}
-        className="relative z-10 flex flex-col items-center gap-8 px-5 pb-16 pt-[calc(100dvh-64px)]"
+        className="relative z-10 mx-auto flex max-w-[960px] flex-col items-center gap-8 px-5 pb-16 pt-[calc(100dvh-64px)] md:grid md:grid-cols-2 md:items-stretch md:gap-6 md:px-8 md:pb-24"
       >
         {services.items.map((item) => (
           <article
             key={item.title}
-            className="flex w-full max-w-[420px] flex-col overflow-hidden rounded-[20px] border border-white/85 bg-black shadow-[0_18px_40px_rgba(0,0,0,0.55)]"
+            className="flex w-full max-w-[420px] flex-col overflow-hidden rounded-[20px] border border-white/85 bg-black shadow-[0_18px_40px_rgba(0,0,0,0.55)] md:max-w-none md:last:odd:col-span-2 md:last:odd:mx-auto md:last:odd:w-[calc(50%-12px)]"
           >
             <div className="relative h-[200px] w-full shrink-0">
-              <Image src={item.image} alt="" fill className="object-cover" sizes="420px" />
+              <Image src={item.image} alt="" fill className="object-cover" sizes="(max-width: 767px) 420px, 460px" />
             </div>
             <div className="flex flex-col gap-3 px-5 py-5">
               <div>

@@ -17,6 +17,8 @@ import { Footer } from "@/components/layout/Footer";
 import { ContactMobile } from "@/components/contact/ContactMobile";
 import { ContactFormFields } from "@/components/contact/ContactFormFields";
 import { HomeMobile } from "@/components/home/HomeMobile";
+import { HeroShowreel } from "@/components/home/HeroShowreel";
+import { HeroEmailLead } from "@/components/home/HeroEmailLead";
 import { AboutMobile } from "@/components/about/AboutMobile";
 import { AboutHeroSection } from "@/components/about/AboutHeroSection";
 import {
@@ -24,10 +26,9 @@ import {
   StatementExpandSection,
 } from "@/components/home/StatementExpandSection";
 import webpFills from "@/data/webp-fills.json";
-import { brandCards } from "@/data/brand-cards";
-import { BrandCardPeekModal, type BrandPeekSelection } from "@/components/about/BrandCardPeekModal";
+import { DepthDimensions3D } from "@/components/about/DepthDimensions3D";
 import { faqContent } from "@/data/faq";
-import { stackProjects } from "@/data/home";
+import { services, stackProjects } from "@/data/home";
 import { AnimatePresence, motion } from "framer-motion";
 import { ChevronDown, Minus, Plus } from "lucide-react";
 
@@ -91,6 +92,7 @@ type Node = {
   faqInteractive?: number;
   contactFormInteractive?: number;
   statementExpand?: number;
+  showreel?: number;
   spin?: number;
   href?: string;
   f?: Fill;
@@ -210,6 +212,10 @@ function getMarqueeContentWidth(node: Node): number {
 function isBrandCard(node: Node) {
   return Math.abs(node.w - 218.33) < 2 && Math.abs(node.h - 220) < 2 && (node.c?.length ?? 0) > 0;
 }
+
+/** Desktop hero showreel: card width + vertical breathing room, in Figma design px. */
+const SHOWREEL_W = 1560;
+const SHOWREEL_PAD_Y = 70;
 
 const PROCESS_SECTION_H = 3000;
 const PROCESS_CARD_IDS = ["5:695", "5:706", "5:717", "5:728"] as const;
@@ -411,8 +417,7 @@ function OfferPinSection({ node, px, py }: { node: Node; px: number; py: number 
 
       // Full viewport height in design space — pin stays edge-to-edge while held.
       const vhDesign = window.innerHeight / scale;
-      const artH = titleNode?.h ?? 1200;
-      const pinH = Math.max(vhDesign, artH);
+      const pinH = Math.max(vhDesign, titleNode?.h ?? 1200);
       const maxOffset = Math.max(node.h - pinH, 1);
 
       // Rect-based: accounts for SiteHeader / frame offset (scrollY - node.y does not).
@@ -422,12 +427,6 @@ function OfferPinSection({ node, px, py }: { node: Node; px: number; py: number 
       title.style.height = `${pinH}px`;
       title.style.transform = offset > 0.01 ? `translate3d(0, ${offset}px, 0)` : "none";
       title.dataset.offerProgress = (offset / maxOffset).toFixed(3);
-
-      const art = title.querySelector<HTMLElement>("[data-offer-title-art]");
-      if (art) {
-        const centerY = Math.max(0, (pinH - artH) / 2);
-        art.style.transform = centerY > 0.5 ? `translate3d(0, ${centerY}px, 0)` : "none";
-      }
     };
 
     const loop = () => {
@@ -482,21 +481,50 @@ function OfferPinSection({ node, px, py }: { node: Node; px: number; py: number 
             pointerEvents: "none",
           }}
         />
-        {titleNode ? (
-          <div
-            data-offer-title-art
+        {/* Centered title copy — Figma text boxes are left-aligned inside their frames. */}
+        <div
+          data-offer-title-art
+          style={{
+            position: "absolute",
+            inset: 0,
+            display: "flex",
+            flexDirection: "column",
+            alignItems: "center",
+            justifyContent: "center",
+            textAlign: "center",
+            padding: "0 48px",
+            pointerEvents: "none",
+            willChange: "transform",
+          }}
+        >
+          <h2
             style={{
-              position: "absolute",
-              left: 0,
-              top: 0,
-              width: "100%",
-              height: titleNode.h,
-              willChange: "transform",
+              margin: 0,
+              color: "#FFFFFF",
+              fontFamily: "var(--font-urbanist), sans-serif",
+              fontWeight: 700,
+              fontSize: 89,
+              lineHeight: 1.05,
+              letterSpacing: "-0.02em",
+              maxWidth: 1100,
             }}
           >
-            <NodeView node={titleNode} px={node.x} py={node.y} />
-          </div>
-        ) : null}
+            {services.title}
+          </h2>
+          <p
+            style={{
+              margin: "18px 0 0",
+              color: "#737373",
+              fontFamily: "var(--font-urbanist), sans-serif",
+              fontWeight: 500,
+              fontSize: 18,
+              lineHeight: "25px",
+              maxWidth: 520,
+            }}
+          >
+            {services.body}
+          </p>
+        </div>
       </div>
       {otherNodes.map((child) => (
         <NodeView key={child.id} node={child} px={node.x} py={node.y} />
@@ -679,11 +707,14 @@ function FaqInteractiveSection({ node, px, py }: { node: Node; px: number; py: n
   const titleSize = compact ? 28 : 64;
   const bodySize = compact ? 13 : 16;
 
-  // Keep gap below FAQ compact when collapsed while dynamically shifting Contact & Footer if an answer opens.
+  // Top padding matches the larger bottom gap (FAQ → Contact), not the old tight top.
+  const padY = compact ? 28 : 140;
+
+  // Keep Contact/Footer moving when an FAQ answer opens.
   useEffect(() => {
     const el = wrapRef.current;
     if (!el || compact) return;
-    const BASELINE_H = 620;
+    const BASELINE_H = 780;
     const syncFollowingSections = () => {
       const extra = Math.max(0, Math.round(el.offsetHeight - BASELINE_H));
       const root = document.querySelector<HTMLElement>("[data-frame-root]");
@@ -694,13 +725,13 @@ function FaqInteractiveSection({ node, px, py }: { node: Node; px: number; py: n
         const target = root.querySelector<HTMLElement>(`[data-node-id="${id}"]`);
         if (target) {
           target.style.transition = "transform 0.22s ease";
-          target.style.transform = extra > 0 ? `translate3d(0, ${extra}px, 0)` : "none";
+          target.style.transform = extra > 0.5 ? `translate3d(0, ${extra}px, 0)` : "none";
         }
       }
       const homeFooterWrap = document.querySelector<HTMLElement>('[data-site-footer="1"]');
       if (homeFooterWrap) {
         homeFooterWrap.style.transition = "margin-top 0.22s ease";
-        homeFooterWrap.style.marginTop = extra > 0 ? `${Math.round(extra * scale)}px` : "0px";
+        homeFooterWrap.style.marginTop = extra > 0.5 ? `${Math.round(extra * scale)}px` : "0px";
       }
     };
     syncFollowingSections();
@@ -725,7 +756,7 @@ function FaqInteractiveSection({ node, px, py }: { node: Node; px: number; py: n
         flexDirection: "column",
         alignItems: "center",
         justifyContent: "flex-start",
-        padding: compact ? "28px 16px 12px" : `36px ${padX}px 12px`,
+        padding: compact ? `${padY}px 16px` : `${padY}px ${padX}px`,
         gap: compact ? 14 : 16,
         fontFamily: "var(--font-urbanist), var(--font-manrope), sans-serif",
         overflow: "visible",
@@ -756,7 +787,7 @@ function FaqInteractiveSection({ node, px, py }: { node: Node; px: number; py: n
             color: "#737373",
           }}
         >
-          Frequently asked questions about Rathermore services
+          
         </p>
       </header>
 
@@ -809,10 +840,12 @@ function FaqInteractiveSection({ node, px, py }: { node: Node; px: number; py: n
       <div style={{ display: "flex", flexDirection: "column", gap: 8, width: "100%", maxWidth: contentW }}>
         {current.items.map((item, index) => {
           const open = openIndex === index;
+          const isLast = index === current.items.length - 1;
           return (
             <motion.div
               key={`${tab}-${item.q}`}
               layout
+              data-faq-last-row={isLast ? "1" : undefined}
               initial={{ opacity: 0, y: 16 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.45, delay: index * 0.04, ease: [0.22, 1, 0.36, 1] }}
@@ -975,106 +1008,6 @@ function Reveal({ children, delay = 0, disabled }: { children: ReactNode; delay?
   );
 }
 
-function BrandOverlays({ cards, px, py }: { cards: Node[]; px: number; py: number }) {
-  const [active, setActive] = useState(0);
-  const [paused, setPaused] = useState(false);
-  const [selection, setSelection] = useState<BrandPeekSelection | null>(null);
-
-  useEffect(() => {
-    if (paused || selection !== null || cards.length === 0) return;
-    const id = window.setInterval(() => setActive((i) => (i + 1) % cards.length), 2200);
-    return () => window.clearInterval(id);
-  }, [paused, selection, cards.length]);
-
-  return (
-    <>
-      {cards.map((card, index) => {
-        const copy = brandCards[index];
-        if (!copy) return null;
-        const on = index === active;
-        return (
-          <div
-            key={`overlay-${card.id}`}
-            role="button"
-            tabIndex={0}
-            aria-label={copy.title}
-            onMouseEnter={() => {
-              setPaused(true);
-              setActive(index);
-            }}
-            onMouseLeave={() => setPaused(false)}
-            onClick={(e) => {
-              const r = e.currentTarget.getBoundingClientRect();
-              setSelection({
-                index,
-                rect: { left: r.left, top: r.top, width: r.width, height: r.height },
-              });
-            }}
-            onKeyDown={(e) => {
-              if (e.key === "Enter" || e.key === " ") {
-                e.preventDefault();
-                const r = e.currentTarget.getBoundingClientRect();
-                setSelection({
-                  index,
-                  rect: { left: r.left, top: r.top, width: r.width, height: r.height },
-                });
-              }
-            }}
-            style={{
-              position: "absolute",
-              left: card.x - px,
-              top: card.y - py,
-              width: card.w,
-              height: card.h,
-              boxSizing: "border-box",
-              padding: "24px",
-              display: "flex",
-              flexDirection: "column",
-              alignItems: "center",
-              justifyContent: "center",
-              textAlign: "center",
-              background: on ? "rgba(18,18,18,0.82)" : "transparent",
-              backdropFilter: on ? "blur(2px)" : undefined,
-              opacity: on ? 1 : 0,
-              transition: "opacity 0.45s ease, background 0.45s ease",
-              pointerEvents: "auto",
-              cursor: "pointer",
-              zIndex: 2,
-            }}
-          >
-            <div
-              style={{
-                color: "#fff",
-                fontFamily: "var(--font-urbanist)",
-                fontWeight: 700,
-                fontSize: 15,
-                lineHeight: "18px",
-                marginBottom: 10,
-                textShadow: "0 1px 8px rgba(0,0,0,0.35)",
-              }}
-            >
-              {copy.title}
-            </div>
-            <div
-              style={{
-                color: "#fff",
-                fontFamily: "var(--font-urbanist)",
-                fontWeight: 500,
-                fontSize: 12,
-                lineHeight: "16px",
-                textShadow: "0 1px 8px rgba(0,0,0,0.35)",
-              }}
-            >
-              {copy.body}
-            </div>
-          </div>
-        );
-      })}
-      <BrandCardPeekModal selection={selection} onClose={() => setSelection(null)} />
-    </>
-  );
-}
-
 function NodeView({
   node,
   px,
@@ -1111,6 +1044,76 @@ function NodeView({
   if (node.statementExpand) {
     return <StatementExpandSection node={node} px={px} py={py} />;
   }
+  if (node.showreel) {
+    // Hero showreel: 16:9 video card, centred in the frame with even breathing room.
+    const w = Math.min(SHOWREEL_W, node.w);
+    return (
+      <div
+        data-node-id={node.id}
+        data-hero-showreel-slot="1"
+        style={{
+          position: "absolute",
+          left: node.x - px,
+          top: node.y - py,
+          width: node.w,
+          height: node.h,
+          display: "flex",
+          justifyContent: "center",
+          alignItems: "center",
+        }}
+      >
+        <div style={{ width: w, height: Math.round((w * 9) / 16) }}>
+          <HeroShowreel fill radius={40} />
+        </div>
+      </div>
+    );
+  }
+
+  // Hero CTA row → email lead capture (aligned with existing pill chrome).
+  if (node.id === "6:1573") {
+    return (
+      <div
+        data-node-id={node.id}
+        data-hero-lead="1"
+        style={{
+          position: "absolute",
+          left: node.x - px,
+          top: node.y - py,
+          width: Math.max(node.w, 440),
+          height: Math.max(node.h, 52),
+          boxSizing: "border-box",
+          zIndex: 8,
+          pointerEvents: "auto",
+        }}
+      >
+        <HeroEmailLead />
+      </div>
+    );
+  }
+
+  // Replace only the card grid — Figma headings (“What we do” / title) stay.
+  const brandCardsNodesEarly = (node.c || []).filter(isBrandCard);
+  if (brandCardsNodesEarly.length >= 10) {
+    return (
+      <div
+        data-node-id={node.id}
+        data-brand-grid-3d="1"
+        style={{
+          position: "absolute",
+          left: node.x - px,
+          top: node.y - py,
+          width: node.w,
+          height: Math.max(node.h, 460),
+          boxSizing: "border-box",
+          zIndex: 6,
+          pointerEvents: "auto",
+          overflow: "visible",
+        }}
+      >
+        <DepthDimensions3D className="h-full" />
+      </div>
+    );
+  }
 
   const ty = node.ty;
   const isCta =
@@ -1118,9 +1121,10 @@ function NodeView({
     node.cr >= 100 &&
     !!node.f?.solid &&
     /#(FC5D01|FF4C39|FE5200|fc5d01|ff4c39)/i.test(node.f.solid);
-  const brandCardsNodes = (node.c || []).filter(isBrandCard);
-  const isBrandGrid = node.brandGrid === 1 || brandCardsNodes.length >= 10;
   const hasSpinChild = (node.c || []).some((child) => child.spin || (child.c || []).some((g) => g.spin));
+  const hostsBrandCards = (node.c || []).some(
+    (child) => isBrandCard(child) || (child.c || []).some(isBrandCard),
+  );
   // Reveal only medium section blocks — skip brand grids (and their parents).
   // Also skip sections that host a spinning ornament (Reveal's transform clips overflow).
   const shouldReveal =
@@ -1131,9 +1135,8 @@ function NodeView({
     node.h <= 1600 &&
     !node.tx &&
     node.y > 200 &&
-    !isBrandGrid &&
-    !hasSpinChild &&
-    !(node.c || []).some((child) => isBrandCard(child) || (child.c || []).some(isBrandCard));
+    !hostsBrandCards &&
+    !hasSpinChild;
 
   const style: CSSProperties = {
     position: "absolute",
@@ -1145,7 +1148,7 @@ function NodeView({
     overflow:
       node.spin || hasSpinChild
         ? "visible"
-        : node.clip || node.f?.img || isBrandGrid || node.marquee
+        : node.clip || node.f?.img || hostsBrandCards || node.marquee
           ? "hidden"
           : "visible",
     opacity: node.o,
@@ -1153,6 +1156,7 @@ function NodeView({
     ...(node.spin || hasSpinChild || node.id === "191:9651" || node.id === "191:9652"
       ? { zIndex: 30 }
       : null),
+    ...(POINTER_PASS_THROUGH_IDS.has(node.id) ? { pointerEvents: "none" } : null),
   };
   if (node.rot && !node.spin) {
     // Figma rotates around the node's top-left (matrix origin), not CSS center.
@@ -1303,7 +1307,6 @@ function NodeView({
           />
         ))
       )}
-      {isBrandGrid ? <BrandOverlays cards={brandCardsNodes} px={node.x} py={node.y} /> : null}
     </>
   );
 
@@ -1505,6 +1508,15 @@ const LIGHT_CANVAS_BG_IDS = new Set([
   "365:8012",
 ]);
 
+/**
+ * Tall Figma wrappers that paint over later siblings (e.g. Contact form).
+ * Pass clicks through; interactive children re-enable pointer events themselves.
+ */
+const POINTER_PASS_THROUGH_IDS = new Set([
+  "27:2900", // home cream band covering FAQ + projects over Contact
+  "22:2132", // projects wrapper inside that band
+]);
+
 function cloneSpec(spec: Spec): Spec {
   const cloned = JSON.parse(JSON.stringify(spec)) as Spec;
   const isHome = cloned.id === "1:3";
@@ -1632,6 +1644,30 @@ function cloneSpec(spec: Spec): Spec {
       cloned.h += statementExtraH;
     }
 
+    // Hero showreel block: sits between the hero ticker and the "Think Beyond" statement.
+    if (stmtNode) {
+      const showreelH = Math.round((SHOWREEL_W * 9) / 16) + SHOWREEL_PAD_Y * 2;
+      const showreelY = stmtNode.y;
+      shiftFromY(cloned.tree, showreelY - 0.5, showreelH);
+      const host = findNode(cloned.tree, "7:1711");
+      if (host) {
+        (host.c ||= []).push({
+          id: "hero-showreel",
+          x: 0,
+          y: showreelY,
+          w: cloned.w,
+          h: showreelH,
+          showreel: 1,
+        });
+      }
+      for (const containerId of ["7:1711", "27:2903", "52:4299"]) {
+        const container = findNode(cloned.tree, containerId);
+        if (container) container.h += showreelH;
+      }
+      cloned.tree.h += showreelH;
+      cloned.h += showreelH;
+    }
+
     const homeClients = findNode(cloned.tree, "5:543");
     if (homeClients) {
       collapseClientsSection("5:543", "27:2903", ["27:2903", "52:4299"], homeClients.h);
@@ -1640,9 +1676,10 @@ function cloneSpec(spec: Spec): Spec {
     const faqSection = findNode(cloned.tree, "5:1127");
     const contactSection = findNode(cloned.tree, "5:1361");
     if (faqSection && contactSection) {
-      const FAQ_CONTACT_TRIM = 415;
+      // FAQ top/bottom rhythm: large equal padding; Contact gap matches the top space.
+      const FAQ_CONTACT_TRIM = 400;
       shiftFromY(cloned.tree, contactSection.y - 1, -FAQ_CONTACT_TRIM);
-      faqSection.h = Math.max(660, faqSection.h - FAQ_CONTACT_TRIM);
+      faqSection.h = Math.max(780, faqSection.h - FAQ_CONTACT_TRIM);
       for (const containerId of ["27:2902", "52:4299"]) {
         const container = findNode(cloned.tree, containerId);
         if (container) container.h = Math.max(1, container.h - FAQ_CONTACT_TRIM);
@@ -1992,8 +2029,8 @@ function cloneSpec(spec: Spec): Spec {
 function useViewportMode(): ViewportMode | null {
   const [mode, setMode] = useState<ViewportMode | null>(null);
   useEffect(() => {
-    const phone = window.matchMedia("(max-width: 767px)");
-    const tablet = window.matchMedia("(min-width: 768px) and (max-width: 1279px)");
+    const phone = window.matchMedia("(max-width: 1024px)");
+    const tablet = window.matchMedia("(min-width: 1025px) and (max-width: 1279px)");
     const apply = () => {
       if (phone.matches) setMode("phone");
       else if (tablet.matches) setMode("tablet");
@@ -2012,8 +2049,8 @@ function useViewportMode(): ViewportMode | null {
 
 /**
  * Viewport strategy:
- * - phone (<768): stacked React mobile layouts (marketinglab-quality type/spacing)
- * - tablet (768–1279): Figma DESKTOP frames scaled to width
+ * - phone + tablet (≤1024): stacked React layouts (readable type; widen to 2–4 columns at md)
+ * - small laptop (1025–1279): Figma DESKTOP frames scaled to width
  * - desktop (≥1280): Figma desktop frames 1:1
  */
 export function FigmaScreen({ page }: { page: "home" | "about" | "contact" }) {

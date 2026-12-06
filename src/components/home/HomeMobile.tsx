@@ -9,11 +9,13 @@ import { ArrowUpRight, Diamond } from "@/components/ui/Icons";
 import { Accordion } from "@/components/ui/Accordion";
 import { Tabs } from "@/components/ui/Tabs";
 import { Footer } from "@/components/layout/Footer";
+import { HeroShowreel } from "@/components/home/HeroShowreel";
 import { ProcessHorizontalPin } from "@/components/home/ProcessHorizontalPin";
 import { ProjectsStickyStack } from "@/components/home/ProjectsStickyStack";
 import { ServicesOfferPin } from "@/components/home/ServicesOfferPin";
 import { StatementExpandMobile } from "@/components/home/StatementExpandMobile";
 import { BrandsShaped } from "@/components/about/BrandsShaped";
+import { HeroEmailLead } from "@/components/home/HeroEmailLead";
 import { useState } from "react";
 
 const STATS = [
@@ -35,7 +37,7 @@ export function HomeMobile() {
   return (
     <div className="bg-transparent text-ink">
       {/* Crisp SVG vector MARKETING headline over white KineticGrid */}
-      <section className="px-4 pb-3 pt-2">
+      <section className="mx-auto w-full max-w-[1000px] px-4 pb-3 pt-2 sm:px-6 md:px-8 md:pb-5 md:pt-4">
         <div
           role="img"
           aria-label="MARKETING"
@@ -57,15 +59,15 @@ export function HomeMobile() {
       </section>
 
       {/* Editorial rounded HD portrait hero card */}
-      <section className="px-4 pb-4">
-        <div className="relative flex min-h-[530px] flex-col justify-between overflow-hidden rounded-[24px] bg-[#9B0B03] px-5 pb-6 pt-5 text-white shadow-[0_22px_50px_rgba(10,10,10,0.20)] sm:min-h-[580px] sm:px-6 sm:pb-7 sm:pt-6">
+      <section className="mx-auto w-full max-w-[1000px] px-4 pb-4 sm:px-6 md:px-8 md:pb-8">
+        <div className="relative flex min-h-[530px] flex-col justify-between overflow-hidden rounded-[24px] bg-[#9B0B03] px-5 pb-6 pt-5 text-white shadow-[0_22px_50px_rgba(10,10,10,0.20)] sm:min-h-[580px] sm:px-6 sm:pb-7 sm:pt-6 md:min-h-[min(78vh,720px)] md:rounded-[32px] md:px-10 md:pb-10 md:pt-8">
           <Image
             src="/images/fills/4bd53cc5bf59da6e574104b168a4e4e5e7747c9d.webp"
             alt=""
             fill
             priority
             className="object-cover object-[52%_20%]"
-            sizes="(max-width: 767px) 100vw, 720px"
+            sizes="(max-width: 1024px) 100vw, 1000px"
           />
           <div
             aria-hidden
@@ -73,13 +75,13 @@ export function HomeMobile() {
           />
 
           {/* Compact 3-column metrics strip so center portrait eyes stay uncluttered */}
-          <div className="relative z-10 grid grid-cols-3 gap-2 border-b border-white/15 pb-3.5 text-left">
+          <div className="relative z-10 grid grid-cols-3 gap-2 border-b border-white/15 pb-3.5 text-left md:max-w-[560px] md:gap-6 md:pb-5">
             {STATS.map((stat) => (
               <div key={stat.label}>
-                <p className="font-[family-name:var(--font-urbanist)] text-[22px] font-bold leading-none tracking-[-0.02em] sm:text-[26px]">
+                <p className="font-[family-name:var(--font-urbanist)] text-[22px] font-bold leading-none tracking-[-0.02em] sm:text-[26px] md:text-[38px]">
                   {stat.value}
                 </p>
-                <p className="mt-1 text-[11px] font-medium text-white/75 sm:text-[12px]">
+                <p className="mt-1 text-[11px] font-medium text-white/75 sm:text-[12px] md:text-[14px]">
                   {stat.label}
                 </p>
               </div>
@@ -87,34 +89,24 @@ export function HomeMobile() {
           </div>
 
           {/* Open portrait breathing room */}
-          <div aria-hidden className="min-h-[175px] sm:min-h-[210px]" />
+          <div aria-hidden className="min-h-[175px] sm:min-h-[210px] md:min-h-[240px]" />
 
           {/* Bottom value proposition, paired CTAs, and capability pills */}
-          <div className="relative z-10 space-y-3.5 text-left">
-            <p className="max-w-[330px] text-[14.5px] font-medium leading-[1.45] text-white/95 sm:text-[15.5px]">
+          <div className="relative z-10 space-y-3.5 text-left md:space-y-5">
+            <p className="max-w-[330px] text-[14.5px] font-medium leading-[1.45] text-white/95 sm:max-w-[420px] sm:text-[15.5px] md:max-w-[520px] md:text-[19px]">
               Brand strategy, visual identity, digital campaigns, and media planning — crafted to
               grow your market share.
             </p>
-            <div className="flex flex-wrap items-center gap-2.5">
-              <Link
-                href="/contact"
-                className="group inline-flex h-11 items-center gap-2 rounded-full bg-white px-5 text-[14px] font-semibold text-[#FC5D01] shadow-[0_8px_22px_rgba(0,0,0,0.2)] transition-all duration-300 ease-out hover:-translate-y-0.5 active:scale-[0.98]"
-              >
-                Start your project
-                <span className="transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5">
-                  <ArrowUpRight />
-                </span>
-              </Link>
-              <Link
-                href="/about"
-                className="group inline-flex h-11 items-center gap-1.5 rounded-full border border-white/35 bg-white/10 px-4 text-[14px] font-medium text-white backdrop-blur-md transition-all duration-300 ease-out hover:border-white/70 hover:bg-white/20 active:scale-[0.98]"
-              >
-                About us
-                <span className="transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5">
-                  <ArrowUpRight />
-                </span>
-              </Link>
-            </div>
+            <HeroEmailLead className="max-w-[420px]" />
+            <Link
+              href="/about"
+              className="group inline-flex h-10 items-center gap-1.5 text-[13px] font-medium text-white/80 transition-colors hover:text-white"
+            >
+              Or learn about us
+              <span className="transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5">
+                <ArrowUpRight />
+              </span>
+            </Link>
             <ul className="flex flex-wrap items-center gap-1.5 pt-0.5">
               {["Branding & Identity", "Performance Ads", "Web & SEO", "Growth Systems"].map(
                 (pill) => (
@@ -140,11 +132,19 @@ export function HomeMobile() {
           {marquee.map((item, i) => (
             <span key={`${item}-${i}`} className="flex items-center gap-6">
               <Diamond className="h-3 w-3 text-brand" />
-              <span className="text-[14px] font-semibold uppercase tracking-[0.06em]">{item}</span>
+              <span className="whitespace-nowrap text-[14px] font-semibold uppercase tracking-[0.06em] md:text-[16px]">{item}</span>
             </span>
           ))}
         </motion.div>
       </div>
+
+      {/* Hero showreel — vertical cut on phones, landscape cut on tablets */}
+      <section
+        aria-label="Showreel"
+        className="mx-auto w-full max-w-[1000px] px-4 pb-8 pt-6 sm:px-6 md:px-8 md:pb-12 md:pt-10"
+      >
+        <HeroShowreel />
+      </section>
 
       {/* Statement — responsive scroll-driven curved open & waist-squeeze showreel video */}
       <StatementExpandMobile />
@@ -155,10 +155,10 @@ export function HomeMobile() {
       <BrandsShaped />
 
       {/* FAQ */}
-      <section className="bg-transparent px-5 py-10">
+      <section className="mx-auto w-full max-w-[820px] bg-transparent px-5 py-10 sm:px-6 md:px-8 md:py-16">
         <div className="text-center">
-          <h2 className="text-[34px] font-bold leading-[1.1] tracking-[-0.02em]">{faq.title}</h2>
-          <p className="mx-auto mt-3 max-w-[300px] text-[14px] font-medium leading-5 text-muted">
+          <h2 className="text-balance text-[34px] font-bold leading-[1.1] tracking-[-0.02em] md:text-[48px]">{faq.title}</h2>
+          <p className="mx-auto mt-3 max-w-[300px] text-[14px] font-medium leading-5 text-muted md:max-w-[440px] md:text-[16px] md:leading-6">
             {faq.body}
           </p>
         </div>
@@ -188,16 +188,16 @@ export function HomeMobile() {
       </section>
 
       {/* CTA */}
-      <section className="bg-transparent px-5 pb-12 pt-2 text-center">
+      <section className="bg-transparent px-5 pb-12 pt-2 text-center md:pb-20">
         <Image
           src={cta.image}
           alt=""
           width={160}
           height={160}
-          className="rm-spin mx-auto h-[140px] w-[140px] object-contain"
+          className="rm-spin mx-auto h-[140px] w-[140px] object-contain md:h-[170px] md:w-[170px]"
         />
-        <h2 className="mt-6 text-[32px] font-bold leading-[1.1] tracking-[-0.02em]">{cta.title}</h2>
-        <p className="mt-3 text-[15px] font-medium text-muted">{cta.body}</p>
+        <h2 className="mx-auto mt-6 max-w-[620px] text-balance text-[32px] font-bold leading-[1.1] tracking-[-0.02em] md:text-[48px]">{cta.title}</h2>
+        <p className="mt-3 text-[15px] font-medium text-muted md:text-[17px]">{cta.body}</p>
         <Link
           href="/contact"
           className="mt-6 inline-flex h-12 items-center gap-2 rounded-full bg-cta px-6 text-[16px] font-semibold text-white"
