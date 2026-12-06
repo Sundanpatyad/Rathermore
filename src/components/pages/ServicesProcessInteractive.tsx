@@ -3,7 +3,7 @@
 import Image from "next/image";
 import { useEffect, useState } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
-import { process } from "@/data/home";
+import { homeProcess } from "@/data/home";
 
 const EASE = [0.22, 1, 0.36, 1] as const;
 const AUTO_MS = 4200;
@@ -16,13 +16,13 @@ export function ServicesProcessInteractive() {
   const reduce = useReducedMotion();
   const [active, setActive] = useState(0);
   const [paused, setPaused] = useState(false);
-  const step = process.steps[active] ?? process.steps[0];
-  const progress = ((active + 1) / process.steps.length) * 100;
+  const step = homeProcess.steps[active] ?? homeProcess.steps[0];
+  const progress = ((active + 1) / homeProcess.steps.length) * 100;
 
   useEffect(() => {
     if (reduce || paused) return;
     const id = window.setInterval(() => {
-      setActive((i) => (i + 1) % process.steps.length);
+      setActive((i) => (i + 1) % homeProcess.steps.length);
     }, AUTO_MS);
     return () => window.clearInterval(id);
   }, [reduce, paused, active]);
@@ -35,9 +35,9 @@ export function ServicesProcessInteractive() {
     >
       <div className="mb-10 flex flex-col justify-between gap-3 md:flex-row md:items-end">
         <h2 className="text-[32px] font-bold tracking-[-0.02em] md:text-[44px]">
-          {process.title}
+          {homeProcess.title}
         </h2>
-        <p className="max-w-[420px] text-[15px] font-medium text-muted">{process.body}</p>
+        <p className="max-w-[420px] text-[15px] font-medium text-muted">{homeProcess.body}</p>
       </div>
 
       {/* Step rail */}
@@ -51,7 +51,7 @@ export function ServicesProcessInteractive() {
           transition={{ duration: 0.55, ease: EASE }}
         />
         <div className="relative grid grid-cols-2 gap-3 md:grid-cols-4 md:gap-4">
-          {process.steps.map((item, idx) => {
+          {homeProcess.steps.map((item, idx) => {
             const on = idx === active;
             return (
               <button

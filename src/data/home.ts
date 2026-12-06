@@ -26,7 +26,7 @@ export const clients = {
   logoAlt: "Client logo",
 };
 
-export const process = {
+export const homeProcess = {
   title: "Our Process",
   body: "A disciplined four step framework that eliminates guesswork and delivers predictable growth.",
   steps: [
