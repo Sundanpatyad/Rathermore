@@ -8,7 +8,6 @@ import { careerPerks, careerRoles, type CareerRole } from "@/data/pages";
 import { PageShell } from "@/components/shared/PageShell";
 import {
   MagneticTiltCard,
-  MaskReveal,
   ParallaxFrame
 } from "@/components/shared/KineticAnimations";
 import { Reveal } from "@/components/ui/Reveal";
@@ -33,21 +32,12 @@ export function CareerClient() {
     <PageShell showCta={false}>
       {/* Hero */}
       <section className="wrap pb-10 pt-12 md:pt-20">
-        <Reveal>
-          <span className="inline-flex items-center gap-2 rounded-pill bg-[#EAE0CF] px-4 py-1.5 text-[13px] font-semibold uppercase tracking-[0.08em]">
-            <span className="h-2 w-2 rounded-full bg-brand" />
-            Careers at Rathermore
-          </span>
-        </Reveal>
-
-        <div className="mt-6 grid gap-6 lg:grid-cols-[1.2fr_0.8fr] lg:items-end">
-          <MaskReveal>
-            <h1 className="text-[44px] font-bold leading-[1.02] tracking-[-0.03em] sm:text-[64px] lg:text-[78px]">
-              Not made
-              <br />
-              to fit the mould.
-            </h1>
-          </MaskReveal>
+        <div className="grid gap-6 lg:grid-cols-[1.2fr_0.8fr] lg:items-end">
+          <h1 className="text-[44px] font-bold leading-[1.02] tracking-[-0.03em] text-ink sm:text-[64px] lg:text-[78px]">
+            Not made
+            <br />
+            to fit the mould.
+          </h1>
           <Reveal delay={0.1}>
             <p className="text-[16px] font-medium leading-7 text-ash md:text-[18px]">
               We value the question nobody thought to ask, the perspective nobody expected and the

@@ -57,7 +57,7 @@ export function HeroEmailLead({
       <div
         className={`inline-flex min-h-[52px] items-center gap-2 rounded-full px-5 text-[14px] font-semibold ${
           onDark
-            ? "bg-white text-[#FC5D01] shadow-[0_8px_22px_rgba(0,0,0,0.2)]"
+            ? "bg-white text-[#FC5D02] shadow-[0_8px_22px_rgba(0,0,0,0.2)]"
             : "bg-ink text-white"
         } ${className}`}
         style={style}
@@ -106,7 +106,7 @@ export function HeroEmailLead({
         <button
           type="submit"
           disabled={status === "loading"}
-          className="inline-flex h-full shrink-0 items-center gap-1.5 rounded-full bg-white px-5 text-[14px] font-semibold text-[#FC5D01] shadow-[0_6px_16px_rgba(0,0,0,0.18)] transition hover:bg-[#fff6f0] disabled:opacity-70"
+          className="inline-flex h-full shrink-0 items-center gap-1.5 rounded-full bg-white px-5 text-[14px] font-semibold text-[#FC5D02] shadow-[0_6px_16px_rgba(0,0,0,0.18)] transition hover:bg-[#fff6f0] disabled:opacity-70"
         >
           {status === "loading" ? (
             <Loader2 className="h-4 w-4 animate-spin" />

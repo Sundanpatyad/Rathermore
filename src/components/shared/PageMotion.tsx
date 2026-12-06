@@ -196,7 +196,7 @@ export function PageMotion({ children }: { children: ReactNode }) {
         className="fixed inset-0 z-[9990] hidden"
         style={{ pointerEvents: "auto" }}
       >
-        <div ref={accentRef} className="absolute inset-0 bg-[#FC5D01]" />
+        <div ref={accentRef} className="absolute inset-0 bg-[#FC5D02]" />
         <div ref={inkRef} className="absolute inset-0 overflow-hidden bg-[#0A0A0A]">
           {/* Faint blueprint grid (same 64px rhythm as the site grid), fading out toward the top */}
           <div

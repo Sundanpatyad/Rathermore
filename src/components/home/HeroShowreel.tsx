@@ -4,23 +4,23 @@ import { useEffect, useRef, useState } from "react";
 
 type Variant = "landscape" | "portrait";
 
+const HERO_VIDEO = {
+  mp4: "/videos/rathermore-hero.mp4",
+  poster: "/images/fills/statement-hero-poster.jpg",
+  label: "Rathermore showreel",
+} as const;
+
 const SOURCES: Record<
   Variant,
-  { mp4: string; webm: string; poster: string; ratio: string; label: string }
+  { mp4: string; webm?: string; poster: string; ratio: string; label: string }
 > = {
   landscape: {
-    mp4: "/videos/rathermore-hero-real-projects-1080p30.mp4",
-    webm: "/videos/rathermore-hero-real-projects-1080p30.webm",
-    poster: "/videos/rathermore-hero-real-projects-poster.jpg",
+    ...HERO_VIDEO,
     ratio: "16 / 9",
-    label: "Rathermore selected work showreel",
   },
   portrait: {
-    mp4: "/videos/rathermore-hero-real-projects-mobile-1080p30.mp4",
-    webm: "/videos/rathermore-hero-real-projects-mobile-1080p30.webm",
-    poster: "/videos/rathermore-hero-real-projects-mobile-poster.jpg",
+    ...HERO_VIDEO,
     ratio: "9 / 16",
-    label: "Rathermore selected work showreel",
   },
 };
 
@@ -113,7 +113,7 @@ export function HeroShowreel({
         aria-label={src.label}
         disablePictureInPicture
       >
-        <source src={src.webm} type="video/webm" />
+        {src.webm ? <source src={src.webm} type="video/webm" /> : null}
         <source src={src.mp4} type="video/mp4" />
       </video>
     </div>

@@ -20,14 +20,19 @@ export function ServicesPartnerInteractive() {
 
   return (
     <div>
-      <div className="max-w-[720px]">
-        <p className="text-[13px] font-semibold uppercase tracking-[0.1em] text-brand">
-          How We Partner
-        </p>
-        <h2 className="mt-2 text-[36px] font-bold leading-[1.08] tracking-[-0.02em] md:text-[52px]">
-          Built for speed or compounding scale.
-        </h2>
-        <p className="mt-4 text-[16px] font-medium leading-6 text-muted">
+      <div className="mb-2 flex flex-col justify-between gap-4 md:flex-row md:items-start">
+        <div className="max-w-[720px]">
+          <p className="text-[13px] font-semibold uppercase tracking-[0.1em] text-brand">
+            How We Partner
+          </p>
+          <h2 className="mt-2 text-[36px] font-bold leading-[1.08] tracking-[-0.02em] md:text-[52px]">
+            Built for speed or
+            <br />
+            compounding scale.
+          </h2>
+        </div>
+        {/* Offset matches eyebrow + gap so the copy lines up with the H2, not the label. */}
+        <p className="max-w-[380px] text-[15px] font-medium leading-6 text-muted md:mt-[calc(13px*1.2+0.5rem)] md:text-[16px]">
           Choose a focused sprint to ship a high-stakes launch, or embed our senior pod for ongoing
           experimentation and creative velocity.
         </p>

@@ -240,7 +240,7 @@ export function StatementExpandSection({
           <path
             ref={ribbonRef}
             d="M -60 -10 C 260 110, 560 280, 580 560 C 600 840, 1220 820, 2060 440"
-            stroke="#FC5D01"
+            stroke="#FC5D02"
             strokeWidth="30"
             strokeLinecap="round"
             strokeDasharray="2600"
@@ -353,7 +353,7 @@ export function StatementExpandSection({
                 width: 8,
                 height: 8,
                 borderRadius: 999,
-                backgroundColor: "#FC5D01",
+                backgroundColor: "#FC5D02",
                 display: "inline-block",
               }}
             />

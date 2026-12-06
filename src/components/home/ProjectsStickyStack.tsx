@@ -1,17 +1,10 @@
 "use client";
 
-import Image from "next/image";
 import { useEffect, useRef } from "react";
 import { projects, stackProjects } from "@/data/home";
+import { ProjectVideo } from "@/components/shared/ProjectVideo";
 
 const HEADER = 64;
-
-const PROJECT_IMAGES = [
-  "/images/projects/terrace.jpg",
-  "/images/projects/emus-portrait.jpg",
-  "/images/projects/depth-of-light.jpg",
-  "/images/projects/whispering-forest.png",
-];
 
 /**
  * Framer-style projects: full-screen panels stack on top of each other while scrolling.
@@ -114,14 +107,12 @@ export function ProjectsStickyStack() {
           className="overflow-hidden bg-black"
           style={{ position: "absolute", top: 140 + i * 700, left: 0, right: 0, height: 700 }}
         >
-          <Image
-            src={PROJECT_IMAGES[i] ?? PROJECT_IMAGES[0]}
-            alt=""
-            fill
-            className="object-cover"
-            sizes="100vw"
-          />
-          <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/25 to-black/30" />
+          {/* Showcase video in a rounded frame, centred in the space above the caption */}
+          <div className="absolute inset-x-0 top-0 bottom-[210px] flex items-center justify-center px-4 sm:px-8 md:bottom-[250px] md:px-12">
+            <div className="relative aspect-video w-full max-w-[920px] overflow-hidden rounded-[20px] shadow-[0_24px_60px_-12px_rgba(0,0,0,0.7)] ring-1 ring-white/10 md:rounded-[28px]">
+              <ProjectVideo slug={project.slug} label={`${project.title} website showcase`} />
+            </div>
+          </div>
           <div className="absolute inset-x-0 bottom-0 mx-auto max-w-[720px] p-6 pb-10 text-center md:pb-16">
             <h3 className="text-balance text-[32px] font-semibold leading-tight tracking-[-0.02em] min-[400px]:text-[36px] md:text-[52px]">
               {project.title}

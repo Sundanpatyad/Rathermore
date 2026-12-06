@@ -37,7 +37,7 @@ const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || "https://rathermore.com";
 export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
-  themeColor: "#FC5D01",
+  themeColor: "#FC5D02",
 };
 
 export const metadata: Metadata = {

@@ -100,7 +100,7 @@ export function BrandCardPeekModal({
             {/* Subtle top ambient orange highlight */}
             <div
               aria-hidden
-              className="pointer-events-none absolute inset-x-0 top-0 h-36 bg-[radial-gradient(circle_at_50%_0%,rgba(252,93,1,0.22),transparent_72%)]"
+              className="pointer-events-none absolute inset-x-0 top-0 h-36 bg-[radial-gradient(circle_at_50%_0%,rgba(252,93,2,0.22),transparent_72%)]"
             />
 
             <button

@@ -84,7 +84,7 @@ function HSVtoRGB(h: number, s: number, v: number) {
 }
 
 function nextFluidColor(hue: number) {
-  // Subtle warm brand-orange (#FC5D01) / peach-coral range matching the site palette.
+  // Subtle warm brand-orange (#FC5D02) / peach-coral range matching the site palette.
   const orangeHue = 0.035 + Math.sin(hue * Math.PI * 2) * 0.018;
   const c = HSVtoRGB(orangeHue, 0.72, 0.98);
   return { r: c.r * 0.14, g: c.g * 0.14, b: c.b * 0.14 };

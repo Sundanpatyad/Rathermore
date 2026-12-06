@@ -7,7 +7,7 @@ export type AccordionItem = { q: string; a: string };
 
 /**
  * added — to verify against Figma prototype.
- * Open state matches the homepage render: #FF4C39 card, white minus button.
+ * Open state matches Contact Us: #FC5D02 card, white minus button.
  * Closed rows are white with a black plus. Page 3 FAQ / Expanded is 1000×143.
  */
 export function Accordion({
@@ -30,7 +30,7 @@ export function Accordion({
             initial={{ opacity: 0, y: 14 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.45, delay: index * 0.04, ease: [0.22, 1, 0.36, 1] }}
-            className={`overflow-hidden rounded-faq ${open ? "bg-cta text-white shadow-[0_12px_28px_rgba(255,76,57,0.22)]" : "bg-white text-ink"}`}
+            className={`overflow-hidden rounded-faq ${open ? "bg-[#FC5D02] text-white shadow-[0_12px_28px_rgba(252,93,2,0.22)]" : "bg-white text-ink"}`}
           >
             <button
               type="button"

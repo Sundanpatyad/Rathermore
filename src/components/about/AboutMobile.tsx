@@ -29,7 +29,7 @@ export function AboutMobile() {
   const current = faq.tabs.find((item) => item.id === tab) ?? faq.tabs[0];
 
   return (
-    <div className="bg-cream text-ink">
+    <div className="bg-transparent text-ink">
       <AboutHeroSection />
 
       <section className="mx-auto w-full max-w-[900px] px-5 pb-10 sm:px-6 md:px-8 md:pb-20">

@@ -76,16 +76,9 @@ export function AboutHeroSection() {
         className={`${ABOUT_CONTAINER} grid items-center gap-10 md:grid-cols-12 md:gap-x-10 md:gap-y-0 min-[1025px]:grid-cols-12 min-[1025px]:gap-x-[2.4vw] min-[1025px]:gap-y-0`}
       >
         <div className="md:col-span-7">
-          <motion.p
-            {...fadeUp(0.05)}
-            className="inline-flex h-8 items-center rounded-full border border-ink/15 bg-white/60 px-4 text-[13px] font-semibold tracking-[0.01em] text-ink backdrop-blur-sm min-[1025px]:h-[2.1vw] min-[1025px]:min-h-8 min-[1025px]:px-[1.1vw] min-[1025px]:text-[clamp(12px,0.95vw,16px)]"
-          >
-            {aboutHero.label}
-          </motion.p>
-
           <h1
             id="about-hero-title"
-            className="mt-6 text-[clamp(38px,10.5vw,52px)] font-bold leading-[1.04] tracking-[-0.035em] text-ink md:text-[clamp(44px,6vw,60px)] min-[1025px]:mt-[1.8vw] min-[1025px]:text-[clamp(26px,4.1vw,88px)]"
+            className="text-[clamp(38px,10.5vw,52px)] font-bold leading-[1.04] tracking-[-0.035em] text-ink md:text-[clamp(44px,6vw,60px)] min-[1025px]:text-[clamp(26px,4.1vw,88px)]"
           >
             {aboutHero.headline.map((line, i) => (
               <HeadlineLine
@@ -111,7 +104,7 @@ export function AboutHeroSection() {
           >
             <Link
               href={aboutHero.primaryCta.href}
-              className="group inline-flex h-12 items-center gap-2 whitespace-nowrap rounded-full bg-cta px-6 text-[16px] font-semibold text-white shadow-[0_10px_24px_rgba(255,76,57,0.28)] transition-[transform,box-shadow,background-color] duration-300 hover:-translate-y-0.5 hover:shadow-[0_14px_30px_rgba(255,76,57,0.36)] active:translate-y-0 active:scale-[0.98] min-[1025px]:h-[3.3vw] min-[1025px]:min-h-11 min-[1025px]:px-[1.9vw] min-[1025px]:text-[clamp(14px,1.1vw,20px)]"
+              className="group inline-flex h-12 items-center gap-2 whitespace-nowrap rounded-full bg-cta px-6 text-[16px] font-semibold text-white shadow-[0_10px_24px_rgba(252,93,2,0.28)] transition-[transform,box-shadow,background-color] duration-300 hover:-translate-y-0.5 hover:shadow-[0_14px_30px_rgba(252,93,2,0.36)] active:translate-y-0 active:scale-[0.98] min-[1025px]:h-[3.3vw] min-[1025px]:min-h-11 min-[1025px]:px-[1.9vw] min-[1025px]:text-[clamp(14px,1.1vw,20px)]"
             >
               {aboutHero.primaryCta.label}
               <ArrowUpRight className="h-4 w-4 transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />

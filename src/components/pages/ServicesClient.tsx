@@ -8,10 +8,7 @@ import { ArrowUpRight, Check, ChevronDown } from "lucide-react";
 import { serviceDetails } from "@/data/pages";
 import { services } from "@/data/home";
 import { PageShell } from "@/components/shared/PageShell";
-import {
-  MagneticTiltCard,
-  MaskReveal
-} from "@/components/shared/KineticAnimations";
+import { MagneticTiltCard } from "@/components/shared/KineticAnimations";
 import { Reveal } from "@/components/ui/Reveal";
 import { Faq } from "@/components/sections/Faq";
 import { ServicesProcessInteractive } from "@/components/pages/ServicesProcessInteractive";
@@ -24,13 +21,11 @@ export function ServicesClient() {
     <PageShell>
       {/* Editorial Hero */}
       <section className="wrap pb-12 pt-12 md:pb-20 md:pt-20">
-        <div className="grid gap-8 lg:grid-cols-[1.2fr_0.8fr] lg:items-end">
+        <div className="grid gap-8 lg:grid-cols-[1.15fr_0.85fr] lg:items-end lg:gap-14">
           <div>
-            <MaskReveal>
-              <h1 className="text-[44px] font-bold leading-[1.02] tracking-[-0.03em] sm:text-[60px] lg:text-[78px]">
-                End-to-end craft built to move numbers.
-              </h1>
-            </MaskReveal>
+            <h1 className="max-w-[14ch] text-[44px] font-bold leading-[1.08] tracking-[-0.03em] text-ink sm:text-[60px] lg:text-[78px]">
+              End-to-end craft built to move numbers.
+            </h1>
           </div>
           <Reveal delay={0.12}>
             <p className="text-[16px] font-medium leading-7 text-ash md:text-[18px]">

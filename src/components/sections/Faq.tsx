@@ -12,7 +12,7 @@ export function Faq() {
   const [openIndex, setOpenIndex] = useState<number | null>(0);
 
   return (
-    <section className="bg-cream py-12 md:py-28">
+    <section className="bg-transparent py-12 md:py-28">
       <Reveal>
         <div className="wrap text-center">
           <h2 className="text-[40px] font-bold leading-[1.1] md:text-[64px] md:leading-[70.4px]">

@@ -153,8 +153,8 @@ export default function KineticGrid({
           lineActive: { r: 252, g: 93, b: 1, a: 0.55 },
           nodeBase: { r: 10, g: 10, b: 10, a: 0.14 },
           nodeActive: { r: 252, g: 93, b: 1, a: 0.95 },
-          glow: "252,93,1",
-          ripple: "252,93,1",
+          glow: "252,93,2",
+          ripple: "252,93,2",
         },
         default: {
           bg: "#161618",

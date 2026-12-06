@@ -4,7 +4,7 @@ import { ArrowUpRight } from "./Icons";
 const styles = {
   brand:
     "bg-brand text-white hover:bg-[#e04400]",
-  cta: "bg-cta text-white hover:bg-[#ff2f1a]",
+  cta: "bg-cta text-white hover:bg-[#e04400]",
   white: "bg-white text-ink hover:bg-[#fff7f2]",
   outline:
     "bg-transparent text-white border border-white/80 hover:bg-white hover:text-ink",

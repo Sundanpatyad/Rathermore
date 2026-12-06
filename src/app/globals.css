@@ -9,8 +9,8 @@
   --cream: #f3efe8;
   --ink: #0a0a0a;
   --black: #000000;
-  --brand: #fc5d01;
-  --cta: #ff4c39;
+  --brand: #fc5d02;
+  --cta: #fc5d02;
   --muted: #737373;
   --muted-2: #a1a1a1;
   --ash: #404040;
@@ -139,12 +139,12 @@ body {
 
 [data-node-id="6:1574"]:hover {
   transform: translateY(-3px) scale(1.03);
-  background-color: #fc5d01 !important;
-  box-shadow: 0 12px 28px rgba(252, 93, 1, 0.42);
+  background-color: #fc5d02 !important;
+  box-shadow: 0 12px 28px rgba(252, 93, 2, 0.42);
 }
 
 [data-node-id="6:1574"]:hover [data-node-id="6:1583"] {
-  border-color: #fc5d01 !important;
+  border-color: #fc5d02 !important;
 }
 
 [data-node-id="6:1574"]:hover [data-node-id="6:1576"] span {
@@ -167,7 +167,7 @@ body {
 }
 
 [data-node-id="6:1584"]:hover [data-node-id="6:1586"] span {
-  color: #fc5d01 !important;
+  color: #fc5d02 !important;
 }
 
 [data-node-id="6:1584"]:hover [data-node-id="6:1588"] {
@@ -175,7 +175,7 @@ body {
 }
 
 [data-node-id="6:1584"]:hover [data-node-id="6:1590"]>div {
-  background-color: #fc5d01 !important;
+  background-color: #fc5d02 !important;
 }
 
 [data-node-id="6:1593"]:hover,
@@ -205,7 +205,7 @@ body {
 }
 
 ::selection {
-  background: #fc5d01;
+  background: #fc5d02;
   color: #fff;
 }
 
@@ -246,7 +246,7 @@ body {
     transparent 35%,
     rgba(255, 255, 255, 0.15) 45%,
     rgba(255, 255, 255, 0.7) 50%,
-    rgba(252, 93, 1, 0.35) 55%,
+    rgba(252, 93, 2, 0.35) 55%,
     transparent 65%
   );
   background-size: 220% 100%;
@@ -268,7 +268,7 @@ body {
 }
 
 .rm-contact-control:focus {
-  outline: 2px solid rgba(255, 76, 57, 0.35);
+  outline: 2px solid rgba(252, 93, 2, 0.35);
   outline-offset: 2px;
   box-shadow: 0 8px 24px rgba(10, 10, 10, 0.06);
 }
@@ -279,7 +279,7 @@ select.rm-contact-control:focus {
 
 /* Professional motion polish */
 ::selection {
-  background: rgba(252, 93, 1, 0.18);
+  background: rgba(252, 93, 2, 0.18);
   color: #0a0a0a;
 }
 
