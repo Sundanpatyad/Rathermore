@@ -86,12 +86,41 @@ export const projects = {
   eyebrow: "Selected work",
   title: "Projects, Works",
   items: [
-    { title: "Alongside", year: "2024", services: ["Visual Identity"], image: "/images/projects/alongside.jpg" },
-    { title: "Hypertech", year: "2024", services: ["Digital Marketing"], image: "/images/projects/hypertech.jpg" },
-    { title: "Redefine Flow", year: "2023", services: ["Brand Strategy"], image: "/images/projects/redefine.jpg" },
-    { title: "Recap", year: "2023", services: ["Media Planning"], image: "/images/projects/recap.jpg" },
+    { title: "Cake Art Studio", year: "2026", services: ["Web design", "Web development"], image: "/videos/projects/cake-art-studio-poster.jpg" },
+    { title: "Innzo", year: "2026", services: ["Product design", "Web development"], image: "/videos/projects/innzo-poster.jpg" },
+    { title: "The Blue Boar Inn", year: "2026", services: ["Web design", "Web development"], image: "/videos/projects/blue-boar-inn-poster.jpg" },
+    { title: "Awakening Classes", year: "2026", services: ["Web design", "Web development"], image: "/videos/projects/awakening-classes-poster.jpg" },
   ],
 };
+
+/**
+ * Showcase videos (1080p30, iPhone + MacBook mockups) for the four live client projects,
+ * keyed by project slug. Used by the home Projects stack and the Work pages.
+ */
+export const projectMedia = {
+  "cake-art-studio": {
+    mp4: "/videos/projects/cake-art-studio-1080p30.mp4",
+    webm: "/videos/projects/cake-art-studio-1080p30.webm",
+    poster: "/videos/projects/cake-art-studio-poster.jpg",
+  },
+  innzo: {
+    mp4: "/videos/projects/innzo-1080p30.mp4",
+    webm: "/videos/projects/innzo-1080p30.webm",
+    poster: "/videos/projects/innzo-poster.jpg",
+  },
+  "blue-boar-inn": {
+    mp4: "/videos/projects/blue-boar-inn-1080p30.mp4",
+    webm: "/videos/projects/blue-boar-inn-1080p30.webm",
+    poster: "/videos/projects/blue-boar-inn-poster.jpg",
+  },
+  "awakening-classes": {
+    mp4: "/videos/projects/awakening-classes-1080p30.mp4",
+    webm: "/videos/projects/awakening-classes-1080p30.webm",
+    poster: "/videos/projects/awakening-classes-poster.jpg",
+  },
+} as const;
+
+export type ProjectSlug = keyof typeof projectMedia;
 
 /**
  * Real client work shown in the stacked "Projects" cards (desktop Figma stack + phone stack).
@@ -99,24 +128,40 @@ export const projects = {
  */
 export const stackProjects = [
   {
+    slug: "cake-art-studio",
     title: "Cake Art Studio",
     year: "2026",
     services: ["Web design", "Web development", "WhatsApp ordering"],
     href: "https://cakeartstudio.com.au/",
   },
   {
-    title: "INNZO",
+    slug: "innzo",
+    title: "Innzo",
     year: "2026",
     services: ["Product design", "Web design", "Web development"],
     href: "https://innzoweb.vercel.app/",
   },
   {
+    slug: "blue-boar-inn",
     title: "The Blue Boar Inn",
     year: "2026",
     services: ["Web design", "Web development", "Hospitality website"],
     href: "https://theblueboar.co.uk/",
   },
-] as const;
+  {
+    slug: "awakening-classes",
+    title: "Awakening Classes",
+    year: "2026",
+    services: ["Web design", "Web development", "EdTech platform"],
+    href: "https://awakeningclasses.in/",
+  },
+] as const satisfies readonly {
+  slug: ProjectSlug;
+  title: string;
+  year: string;
+  services: readonly string[];
+  href: string;
+}[];
 
 export const awards = {
   eyebrow: "Recognition",

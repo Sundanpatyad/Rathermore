@@ -6,6 +6,8 @@ import Link from "next/link";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { ArrowUpRight } from "lucide-react";
 import { workCaseStudies } from "@/data/pages";
+import type { ProjectSlug } from "@/data/home";
+import { ProjectVideo } from "@/components/shared/ProjectVideo";
 import { PageShell } from "@/components/shared/PageShell";
 import {
   AnimatedCounter,
@@ -14,7 +16,7 @@ import {
 } from "@/components/shared/KineticAnimations";
 import { Reveal } from "@/components/ui/Reveal";
 
-const HERO_PREVIEWS = workCaseStudies.slice(0, 3);
+const HERO_PREVIEWS = workCaseStudies;
 const EASE = [0.22, 1, 0.36, 1] as const;
 
 function WorkHeroPreview() {
@@ -34,23 +36,26 @@ function WorkHeroPreview() {
 
   return (
     <div
-      className="relative mx-auto w-full max-w-[360px] [perspective:1200px] lg:ml-auto lg:mr-0 lg:max-w-[400px]"
+      className="relative mx-auto w-full max-w-[460px] [perspective:1200px] lg:ml-auto lg:mr-0 lg:max-w-[520px]"
       onMouseEnter={() => setPaused(true)}
       onMouseLeave={() => setPaused(false)}
     >
       {/* Aspect box reserves full height in layout so the stack can't spill into the grid below */}
-      <div className="relative aspect-[4/5] w-full">
+      <div className="relative aspect-[4/3] w-full">
         <div
           aria-hidden
           className="pointer-events-none absolute left-1/2 top-[78%] h-24 w-[78%] -translate-x-1/2 rounded-[100%] bg-[radial-gradient(ellipse_at_center,rgba(252,93,1,0.22),transparent_70%)] blur-2xl"
         />
 
         {HERO_PREVIEWS.map((project, i) => {
-          const offset = i - active;
+          // Cyclic offset from the active card (works for any number of cards).
+          const n = HERO_PREVIEWS.length;
+          const d = (((i - active) % n) + n) % n;
+          const offset = d > n / 2 ? d - n : d;
           const abs = Math.abs(offset);
-          const order = offset === 0 ? 3 : offset === 1 || offset === -2 ? 2 : 1;
+          const order = 10 - abs;
           const x = offset === 0 ? 0 : offset > 0 ? 22 : -22;
-          const y = offset === 0 ? 0 : abs * 8;
+          const y = offset === 0 ? 0 : Math.min(abs, 2) * 8;
           const rot = offset === 0 ? -2 : offset > 0 ? 6 : -8;
           const scale = offset === 0 ? 1 : 0.92;
           const opacity = abs > 1 ? 0.4 : offset === 0 ? 1 : 0.75;
@@ -86,7 +91,7 @@ function WorkHeroPreview() {
                 alt=""
                 fill
                 className="object-cover"
-                sizes="(max-width: 1024px) 80vw, 400px"
+                sizes="(max-width: 1024px) 80vw, 520px"
                 priority={i === 0}
               />
               <div className="absolute inset-0 bg-gradient-to-t from-black/75 via-black/10 to-transparent" />
@@ -195,15 +200,11 @@ export function WorkClient() {
                     maxTilt={4}
                     className="rounded-[28px] bg-[#0A0A0A] text-white shadow-[0_20px_50px_rgba(10,10,10,0.12)]"
                   >
-                    <div className="relative aspect-[4/3] w-full overflow-hidden">
-                      <Image
-                        src={project.image}
-                        alt={project.title}
-                        fill
-                        className="object-cover transition-transform duration-700 ease-out group-hover:scale-105"
-                        sizes="(max-width: 768px) 100vw, 580px"
+                    <div className="relative aspect-video w-full overflow-hidden">
+                      <ProjectVideo
+                        slug={project.slug as ProjectSlug}
+                        label={`${project.title} website showcase`}
                       />
-                      <div className="absolute inset-0 bg-gradient-to-t from-[#0A0A0A] via-black/25 to-transparent" />
 
                       <div className="absolute left-5 right-5 top-5 flex items-center justify-between">
                         <span className="rounded-pill bg-black/65 px-3.5 py-1.5 text-[12px] font-semibold text-white backdrop-blur-md">
@@ -223,18 +224,14 @@ export function WorkClient() {
                         {project.summary}
                       </p>
 
-                      <div className="mt-6 grid grid-cols-3 gap-3 border-t border-white/10 pt-5">
-                        {project.metrics.map((m) => (
-                          <div key={m.label}>
-                            <p className="font-[family-name:var(--font-urbanist)] text-[22px] font-bold text-brand md:text-[26px]">
-                              {m.prefix ?? ""}
-                              {m.value}
-                              {m.suffix}
-                            </p>
-                            <p className="mt-0.5 text-[11px] font-medium text-white/55 md:text-[12px]">
-                              {m.label}
-                            </p>
-                          </div>
+                      <div className="mt-6 flex flex-wrap items-center gap-2 border-t border-white/10 pt-5">
+                        {project.services.map((s) => (
+                          <span
+                            key={s}
+                            className="rounded-pill border border-white/20 px-3.5 py-1.5 text-[12px] font-semibold text-white/85 md:text-[13px]"
+                          >
+                            {s}
+                          </span>
                         ))}
                       </div>
                     </div>

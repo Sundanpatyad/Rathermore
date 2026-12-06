@@ -28,7 +28,8 @@ import {
 import webpFills from "@/data/webp-fills.json";
 import { DepthDimensions3D } from "@/components/about/DepthDimensions3D";
 import { faqContent } from "@/data/faq";
-import { services, stackProjects } from "@/data/home";
+import { services, stackProjects, type ProjectSlug } from "@/data/home";
+import { ProjectVideo } from "@/components/shared/ProjectVideo";
 import { AnimatePresence, motion } from "framer-motion";
 import { ChevronDown, Minus, Plus } from "lucide-react";
 
@@ -93,6 +94,8 @@ type Node = {
   contactFormInteractive?: number;
   statementExpand?: number;
   showreel?: number;
+  /** Home Projects stack: replace this full-card photo with the project showcase video. */
+  projectMedia?: ProjectSlug;
   spin?: number;
   href?: string;
   f?: Fill;
@@ -1044,6 +1047,41 @@ function NodeView({
   if (node.statementExpand) {
     return <StatementExpandSection node={node} px={px} py={py} />;
   }
+  if (node.projectMedia) {
+    // Dark card with the showcase video in a rounded frame under the title strip.
+    const frameW = 1760;
+    const frameH = Math.round((frameW * 9) / 16);
+    return (
+      <div
+        data-node-id={node.id}
+        data-project-media={node.projectMedia}
+        style={{
+          position: "absolute",
+          left: node.x - px,
+          top: node.y - py,
+          width: node.w,
+          height: node.h,
+          background: "#000000",
+          overflow: "hidden",
+        }}
+      >
+        <div
+          style={{
+            position: "absolute",
+            left: (node.w - frameW) / 2,
+            top: 150,
+            width: frameW,
+            height: frameH,
+            borderRadius: 40,
+            overflow: "hidden",
+            boxShadow: "0 40px 90px -20px rgba(0,0,0,0.75), 0 0 0 1px rgba(255,255,255,0.08)",
+          }}
+        >
+          <ProjectVideo slug={node.projectMedia} label="Project website showcase" />
+        </div>
+      </div>
+    );
+  }
   if (node.showreel) {
     // Hero showreel: 16:9 video card, centred in the frame with even breathing room.
     const w = Math.min(SHOWREEL_W, node.w);
@@ -1727,6 +1765,17 @@ function cloneSpec(spec: Spec): Spec {
             for (const c of n.c || []) collect(c, n, parent);
           };
           collect(card, null, null);
+          // Swap the full-card photo for this project's showcase video.
+          const findPhoto = (n: Node): Node | null => {
+            if (n.f?.img && n.w >= 1800) return n;
+            for (const c of n.c || []) {
+              const hit = findPhoto(c);
+              if (hit) return hit;
+            }
+            return null;
+          };
+          const photo = findPhoto(card);
+          if (photo) photo.projectMedia = project.slug;
           // Figma order per card: title, year, three services, "VIEW PROJECT".
           if (texts.length !== 6 || !viewGroup) return;
           const [title, year, ...rest] = texts;

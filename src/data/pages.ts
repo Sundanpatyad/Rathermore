@@ -3,15 +3,18 @@ export interface WorkCaseStudy {
   title: string;
   client: string;
   year: string;
-  category: "Visual Identity" | "Digital Marketing" | "Brand Strategy" | "Media Planning";
+  category: string;
   services: string[];
+  /** Poster still (also used wherever a static image is needed). */
   image: string;
+  /** Live site this project links to. */
+  href: string;
   summary: string;
-  challenge: string;
-  approach: string;
+  challenge?: string;
+  approach?: string;
   deliverables: string[];
-  metrics: { label: string; value: number; suffix: string; prefix?: string }[];
-  quote: { text: string; author: string; role: string };
+  metrics?: { label: string; value: number; suffix: string; prefix?: string }[];
+  quote?: { text: string; author: string; role: string };
 }
 
 export interface ServiceDetail {
@@ -172,118 +175,56 @@ export const engagementModels = {
 
 export const workCaseStudies: WorkCaseStudy[] = [
   {
-    slug: "alongside",
-    title: "Alongside",
-    client: "Alongside Wellness",
-    year: "2024",
-    category: "Visual Identity",
-    services: ["Visual Identity", "Brand Strategy", "Web Design"],
-    image: "/images/projects/terrace.webp",
+    slug: "cake-art-studio",
+    title: "Cake Art Studio",
+    client: "Cake Art Studio",
+    year: "2026",
+    category: "Website Design & Development",
+    services: ["Web design", "Web development", "WhatsApp ordering"],
+    image: "/videos/projects/cake-art-studio-poster.jpg",
+    href: "https://cakeartstudio.com.au/",
     summary:
-      "Reframing modern mental health support with a tactile visual system, calm editorial typography, and an unhurried digital flagship.",
-    challenge:
-      "Alongside entered a crowded digital wellness category dominated by sterile clinical blues and generic stock photography. They needed an identity that felt grounded, human, and trustworthy.",
-    approach:
-      "We built an earth-toned identity anchored by warm architectural photography, crisp geometric spacing, and an interactive onboarding flow that lowered user anxiety before the first session.",
-    deliverables: ["Visual Identity System", "Art Direction", "Marketing Website", "Design Tokens"],
-    metrics: [
-      { label: "Brand Recall Lift", value: 210, suffix: "%", prefix: "+" },
-      { label: "Onboarding Completion", value: 68, suffix: "%" },
-      { label: "Organic Traffic Growth", value: 3, suffix: ".4x" },
-    ],
-    quote: {
-      text: "Rathermore gave us a visual voice that finally matched the warmth of our clinicians. Conversions jumped the week we launched.",
-      author: "Maya Lin",
-      role: "Co-Founder, Alongside",
-    },
+      "A warm, image-led website for a custom cake studio, with WhatsApp ordering built in so customers can go from browsing the cakes to placing an order in a tap.",
+    deliverables: ["Website design", "Website development", "WhatsApp ordering flow", "Mobile-first layout"],
   },
   {
-    slug: "hypertech",
-    title: "Hypertech",
-    client: "Hypertech Cloud",
-    year: "2024",
-    category: "Digital Marketing",
-    services: ["Digital Marketing", "Performance Ads", "CRO"],
-    image: "/images/projects/emus-portrait.webp",
+    slug: "innzo",
+    title: "Innzo",
+    client: "Innzo",
+    year: "2026",
+    category: "Product Website & UI/UX",
+    services: ["Product design", "Web design", "Web development"],
+    image: "/videos/projects/innzo-poster.jpg",
+    href: "https://innzoweb.vercel.app/",
     summary:
-      "Re-engineering paid acquisition and high-intent landing funnels to cut enterprise customer acquisition cost nearly in half.",
-    challenge:
-      "Rising CPCs across search and paid social were compressing margins while generic product messaging failed to resonate with technical buyers.",
-    approach:
-      "We launched a modular creative testing engine pairing bold, human-first art direction with sharp technical proof points and frictionless interactive product tours.",
-    deliverables: [
-      "Paid Social Architecture",
-      "Creative Testing Engine",
-      "Conversion Landing Pages",
-      "Attribution Setup",
-    ],
-    metrics: [
-      { label: "Blended ROAS", value: 4, suffix: ".2x" },
-      { label: "CAC Reduction", value: 41, suffix: "%", prefix: "-" },
-      { label: "Qualified Pipeline", value: 185, suffix: "%", prefix: "+" },
-    ],
-    quote: {
-      text: "Every creative sprint brought clear learnings. They treat ad spend like their own capital.",
-      author: "Daniel Brooks",
-      role: "VP Growth, Hypertech",
-    },
+      "A product website for a hospitality platform built for restaurants, inns and boutique hotels, telling the product story clearly and showing the dashboard front and centre.",
+    deliverables: ["Product website", "UI/UX design", "Web development", "Responsive design"],
   },
   {
-    slug: "redefine-flow",
-    title: "Redefine Flow",
-    client: "Flow Robotics",
-    year: "2023",
-    category: "Brand Strategy",
-    services: ["Brand Strategy", "Messaging", "Web Development"],
-    image: "/images/projects/depth-of-light.jpg",
+    slug: "blue-boar-inn",
+    title: "The Blue Boar Inn",
+    client: "The Blue Boar Inn",
+    year: "2026",
+    category: "Hospitality Website",
+    services: ["Web design", "Web development", "Hospitality website"],
+    image: "/videos/projects/blue-boar-inn-poster.jpg",
+    href: "https://theblueboar.co.uk/",
     summary:
-      "Repositioning an industrial automation startup into a category-defining robotics brand ahead of Series B.",
-    challenge:
-      "Investors and enterprise buyers loved the underlying technology, yet the brand looked and sounded like a legacy hardware vendor.",
-    approach:
-      "We conducted 24 buyer and founder interviews, carved out an unmistakable human-speed automation narrative, and built a motion-led web flagship.",
-    deliverables: [
-      "Positioning Playbook",
-      "Messaging Matrix",
-      "Next.js Web Experience",
-      "Investor Narrative",
-    ],
-    metrics: [
-      { label: "Enterprise Demos", value: 240, suffix: "%", prefix: "+" },
-      { label: "Avg. Session Duration", value: 4, suffix: "m 12s" },
-      { label: "Series B Valuation Lift", value: 2, suffix: ".6x" },
-    ],
-    quote: {
-      text: "They stripped away years of jargon and gave our entire team one sharp story to rally behind.",
-      author: "Elena Vance",
-      role: "CEO, Flow Robotics",
-    },
+      "A hospitality website for a historic country inn in Warwickshire, with editorial type and photography that carry the character of the place and make booking easy.",
+    deliverables: ["Website design", "Website development", "Booking journey", "Mobile-first layout"],
   },
   {
-    slug: "recap",
-    title: "Recap",
-    client: "Recap Audio",
-    year: "2023",
-    category: "Media Planning",
-    services: ["Media Planning", "Launch Campaign", "Content"],
-    image: "/images/projects/whispering-forest.webp",
+    slug: "awakening-classes",
+    title: "Awakening Classes",
+    client: "Awakening Classes",
+    year: "2026",
+    category: "EdTech Platform",
+    services: ["Web design", "Web development", "EdTech platform"],
+    image: "/videos/projects/awakening-classes-poster.jpg",
+    href: "https://awakeningclasses.in/",
     summary:
-      "Orchestrating a multi-market UK and US launch campaign that turned a niche creator tool into a viral cultural moment.",
-    challenge:
-      "Recap needed immediate launch momentum on a disciplined media budget without relying on broad, low-intent awareness buys.",
-    approach:
-      "We sequenced creator seeding, OOH placements in London and New York, and high-frequency social cutdowns synced to real-time search spikes.",
-    deliverables: ["Global Media Plan", "Creator Seeding", "OOH & Social Creative", "Launch War Room"],
-    metrics: [
-      { label: "Launch Impressions", value: 48, suffix: "M+" },
-      { label: "Waitlist Signups", value: 120, suffix: "K+" },
-      { label: "Day-7 Retention", value: 64, suffix: "%" },
-    ],
-    quote: {
-      text: "From London posters to social threads, every touchpoint felt cohesive and unmistakably Recap.",
-      author: "Tariq Ahmed",
-      role: "Head of Brand, Recap",
-    },
+      "An exam-prep platform with study material, mock tests and AI-powered explanations, designed so students can find what they need and start studying quickly.",
+    deliverables: ["Platform website", "Web design", "Web development", "Study-material storefront"],
   },
 ];
 
