@@ -7,6 +7,13 @@ import { motion, useReducedMotion, useScroll, useTransform } from "framer-motion
 import { ArrowUpRight } from "lucide-react";
 import { heroImages } from "@/data/heroImages";
 import { pageHeroes, type PageHeroContent, type PageHeroKey } from "@/data/heroes";
+import { Grain } from "@/components/heroes/HeroKit";
+import { ServicesHero } from "@/components/heroes/ServicesHero";
+import { WorkHero } from "@/components/heroes/WorkHero";
+import { AboutHero } from "@/components/heroes/AboutHero";
+import { ContactHero } from "@/components/heroes/ContactHero";
+import { CareerHero } from "@/components/heroes/CareerHero";
+import { BlogHero } from "@/components/heroes/BlogHero";
 
 const EASE = [0.22, 1, 0.36, 1] as const;
 
@@ -34,7 +41,7 @@ function Line({
     );
   return (
     // Padding + negative margin keep descenders from being clipped by the mask.
-    <span className="block overflow-hidden pb-[0.12em] -mb-[0.12em]">
+    <span className="block overflow-hidden px-[0.06em] -mx-[0.06em] pb-[0.26em] -mb-[0.26em] pt-[0.12em] -mt-[0.12em]">
       <motion.span
         className="block"
         initial={reduce ? false : { y: "110%" }}
@@ -48,12 +55,34 @@ function Line({
 }
 
 /**
- * Shared full-bleed page hero: page-specific photo, ink + orange-glow overlay,
- * eyebrow, Urbanist headline, one supporting line and up to two CTAs.
- * Slides under the fixed SiteHeader (negative margin = header placeholder height).
- * `compact` is the lighter variant for legal pages.
+ * One entry point for every inner-page hero. Each main page has its own award-style concept
+ * (components/heroes/*); legal pages use the lighter animated hero below.
  */
-export function PageHero({
+export function PageHero(props: Parameters<typeof SimpleHero>[0]) {
+  switch (props.page) {
+    case "services":
+      return <ServicesHero />;
+    case "work":
+      return <WorkHero />;
+    case "about":
+      return <AboutHero />;
+    case "contact":
+      return <ContactHero />;
+    case "career":
+      return <CareerHero />;
+    case "blog":
+      return <BlogHero />;
+    default:
+      return <SimpleHero {...props} />;
+  }
+}
+
+/**
+ * Light full-bleed hero (legal pages): photo/texture, ink overlay with a drifting orange glow,
+ * grain, masked headline lines and a short supporting line.
+ * Slides under the fixed SiteHeader (negative margin = header placeholder height).
+ */
+function SimpleHero({
   page,
   content,
   compact = false,
@@ -111,7 +140,6 @@ export function PageHero({
               fill
               priority
               sizes="100vw"
-              quality={78}
               placeholder="blur"
               blurDataURL={img.blurDataURL}
               className="object-cover"
@@ -121,8 +149,13 @@ export function PageHero({
           {/* Ink overlay for contrast + subtle brand glow */}
           <div className="absolute inset-0 bg-gradient-to-r from-[#0a0a0a]/90 via-[#0a0a0a]/60 to-[#0a0a0a]/20" />
           <div className="absolute inset-0 bg-gradient-to-t from-[#0a0a0a] via-[#0a0a0a]/30 to-[#0a0a0a]/40" />
-          <div className="absolute -bottom-1/3 -left-1/4 h-[80%] w-[70%] rounded-full bg-[radial-gradient(closest-side,rgba(252,93,1,0.28),transparent)] blur-2xl" />
+          <motion.div
+            className="absolute -bottom-1/3 -left-1/4 h-[80%] w-[70%] rounded-full bg-[radial-gradient(closest-side,rgba(252,93,1,0.32),transparent)] blur-2xl will-change-transform"
+            animate={reduce ? undefined : { x: ["0%", "45%", "10%", "0%"], y: ["0%", "-12%", "6%", "0%"] }}
+            transition={{ duration: 18, ease: "easeInOut", repeat: Infinity }}
+          />
         </div>
+        <Grain />
 
         <div
           className={[
@@ -173,7 +206,7 @@ export function PageHero({
                 {hero.primaryCta ? (
                   <Link
                     href={hero.primaryCta.href}
-                    className="group inline-flex h-12 items-center gap-2 whitespace-nowrap rounded-full bg-[#ff4c39] px-6 text-[15px] font-semibold text-white shadow-[0_12px_30px_rgba(255,76,57,0.35)] transition-[transform,box-shadow,background-color] duration-300 hover:-translate-y-0.5 hover:bg-[#fc5d01] active:translate-y-0 active:scale-[0.98] md:h-[52px] md:px-7 md:text-[16px]"
+                    className="group inline-flex h-12 items-center gap-2 whitespace-nowrap rounded-full bg-[#fc5d01] px-6 text-[15px] font-semibold text-white shadow-[0_12px_30px_rgba(252,93,1,0.35)] transition-[transform,box-shadow,background-color] duration-300 hover:-translate-y-0.5 hover:bg-[#f3efe8] hover:text-ink active:translate-y-0 active:scale-[0.98] md:h-[52px] md:px-7 md:text-[16px]"
                   >
                     {hero.primaryCta.label}
                     <ArrowUpRight className="h-4 w-4 transition-transform duration-300 group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />

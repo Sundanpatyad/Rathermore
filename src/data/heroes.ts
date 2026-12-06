@@ -86,3 +86,78 @@ export const pageHeroes = {
 } as const satisfies Record<string, PageHeroContent>;
 
 export type PageHeroKey = keyof typeof pageHeroes;
+
+/* ------------------------------------------------------------------ */
+/* Award-style heroes (v2). Copy reused from each page; no invented claims. */
+/* ------------------------------------------------------------------ */
+
+export const servicesHero = {
+  eyebrow: "Services",
+  lead: "End-to-end craft for",
+  rotating: ["Brands.", "Websites.", "Content.", "Growth."],
+  tail: "built to move numbers.",
+  sub: pageHeroes.services.sub,
+  chips: ["Digital Marketing", "Visual Identity", "Web Design & Development", "SEO & Performance", "Brand Strategy"],
+  primaryCta: pageHeroes.services.primaryCta,
+  secondaryCta: pageHeroes.services.secondaryCta,
+} as const;
+
+export const workHero = {
+  eyebrow: "Selected Work",
+  headline: "Brands shaped to",
+  accent: "own their category.",
+  sub: pageHeroes.work.sub,
+  primaryCta: pageHeroes.work.primaryCta,
+  secondaryCta: pageHeroes.work.secondaryCta,
+} as const;
+
+/** Numbers already shown on the About page (stat tiles). */
+export const aboutHeroStats: readonly { sub: string; count?: number; suffix?: string; label?: string }[] = [
+  { label: "UK", sub: "Based. Globally Minded" },
+  { count: 5, suffix: "+", sub: "Core Creative Services" },
+  { count: 360, suffix: "°", sub: "Integrated Marketing Approach" },
+  { count: 100, suffix: "%", sub: "Commitment to Creativity" },
+];
+
+export const contactHero = {
+  eyebrow: "Contact Us",
+  marquee: "Let's talk",
+  headline: "Let's build something that",
+  accent: "actually works.",
+  sub: pageHeroes.contact.sub,
+  orbit: "Start a project",
+  location: "UK-based · Globally minded",
+  primaryCta: pageHeroes.contact.primaryCta,
+  secondaryCta: pageHeroes.contact.secondaryCta,
+} as const;
+
+export const careerHero = {
+  eyebrow: "Careers",
+  headline: ["Not made", "to fit the", "mould."],
+  sub: pageHeroes.career.sub,
+  badge: "We're hiring",
+  hint: "Drag the stickers",
+  /** Perks + teams straight from the Careers page. */
+  stickers: [
+    "Remote-first",
+    "Design",
+    "Senior craft only",
+    "Strategy",
+    "Learning stipend",
+    "Engineering",
+    "Profit share",
+    "Growth",
+  ],
+  primaryCta: pageHeroes.career.primaryCta,
+  secondaryCta: pageHeroes.career.secondaryCta,
+} as const;
+
+export const blogHero = {
+  eyebrow: "Journal & Insights",
+  masthead: "The Rathermore Journal",
+  topics: "Brand · Motion · Scale",
+  headline: ["Sharp thinking", "on brand, motion,", "and scale."],
+  sub: pageHeroes.blog.sub,
+  primaryCta: pageHeroes.blog.primaryCta,
+  secondaryCta: pageHeroes.blog.secondaryCta,
+} as const;
