@@ -1,5 +1,5 @@
 import Image from "next/image";
-import { process } from "@/data/home";
+import { homeProcess } from "@/data/home";
 import { Reveal } from "@/components/ui/Reveal";
 import { SectionHeading } from "@/components/ui/SectionHeading";
 
@@ -8,10 +8,10 @@ export function Process() {
     <section className="bg-black py-10 text-white md:py-28">
       <div className="wrap">
         <Reveal>
-          <SectionHeading title={process.title} body={process.body} light />
+          <SectionHeading title={homeProcess.title} body={homeProcess.body} light />
         </Reveal>
         <div className="mt-14 space-y-8 md:mt-20 md:space-y-10">
-          {process.steps.map((step, index) => (
+          {homeProcess.steps.map((step, index) => (
             <Reveal key={step.n} delay={index * 0.05}>
               <article className="w-full">
                 <div

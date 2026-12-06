@@ -2,7 +2,7 @@
 
 import Image from "next/image";
 import { useEffect, useRef } from "react";
-import { process } from "@/data/home";
+import { homeProcess } from "@/data/home";
 
 const HEADER_FALLBACK = 64; // SiteHeader phone height (72px from md up — measured at runtime)
 
@@ -71,7 +71,7 @@ export function ProcessHorizontalPin() {
     };
   }, []);
 
-  const runwayVh = 100 + process.steps.length * 85;
+  const runwayVh = 100 + homeProcess.steps.length * 85;
 
   return (
     <section
@@ -86,10 +86,10 @@ export function ProcessHorizontalPin() {
       >
         <div className="shrink-0 px-5 text-center md:pt-4">
           <h2 className="text-[34px] font-bold leading-[1.05] tracking-[-0.02em] md:text-[48px]">
-            {process.title}
+            {homeProcess.title}
           </h2>
           <p className="mx-auto mt-2 max-w-[320px] text-[14px] font-medium leading-5 text-white/70 md:max-w-[460px] md:text-[16px] md:leading-6">
-            {process.body}
+            {homeProcess.body}
           </p>
         </div>
 
@@ -98,7 +98,7 @@ export function ProcessHorizontalPin() {
             ref={trackRef}
             className="flex h-full w-max gap-4 px-4 will-change-transform md:gap-6 md:px-8"
           >
-            {process.steps.map((step) => (
+            {homeProcess.steps.map((step) => (
               <article
                 key={step.n}
                 className="relative h-full w-[calc(100vw-32px)] max-w-[480px] shrink-0 overflow-hidden rounded-[24px] border border-white/15 md:w-[calc((100vw-88px)/2)] md:max-w-none md:rounded-[28px]"
