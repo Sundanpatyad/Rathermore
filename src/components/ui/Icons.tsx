@@ -14,7 +14,7 @@ export function ArrowUpRight({ className = "h-4 w-4" }: { className?: string }) 
 }
 
 export function Diamond({ className = "h-3 w-3" }: { className?: string }) {
-  return <LucideDiamond className={className} fill="#FC5D01" stroke="none" aria-hidden />;
+  return <LucideDiamond className={className} fill="#FC5D02" stroke="none" aria-hidden />;
 }
 
 export function Plus({ open }: { open?: boolean }) {

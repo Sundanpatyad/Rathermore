@@ -4,16 +4,11 @@ import { useEffect, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
-import { ArrowUpRight } from "lucide-react";
+import { ArrowRight, ArrowUpRight } from "lucide-react";
 import { workCaseStudies } from "@/data/pages";
 import type { ProjectSlug } from "@/data/home";
 import { ProjectVideo } from "@/components/shared/ProjectVideo";
 import { PageShell } from "@/components/shared/PageShell";
-import {
-  AnimatedCounter,
-  MagneticTiltCard,
-  MaskReveal,
-} from "@/components/shared/KineticAnimations";
 import { Reveal } from "@/components/ui/Reveal";
 
 const HERO_PREVIEWS = workCaseStudies;
@@ -40,15 +35,13 @@ function WorkHeroPreview() {
       onMouseEnter={() => setPaused(true)}
       onMouseLeave={() => setPaused(false)}
     >
-      {/* Aspect box reserves full height in layout so the stack can't spill into the grid below */}
       <div className="relative aspect-[4/3] w-full">
         <div
           aria-hidden
-          className="pointer-events-none absolute left-1/2 top-[78%] h-24 w-[78%] -translate-x-1/2 rounded-[100%] bg-[radial-gradient(ellipse_at_center,rgba(252,93,1,0.22),transparent_70%)] blur-2xl"
+          className="pointer-events-none absolute left-1/2 top-[78%] h-24 w-[78%] -translate-x-1/2 rounded-[100%] bg-[radial-gradient(ellipse_at_center,rgba(252,93,2,0.22),transparent_70%)] blur-2xl"
         />
 
         {HERO_PREVIEWS.map((project, i) => {
-          // Cyclic offset from the active card (works for any number of cards).
           const n = HERO_PREVIEWS.length;
           const d = (((i - active) % n) + n) % n;
           const offset = d > n / 2 ? d - n : d;
@@ -109,16 +102,13 @@ function WorkHeroPreview() {
             className="absolute inset-x-0 bottom-5 z-10 flex items-end justify-between gap-3 px-5"
           >
             <div className="min-w-0 text-left">
-              <p className="text-[11px] font-semibold uppercase tracking-[0.12em] text-white/60">
-                {featured.year} · {featured.category}
-              </p>
               <p className="mt-1 truncate font-[family-name:var(--font-urbanist)] text-[22px] font-bold tracking-[-0.02em] text-white">
                 {featured.title}
               </p>
             </div>
             <Link
               href={`/work/${featured.slug}`}
-              className="grid h-11 w-11 shrink-0 place-items-center rounded-full bg-white text-ink transition hover:bg-brand hover:text-white"
+              className="grid h-11 w-11 shrink-0 place-items-center rounded-full bg-white text-ink transition hover:bg-[#FC5D02] hover:text-white"
               aria-label={`Open ${featured.title}`}
             >
               <ArrowUpRight className="h-4 w-4" />
@@ -130,49 +120,92 @@ function WorkHeroPreview() {
   );
 }
 
+/**
+ * PSQUARE-style work folds: sticky copy left, looping project video right.
+ */
+function WorkVideoFold({
+  project,
+  index,
+}: {
+  project: (typeof workCaseStudies)[number];
+  index: number;
+}) {
+  return (
+    <article className="relative min-h-[100svh] bg-black text-white md:grid md:min-h-[100svh] md:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)]">
+      {/* Copy — sticky on desktop while the fold scrolls */}
+      <div className="relative z-10 flex flex-col justify-between px-6 py-10 sm:px-8 md:sticky md:top-0 md:h-[100svh] md:px-10 md:py-16 lg:px-14 lg:py-20">
+        <div>
+          <motion.h2
+            initial={{ opacity: 0, y: 18 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true, amount: 0.5 }}
+            transition={{ duration: 0.55, delay: 0.05, ease: EASE }}
+            className="max-w-[12ch] text-[40px] font-bold leading-[1.02] tracking-[-0.035em] sm:text-[52px] lg:text-[64px]"
+          >
+            {project.title}
+          </motion.h2>
+        </div>
+
+        <div className="mt-10 max-w-[38ch] md:mt-0">
+          <motion.p
+            initial={{ opacity: 0, y: 14 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true, amount: 0.5 }}
+            transition={{ duration: 0.5, delay: 0.12, ease: EASE }}
+            className="text-[15px] font-medium leading-6 text-white/65 sm:text-[16px] sm:leading-7"
+          >
+            {project.summary}
+          </motion.p>
+          <motion.div
+            initial={{ opacity: 0, y: 12 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true, amount: 0.5 }}
+            transition={{ duration: 0.45, delay: 0.18, ease: EASE }}
+            className="mt-7"
+          >
+            <Link
+              href={`/work/${project.slug}`}
+              className="inline-flex h-11 items-center gap-2 rounded-full bg-white px-5 text-[14px] font-semibold text-ink transition-colors hover:bg-[#FC5D02] hover:text-white"
+            >
+              Explore
+              <ArrowRight className="h-4 w-4" />
+            </Link>
+          </motion.div>
+        </div>
+      </div>
+
+      {/* Video stage */}
+      <div className="relative min-h-[58svh] overflow-hidden bg-black md:min-h-[100svh]">
+        <ProjectVideo
+          slug={project.slug as ProjectSlug}
+          label={`${project.title} website showcase`}
+        />
+        {/* Soft edge so type stays readable if video spills */}
+        <div
+          aria-hidden
+          className="pointer-events-none absolute inset-y-0 left-0 w-24 bg-gradient-to-r from-black/70 to-transparent md:w-32"
+        />
+        <span className="sr-only">Project {index + 1}</span>
+      </div>
+    </article>
+  );
+}
+
 export function WorkClient() {
   return (
     <PageShell>
       <section className="wrap pb-16 pt-12 md:pb-20 md:pt-20">
         <div className="grid items-start gap-10 lg:grid-cols-[1.05fr_0.95fr] lg:gap-14">
           <div>
-            <Reveal>
-              <p className="text-[13px] font-semibold uppercase tracking-[0.12em] text-brand">
-                Selected Work
-              </p>
-            </Reveal>
-
-            <MaskReveal>
-              <h1 className="mt-4 max-w-[14ch] pb-1 text-[44px] font-bold leading-[1.12] tracking-[-0.03em] sm:text-[64px] lg:text-[76px]">
-                Brands shaped to own their category.
-              </h1>
-            </MaskReveal>
+            <h1 className="max-w-[14ch] pb-1 text-[44px] font-bold leading-[1.12] tracking-[-0.03em] text-ink sm:text-[64px] lg:text-[76px]">
+              Brands shaped to own their category.
+            </h1>
 
             <Reveal delay={0.08}>
               <p className="mt-5 max-w-[48ch] text-[16px] font-medium leading-7 text-ash md:text-[18px]">
                 Different businesses, different challenges, no borrowed answers. A selection of work
                 that reflects our curiosity, versatility and commitment to getting the details right.
               </p>
-            </Reveal>
-
-            {/* Typographic proof line — no cards */}
-            <Reveal delay={0.12}>
-              <ul className="mt-10 flex flex-wrap items-end gap-x-10 gap-y-6 border-y border-ink/10 py-6 md:gap-x-12 md:py-7">
-                {[
-                  { label: "Years of craft", value: 10, suffix: "+" },
-                  { label: "Impressions delivered", value: 500, suffix: "M+" },
-                  { label: "Projects shipped", value: 220, suffix: "+" },
-                ].map((stat) => (
-                  <li key={stat.label}>
-                    <p className="font-[family-name:var(--font-urbanist)] text-[36px] font-bold leading-none tracking-[-0.04em] md:text-[44px]">
-                      <AnimatedCounter value={stat.value} suffix={stat.suffix} />
-                    </p>
-                    <p className="mt-2 text-[12px] font-medium uppercase tracking-[0.1em] text-ash md:text-[13px]">
-                      {stat.label}
-                    </p>
-                  </li>
-                ))}
-              </ul>
             </Reveal>
           </div>
 
@@ -182,65 +215,11 @@ export function WorkClient() {
         </div>
       </section>
 
-      {/* Case Studies Grid */}
-      <section className="wrap pb-20">
-        <motion.div layout className="grid gap-8 md:grid-cols-2">
-          <AnimatePresence mode="popLayout">
-            {workCaseStudies.map((project, idx) => (
-              <motion.article
-                layout
-                key={project.slug}
-                initial={{ opacity: 0, y: 24, scale: 0.97 }}
-                animate={{ opacity: 1, y: 0, scale: 1 }}
-                exit={{ opacity: 0, scale: 0.95 }}
-                transition={{ duration: 0.4, delay: idx * 0.04, ease: [0.22, 1, 0.36, 1] }}
-              >
-                <Link href={`/work/${project.slug}`} className="block">
-                  <MagneticTiltCard
-                    maxTilt={4}
-                    className="rounded-[28px] bg-[#0A0A0A] text-white shadow-[0_20px_50px_rgba(10,10,10,0.12)]"
-                  >
-                    <div className="relative aspect-video w-full overflow-hidden">
-                      <ProjectVideo
-                        slug={project.slug as ProjectSlug}
-                        label={`${project.title} website showcase`}
-                      />
-
-                      <div className="absolute left-5 right-5 top-5 flex items-center justify-between">
-                        <span className="rounded-pill bg-black/65 px-3.5 py-1.5 text-[12px] font-semibold text-white backdrop-blur-md">
-                          {project.year} · {project.category}
-                        </span>
-                        <span className="grid h-10 w-10 place-items-center rounded-full bg-white text-ink transition-transform duration-300 group-hover:rotate-12 group-hover:bg-brand group-hover:text-white">
-                          <ArrowUpRight className="h-4 w-4" />
-                        </span>
-                      </div>
-                    </div>
-
-                    <div className="relative z-10 p-6 md:p-8">
-                      <h2 className="text-[30px] font-bold leading-tight tracking-[-0.02em] md:text-[36px]">
-                        {project.title}
-                      </h2>
-                      <p className="mt-2 text-[15px] font-medium leading-6 text-white/75">
-                        {project.summary}
-                      </p>
-
-                      <div className="mt-6 flex flex-wrap items-center gap-2 border-t border-white/10 pt-5">
-                        {project.services.map((s) => (
-                          <span
-                            key={s}
-                            className="rounded-pill border border-white/20 px-3.5 py-1.5 text-[12px] font-semibold text-white/85 md:text-[13px]"
-                          >
-                            {s}
-                          </span>
-                        ))}
-                      </div>
-                    </div>
-                  </MagneticTiltCard>
-                </Link>
-              </motion.article>
-            ))}
-          </AnimatePresence>
-        </motion.div>
+      {/* Full-bleed video folds — reference: PSQUARE work section */}
+      <section className="bg-black" aria-label="Selected work">
+        {workCaseStudies.map((project, index) => (
+          <WorkVideoFold key={project.slug} project={project} index={index} />
+        ))}
       </section>
     </PageShell>
   );

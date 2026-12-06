@@ -242,7 +242,7 @@ export function ContactFormFields({ density = "desktop", className, style }: Con
             height: controlH,
             borderRadius: radiusPill,
             border: "none",
-            background: sent ? "#0A0A0A" : "#FF4C39",
+            background: sent ? "#0A0A0A" : "#FC5D02",
             color: "#FFFFFF",
             fontSize: compact ? 15 : 16,
             fontWeight: 600,

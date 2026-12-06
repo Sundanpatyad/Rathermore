@@ -231,7 +231,7 @@ export function StatementExpandMobile() {
           <path
             ref={ribbonRef}
             d="M -20 18 C 90 110, 155 245, 130 430 C 105 600, 265 650, 430 515"
-            stroke="#FC5D01"
+            stroke="#FC5D02"
             strokeWidth="12"
             strokeLinecap="round"
             strokeDasharray="1400"
@@ -289,7 +289,7 @@ export function StatementExpandMobile() {
               href="/contact"
               className="rm-statement-pill mt-3.5 inline-flex h-10 items-center gap-2.5 rounded-full border border-[#0A0A0A]/12 bg-white px-4 text-[12px] font-semibold uppercase tracking-[0.05em] text-[#0A0A0A] shadow-[0_8px_22px_rgba(10,10,10,0.06)]"
             >
-              <span className="inline-block h-2 w-2 rounded-full bg-[#FC5D01]" />
+              <span className="inline-block h-2 w-2 rounded-full bg-[#FC5D02]" />
               Our Approach
             </Link>
           </div>

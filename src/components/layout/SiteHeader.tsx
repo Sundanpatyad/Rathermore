@@ -252,7 +252,7 @@ export function SiteHeader() {
           <motion.div whileHover={{ y: -1, scale: 1.02 }} whileTap={{ scale: 0.98 }}>
             <Link
               href="/contact"
-              className="inline-flex h-[39px] items-center gap-2 rounded-full bg-[#FC5D01] px-5 text-[16px] font-semibold leading-none text-white shadow-[0_8px_20px_rgba(252,93,1,0.25)] transition-colors hover:bg-[#e04400]"
+              className="inline-flex h-[39px] items-center gap-2 rounded-full bg-[#FC5D02] px-5 text-[16px] font-semibold leading-none text-white shadow-[0_8px_20px_rgba(252,93,2,0.25)] transition-colors hover:bg-[#e04400]"
             >
               Contact Us
               <ArrowUpRight className="h-3.5 w-3.5" />
@@ -305,7 +305,7 @@ export function SiteHeader() {
                         href={link.href}
                         onClick={() => setOpen(false)}
                         className={`group flex items-center justify-between border-b border-ink/10 py-4 text-[26px] font-semibold leading-8 transition-colors md:text-[28px] ${
-                          active ? "text-[#FC5D01]" : "text-ink hover:text-[#FC5D01]"
+                          active ? "text-[#FC5D02]" : "text-ink hover:text-[#FC5D02]"
                         }`}
                       >
                         <span className="flex items-baseline gap-3">
@@ -314,7 +314,7 @@ export function SiteHeader() {
                           </span>
                           <span>{link.label}</span>
                         </span>
-                        <ArrowUpRight className="h-5 w-5 text-ink/40 transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-[#FC5D01]" />
+                        <ArrowUpRight className="h-5 w-5 text-ink/40 transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-[#FC5D02]" />
                       </Link>
                     </motion.div>
                   );
@@ -331,7 +331,7 @@ export function SiteHeader() {
                 <Link
                   href="/contact"
                   onClick={() => setOpen(false)}
-                  className="inline-flex h-12 w-full items-center justify-center gap-2 rounded-full bg-[#FC5D01] px-6 text-[16px] font-semibold text-white shadow-[0_12px_28px_rgba(252,93,1,0.28)] transition-transform duration-200 active:scale-[0.98]"
+                  className="inline-flex h-12 w-full items-center justify-center gap-2 rounded-full bg-[#FC5D02] px-6 text-[16px] font-semibold text-white shadow-[0_12px_28px_rgba(252,93,2,0.28)] transition-transform duration-200 active:scale-[0.98]"
                 >
                   Contact Us
                   <ArrowUpRight className="h-3.5 w-3.5" />

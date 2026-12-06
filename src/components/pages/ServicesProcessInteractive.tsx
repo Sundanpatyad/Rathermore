@@ -1,7 +1,7 @@
 "use client";
 
 import Image from "next/image";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { homeProcess } from "@/data/home";
 
@@ -14,38 +14,70 @@ const AUTO_MS = 4200;
  */
 export function ServicesProcessInteractive() {
   const reduce = useReducedMotion();
+  const rootRef = useRef<HTMLDivElement>(null);
   const [active, setActive] = useState(0);
   const [paused, setPaused] = useState(false);
+  const [inView, setInView] = useState(false);
   const step = homeProcess.steps[active] ?? homeProcess.steps[0];
-  const progress = ((active + 1) / homeProcess.steps.length) * 100;
+  const stepCount = homeProcess.steps.length;
+  // Progress along the segment between first ↔ last circle centers (not past 04).
+  const progress = stepCount <= 1 ? 0 : (active / (stepCount - 1)) * 100;
+
+  // Land on step 01 whenever the section enters view (refresh / scroll back).
+  useEffect(() => {
+    const el = rootRef.current;
+    if (!el) return;
+    let seen = false;
+    const io = new IntersectionObserver(
+      ([entry]) => {
+        if (entry.isIntersecting) {
+          if (!seen) {
+            seen = true;
+            setActive(0);
+          }
+          setInView(true);
+        } else {
+          seen = false;
+          setInView(false);
+          setActive(0);
+        }
+      },
+      { threshold: 0.2 },
+    );
+    io.observe(el);
+    return () => io.disconnect();
+  }, []);
 
   useEffect(() => {
-    if (reduce || paused) return;
+    if (reduce || paused || !inView) return;
     const id = window.setInterval(() => {
       setActive((i) => (i + 1) % homeProcess.steps.length);
     }, AUTO_MS);
     return () => window.clearInterval(id);
-  }, [reduce, paused, active]);
+  }, [reduce, paused, inView]);
 
   return (
     <div
+      ref={rootRef}
       className="mt-20"
       onMouseEnter={() => setPaused(true)}
       onMouseLeave={() => setPaused(false)}
     >
-      <div className="mb-10 flex flex-col justify-between gap-3 md:flex-row md:items-end">
+      <div className="mb-10 flex flex-col justify-between gap-3 md:flex-row md:items-start">
         <h2 className="text-[32px] font-bold tracking-[-0.02em] md:text-[44px]">
           {homeProcess.title}
         </h2>
-        <p className="max-w-[420px] text-[15px] font-medium text-muted">{homeProcess.body}</p>
+        <p className="max-w-[420px] text-[15px] font-medium text-muted md:pt-2">
+          {homeProcess.body}
+        </p>
       </div>
 
-      {/* Step rail */}
+      {/* Step rail — circles centered; track runs only from 01 center → 04 center */}
       <div className="relative mb-8">
-        <div className="absolute left-0 right-0 top-[22px] hidden h-[2px] bg-ink/10 md:block" />
+        <div className="pointer-events-none absolute left-[12.5%] right-[12.5%] top-[22px] hidden h-[2px] bg-ink/10 md:block" />
         <motion.div
-          className="absolute left-0 top-[22px] hidden h-[2px] origin-left bg-brand md:block"
-          style={{ width: "100%" }}
+          className="pointer-events-none absolute left-[12.5%] top-[22px] hidden h-[2px] origin-left bg-brand md:block"
+          style={{ width: "75%" }}
           initial={false}
           animate={{ scaleX: progress / 100 }}
           transition={{ duration: 0.55, ease: EASE }}
@@ -58,10 +90,10 @@ export function ServicesProcessInteractive() {
                 key={item.n}
                 type="button"
                 onClick={() => setActive(idx)}
-                className="group flex flex-col items-start text-left"
+                className="group flex flex-col items-center text-center"
               >
                 <span
-                  className={`mb-3 grid h-11 w-11 place-items-center rounded-full border text-[13px] font-bold transition-colors duration-300 ${
+                  className={`relative z-[1] mb-3 grid h-11 w-11 place-items-center rounded-full border text-[13px] font-bold transition-colors duration-300 ${
                     on
                       ? "border-brand bg-brand text-white"
                       : "border-ink/15 bg-cream text-ink group-hover:border-brand/50"

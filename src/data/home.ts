@@ -90,11 +90,12 @@ export const projects = {
     { title: "Innzo", year: "2026", services: ["Product design", "Web development"], image: "/videos/projects/innzo-poster.jpg" },
     { title: "The Blue Boar Inn", year: "2026", services: ["Web design", "Web development"], image: "/videos/projects/blue-boar-inn-poster.jpg" },
     { title: "Awakening Classes", year: "2026", services: ["Web design", "Web development"], image: "/videos/projects/awakening-classes-poster.jpg" },
+    { title: "Function Flow", year: "2026", services: ["Product design", "Web development"], image: "/videos/projects/function-flow-poster.jpg" },
   ],
 };
 
 /**
- * Showcase videos (1080p30, iPhone + MacBook mockups) for the four live client projects,
+ * Showcase videos (1080p30) for live client projects,
  * keyed by project slug. Used by the home Projects stack and the Work pages.
  */
 export const projectMedia = {
@@ -117,6 +118,11 @@ export const projectMedia = {
     mp4: "/videos/projects/awakening-classes-1080p30.mp4",
     webm: "/videos/projects/awakening-classes-1080p30.webm",
     poster: "/videos/projects/awakening-classes-poster.jpg",
+  },
+  "function-flow": {
+    mp4: "/videos/projects/function-flow-1080p30.mp4",
+    webm: "/videos/projects/function-flow-1080p30.webm",
+    poster: "/videos/projects/function-flow-poster.jpg",
   },
 } as const;
 
@@ -154,6 +160,13 @@ export const stackProjects = [
     year: "2026",
     services: ["Web design", "Web development", "EdTech platform"],
     href: "https://awakeningclasses.in/",
+  },
+  {
+    slug: "function-flow",
+    title: "Function Flow",
+    year: "2026",
+    services: ["Product design", "Web design", "Web development"],
+    href: "/work/function-flow",
   },
 ] as const satisfies readonly {
   slug: ProjectSlug;

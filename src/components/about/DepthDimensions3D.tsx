@@ -81,7 +81,7 @@ function TiltTile({
       style={{ zIndex: active ? 8 : 1 }}
     >
       <motion.div
-        className="relative h-full w-full overflow-hidden rounded-[14px]"
+        className="relative h-full w-full overflow-hidden rounded-[18px]"
         style={{
           rotateX: reduce ? 0 : rotateX,
           rotateY: reduce ? 0 : rotateY,
@@ -96,7 +96,7 @@ function TiltTile({
         <div
           className={`absolute inset-0 bg-[#111] transition-[box-shadow] duration-300 ${
             active
-              ? "shadow-[0_22px_50px_rgba(252,93,1,0.28),0_0_0_1px_rgba(252,93,1,0.45)]"
+              ? "shadow-[0_22px_50px_rgba(252,93,2,0.28),0_0_0_1px_rgba(252,93,2,0.45)]"
               : "shadow-[0_12px_28px_rgba(10,10,10,0.14)]"
           }`}
         />
@@ -141,15 +141,15 @@ function TiltTile({
           <Image
             src={icon}
             alt=""
-            width={48}
-            height={48}
-            className="h-10 w-10 object-contain drop-shadow-[0_8px_16px_rgba(252,93,1,0.35)] md:h-11 md:w-11"
+            width={64}
+            height={64}
+            className="h-12 w-12 object-contain drop-shadow-[0_8px_16px_rgba(252,93,2,0.35)] md:h-14 md:w-14"
           />
         </motion.div>
 
         {/* Reveal — hover/active */}
         <motion.div
-          className="absolute inset-0 flex flex-col justify-end p-3.5 text-left md:p-4"
+          className="absolute inset-0 flex flex-col justify-end p-4 text-left md:p-5"
           style={{ transform: "translateZ(36px)" }}
           animate={{
             opacity: active ? 1 : 0,
@@ -161,19 +161,19 @@ function TiltTile({
           <Image
             src={icon}
             alt=""
-            width={28}
-            height={28}
-            className="relative mb-2.5 h-6 w-6 object-contain opacity-90"
+            width={32}
+            height={32}
+            className="relative mb-3 h-7 w-7 object-contain opacity-90 md:h-8 md:w-8"
           />
-          <p className="relative font-[family-name:var(--font-urbanist)] text-[13px] font-bold leading-4 tracking-[-0.02em] text-white md:text-[14px] md:leading-5">
+          <p className="relative font-[family-name:var(--font-urbanist)] text-[14px] font-bold leading-5 tracking-[-0.02em] text-white md:text-[16px] md:leading-5">
             {title}
           </p>
-          <p className="relative mt-1.5 line-clamp-3 text-[10px] font-medium leading-[1.35] text-white/70 md:text-[11px]">
+          <p className="relative mt-2 line-clamp-4 text-[11px] font-medium leading-[1.4] text-white/70 md:text-[12px]">
             {body}
           </p>
         </motion.div>
 
-        <span className="pointer-events-none absolute bottom-2.5 left-2.5 font-[family-name:var(--font-urbanist)] text-[10px] font-semibold tracking-[0.08em] text-white/20">
+        <span className="pointer-events-none absolute bottom-3 left-3 font-[family-name:var(--font-urbanist)] text-[11px] font-semibold tracking-[0.08em] text-white/20 md:text-[12px]">
           {String(index + 1).padStart(2, "0")}
         </span>
       </motion.div>
@@ -221,16 +221,16 @@ export function DepthDimensions3D({
       ) : null}
 
       <div
-        className="relative mx-auto w-full max-w-[1100px]"
+        className="relative mx-auto w-full max-w-[1520px]"
         onMouseEnter={() => setPaused(true)}
       >
         {/* Soft 3D floor glow */}
         <div
           aria-hidden
-          className="pointer-events-none absolute left-1/2 top-[58%] h-[55%] w-[90%] -translate-x-1/2 rounded-[100%] bg-[radial-gradient(ellipse_at_center,rgba(252,93,1,0.16),transparent_70%)] blur-2xl"
+          className="pointer-events-none absolute left-1/2 top-[58%] h-[55%] w-[90%] -translate-x-1/2 rounded-[100%] bg-[radial-gradient(ellipse_at_center,rgba(252,93,2,0.16),transparent_70%)] blur-2xl"
         />
 
-        <div className="relative grid grid-cols-3 gap-2.5 sm:grid-cols-4 sm:gap-3 md:grid-cols-6 md:gap-3.5">
+        <div className="relative grid grid-cols-3 gap-3 sm:grid-cols-4 sm:gap-3.5 md:grid-cols-6 md:gap-4">
           {brandCards.map((card, i) => (
             <TiltTile
               key={card.title}

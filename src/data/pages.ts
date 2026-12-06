@@ -226,6 +226,19 @@ export const workCaseStudies: WorkCaseStudy[] = [
       "An exam-prep platform with study material, mock tests and AI-powered explanations, designed so students can find what they need and start studying quickly.",
     deliverables: ["Platform website", "Web design", "Web development", "Study-material storefront"],
   },
+  {
+    slug: "function-flow",
+    title: "Function Flow",
+    client: "Function Flow",
+    year: "2026",
+    category: "SaaS Product Website",
+    services: ["Product design", "Web design", "Web development"],
+    image: "/videos/projects/function-flow-poster.jpg",
+    href: "/work/function-flow",
+    summary:
+      "A product site for an ops and workflow platform — clear narrative, sharp UI moments, and a path from problem to product that feels inevitable.",
+    deliverables: ["Product website", "UI/UX design", "Web development", "Responsive design"],
+  },
 ];
 
 export const careerPerks = [

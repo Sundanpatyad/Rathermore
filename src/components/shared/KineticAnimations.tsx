@@ -25,7 +25,7 @@ export function ScrollProgressRule() {
     <motion.div
       aria-hidden
       style={{ scaleX, transformOrigin: "0% 50%" }}
-      className="fixed inset-x-0 top-0 z-[70] h-[3px] bg-gradient-to-r from-[#FC5D01] via-[#FF4C39] to-[#FC5D01]"
+      className="fixed inset-x-0 top-0 z-[70] h-[3px] bg-gradient-to-r from-[#FC5D02] via-[#FC5D02] to-[#FC5D02]"
     />
   );
 }
@@ -44,9 +44,10 @@ export function MaskReveal({
   return (
     <div className={`overflow-hidden pb-[0.18em] ${className}`}>
       <motion.div
-        initial={reduce ? false : { y: "110%", opacity: 0 }}
+        initial={reduce ? false : { y: "105%", opacity: 0 }}
         whileInView={{ y: "0%", opacity: 1 }}
-        viewport={{ once: true, margin: "-40px" }}
+        // amount:0 fires for above-the-fold heroes already in view (avoids blank clipped titles).
+        viewport={{ once: true, amount: 0, margin: "0px" }}
         transition={{ duration: 0.72, delay, ease: EASE }}
       >
         {children}
@@ -59,7 +60,7 @@ export function MaskReveal({
 export function MagneticTiltCard({
   children,
   className = "",
-  glowColor = "rgba(252, 93, 1, 0.14)",
+  glowColor = "rgba(252, 93, 2, 0.14)",
   maxTilt = 4.5,
 }: {
   children: React.ReactNode;

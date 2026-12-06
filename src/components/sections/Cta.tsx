@@ -5,7 +5,7 @@ import { Reveal } from "@/components/ui/Reveal";
 
 export function Cta() {
   return (
-    <section className="bg-cream pb-20 pt-6 md:pb-28">
+    <section className="bg-transparent pb-20 pt-6 md:pb-28">
       <Reveal>
         <div className="wrap flex flex-col items-center text-center">
           <Image

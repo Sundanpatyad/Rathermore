@@ -855,10 +855,10 @@ function FaqInteractiveSection({ node, px, py }: { node: Node; px: number; py: n
               style={{
                 borderRadius: 20,
                 overflow: "hidden",
-                background: open ? "#FF4C39" : "#FFFFFF",
+                background: open ? "#FC5D02" : "#FFFFFF",
                 color: open ? "#FFFFFF" : "#0A0A0A",
                 boxShadow: open
-                  ? "0 12px 32px rgba(255,76,57,0.22)"
+                  ? "0 12px 32px rgba(252,93,2,0.22)"
                   : "0 2px 12px rgba(10,10,10,0.05), inset 0 0 0 1px rgba(10,10,10,0.08)",
                 transition: "background 0.28s ease, box-shadow 0.28s ease",
               }}
@@ -1132,16 +1132,19 @@ function NodeView({
   // Replace only the card grid — Figma headings (“What we do” / title) stay.
   const brandCardsNodesEarly = (node.c || []).filter(isBrandCard);
   if (brandCardsNodesEarly.length >= 10) {
+    // Wider + taller than the Figma grid so each tilt tile reads larger on desktop.
+    const gridW = Math.min(Math.max(node.w, 1520), 1680);
+    const gridH = Math.max(node.h, 560);
     return (
       <div
         data-node-id={node.id}
         data-brand-grid-3d="1"
         style={{
           position: "absolute",
-          left: node.x - px,
-          top: node.y - py,
-          width: node.w,
-          height: Math.max(node.h, 460),
+          left: node.x - px - (gridW - node.w) / 2,
+          top: node.y - py - (gridH - node.h) / 2,
+          width: gridW,
+          height: gridH,
           boxSizing: "border-box",
           zIndex: 6,
           pointerEvents: "auto",
@@ -1158,7 +1161,7 @@ function NodeView({
     !!node.cr &&
     node.cr >= 100 &&
     !!node.f?.solid &&
-    /#(FC5D01|FF4C39|FE5200|fc5d01|ff4c39)/i.test(node.f.solid);
+    /#(FC5D02|FC5D01|FF4C39|FE5200|fc5d02|fc5d01|ff4c39)/i.test(node.f.solid);
   const hasSpinChild = (node.c || []).some((child) => child.spin || (child.c || []).some((g) => g.spin));
   const hostsBrandCards = (node.c || []).some(
     (child) => isBrandCard(child) || (child.c || []).some(isBrandCard),
@@ -2051,11 +2054,14 @@ function cloneSpec(spec: Spec): Spec {
       n.ty.ah = "CENTER";
       n.w = Math.min(spec.w - 48, Math.max(n.w, spec.w * 0.7));
       n.x = (spec.w - n.w) / 2;
+      // Nudge the block slightly up for breathing room above the capability grid.
+      n.y = (n.y || 0) - 56;
     }
     if (n.tx?.trim() === "What we do" || n.tx?.includes("What we do")) {
       if (n.ty) n.ty.ah = "CENTER";
       n.w = Math.min(220, spec.w);
       n.x = (spec.w - n.w) / 2;
+      if ((n.y || 0) > 4000) n.y = (n.y || 0) - 56;
     }
     // Center the Brands card grid when it's a wide row that sits off-center.
     if (n.brandGrid === 1 || (n.w > spec.w * 0.55 && n.h > 300 && n.h < 600 && (n.y || 0) > 4000)) {
