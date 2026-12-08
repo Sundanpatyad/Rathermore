@@ -7,6 +7,7 @@ import { useEffect, useRef, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { navLinks } from "@/data/site";
 import { ArrowUpRight, MenuIcon } from "@/components/ui/Icons";
+import { ThemeToggle } from "@/components/theme/ThemeProvider";
 
 // "mixed" = the light/dark boundary currently sits behind the header.
 type HeaderTone = "light" | "dark" | "mixed";
@@ -248,7 +249,9 @@ export function SiteHeader() {
           })}
         </nav>
 
-        <div className="hidden justify-self-end min-[1100px]:block">
+        <div className="flex items-center justify-end gap-2 justify-self-end">
+          <ThemeToggle />
+          <div className="hidden min-[1100px]:block">
           <motion.div whileHover={{ y: -1, scale: 1.02 }} whileTap={{ scale: 0.98 }}>
             <Link
               href="/contact"
@@ -258,18 +261,17 @@ export function SiteHeader() {
               <ArrowUpRight className="h-3.5 w-3.5" />
             </Link>
           </motion.div>
+          </div>
+          <button
+            type="button"
+            className={`grid h-11 w-11 place-items-center rounded-full transition-[transform,color] duration-200 active:scale-90 min-[1100px]:hidden ${dark ? "text-white" : "text-ink"}`}
+            aria-expanded={open}
+            aria-label={open ? "Close menu" : "Open menu"}
+            onClick={() => setOpen((v) => !v)}
+          >
+            <MenuIcon open={open} />
+          </button>
         </div>
-
-        {/* Phone + tablet: hamburger */}
-        <button
-          type="button"
-          className={`grid h-11 w-11 place-items-center rounded-full transition-[transform,color] duration-200 active:scale-90 min-[1100px]:hidden ${dark ? "text-white" : "text-ink"}`}
-          aria-expanded={open}
-          aria-label={open ? "Close menu" : "Open menu"}
-          onClick={() => setOpen((v) => !v)}
-        >
-          <MenuIcon open={open} />
-        </button>
       </div>
       </motion.header>
 

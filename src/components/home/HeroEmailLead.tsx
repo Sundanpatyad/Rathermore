@@ -81,7 +81,7 @@ export function HeroEmailLead({
       <div
         className={`flex h-[52px] items-center gap-1.5 rounded-full p-1.5 ${
           onDark
-            ? "bg-white/12 ring-1 ring-white/35 backdrop-blur-md"
+            ? "bg-black/45 ring-1 ring-white/60 shadow-[inset_0_0_0_1px_rgba(255,255,255,0.08)] backdrop-blur-md"
             : "bg-[#EAE0CF]"
         }`}
       >
@@ -99,8 +99,10 @@ export function HeroEmailLead({
             if (status === "error") setStatus("idle");
           }}
           disabled={status === "loading"}
-          className={`h-full min-w-0 flex-1 bg-transparent px-4 text-[15px] outline-none placeholder:opacity-60 xl:text-[14px] ${
-            onDark ? "text-white placeholder:text-white/55" : "text-ink placeholder:text-ash/65"
+          className={`rm-hero-lead-input h-full min-w-0 flex-1 bg-transparent px-4 text-[15px] font-medium outline-none xl:text-[14px] ${
+            onDark
+              ? "text-white caret-white placeholder:text-white/85"
+              : "text-ink placeholder:text-ash/65"
           }`}
         />
         <button

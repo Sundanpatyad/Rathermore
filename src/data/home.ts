@@ -86,10 +86,10 @@ export const projects = {
   eyebrow: "Selected work",
   title: "Projects, Works",
   items: [
-    { title: "Cake Art Studio", year: "2026", services: ["Web design", "Web development"], image: "/videos/projects/cake-art-studio-poster.jpg" },
-    { title: "Innzo", year: "2026", services: ["Product design", "Web development"], image: "/videos/projects/innzo-poster.jpg" },
-    { title: "The Blue Boar Inn", year: "2026", services: ["Web design", "Web development"], image: "/videos/projects/blue-boar-inn-poster.jpg" },
-    { title: "Awakening Classes", year: "2026", services: ["Web design", "Web development"], image: "/videos/projects/awakening-classes-poster.jpg" },
+    { title: "Cake Art Studio", year: "2026", services: ["Web design", "Web development"], image: "/videos/projects/cake-art-studio-v3-poster.jpg" },
+    { title: "Innzo", year: "2026", services: ["Product design", "Web development"], image: "/videos/projects/innzo-v3-poster.jpg" },
+    { title: "The Blue Boar Inn", year: "2026", services: ["Web design", "Web development"], image: "/videos/projects/blue-boar-inn-v3-poster.jpg" },
+    { title: "Awakening Classes", year: "2026", services: ["Web design", "Web development"], image: "/videos/projects/awakening-classes-v3-poster.jpg" },
     { title: "Function Flow", year: "2026", services: ["Product design", "Web development"], image: "/videos/projects/function-flow-poster.jpg" },
   ],
 };
@@ -100,24 +100,24 @@ export const projects = {
  */
 export const projectMedia = {
   "cake-art-studio": {
-    mp4: "/videos/projects/cake-art-studio-1080p30.mp4",
-    webm: "/videos/projects/cake-art-studio-1080p30.webm",
-    poster: "/videos/projects/cake-art-studio-poster.jpg",
+    mp4: "/videos/projects/cake-art-studio-v3-1080p30.mp4",
+    webm: "/videos/projects/cake-art-studio-v3-1080p30.webm",
+    poster: "/videos/projects/cake-art-studio-v3-poster.jpg",
   },
   innzo: {
-    mp4: "/videos/projects/innzo-1080p30.mp4",
-    webm: "/videos/projects/innzo-1080p30.webm",
-    poster: "/videos/projects/innzo-poster.jpg",
+    mp4: "/videos/projects/innzo-v3-1080p30.mp4",
+    webm: "/videos/projects/innzo-v3-1080p30.webm",
+    poster: "/videos/projects/innzo-v3-poster.jpg",
   },
   "blue-boar-inn": {
-    mp4: "/videos/projects/blue-boar-inn-1080p30.mp4",
-    webm: "/videos/projects/blue-boar-inn-1080p30.webm",
-    poster: "/videos/projects/blue-boar-inn-poster.jpg",
+    mp4: "/videos/projects/blue-boar-inn-v3-1080p30.mp4",
+    webm: "/videos/projects/blue-boar-inn-v3-1080p30.webm",
+    poster: "/videos/projects/blue-boar-inn-v3-poster.jpg",
   },
   "awakening-classes": {
-    mp4: "/videos/projects/awakening-classes-1080p30.mp4",
-    webm: "/videos/projects/awakening-classes-1080p30.webm",
-    poster: "/videos/projects/awakening-classes-poster.jpg",
+    mp4: "/videos/projects/awakening-classes-v3-1080p30.mp4",
+    webm: "/videos/projects/awakening-classes-v3-1080p30.webm",
+    poster: "/videos/projects/awakening-classes-v3-poster.jpg",
   },
   "function-flow": {
     mp4: "/videos/projects/function-flow-1080p30.mp4",

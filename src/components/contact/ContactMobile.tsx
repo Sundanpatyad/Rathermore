@@ -2,6 +2,7 @@
 
 import { ContactFormFields } from "@/components/contact/ContactFormFields";
 import { Footer } from "@/components/layout/Footer";
+import { PageHero } from "@/components/shared/PageHero";
 
 const CONTACT_CARDS = [
   { title: "sales@nova.com", body: "Get pricing and plan details instantly" },
@@ -18,11 +19,12 @@ const CONTACT_CARDS = [
 export function ContactMobile() {
   return (
     <div className="text-ink">
+      <PageHero page="contact" />
       <div className="mx-auto w-full max-w-[430px] px-4 pb-16 pt-2 sm:max-w-[640px] sm:px-6 md:max-w-[960px] md:px-8 md:pb-24">
         <section className="pt-4 text-center md:pt-10">
-          <h1 className="font-[family-name:var(--font-urbanist)] text-[34px] font-bold leading-[1.1] tracking-[-0.02em] md:text-[52px]">
+          <h2 className="font-[family-name:var(--font-urbanist)] text-[34px] font-bold leading-[1.1] tracking-[-0.02em] md:text-[52px]">
             Contact Us Today
-          </h1>
+          </h2>
           <p className="mx-auto mt-3 max-w-[320px] text-balance text-[14px] font-medium leading-5 text-muted md:max-w-[480px] md:text-[16px] md:leading-6">
             Tell us about your project. We&apos;re thrilled that you&apos;re here! Let&apos;s make this as
             smooth and enjoyable as possible.

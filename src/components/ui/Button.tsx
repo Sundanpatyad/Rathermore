@@ -1,4 +1,5 @@
 import Link from "next/link";
+import type { ReactNode } from "react";
 import { ArrowUpRight } from "./Icons";
 
 const styles = {
@@ -20,7 +21,7 @@ export function Button({
   className = "",
 }: {
   href: string;
-  children: React.ReactNode;
+  children: ReactNode;
   variant?: Variant;
   className?: string;
 }) {
@@ -31,6 +32,18 @@ export function Button({
     >
       {children}
       <ArrowUpRight />
+    </Link>
+  );
+}
+
+/** Underlined text CTA — matches rathermore-v3 TextLink. */
+export function TextLink({ href, children }: { href: string; children: ReactNode }) {
+  return (
+    <Link href={href} className="group inline-flex items-center gap-2 text-[15px] text-cream">
+      <span className="border-b border-cream/40 pb-px transition-colors duration-300 group-hover:border-cream">
+        {children}
+      </span>
+      <ArrowUpRight className="h-3.5 w-3.5 transition-transform duration-300 group-hover:translate-x-0.5" />
     </Link>
   );
 }

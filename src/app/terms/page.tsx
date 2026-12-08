@@ -10,8 +10,7 @@ export const metadata: Metadata = {
 export default function TermsPage() {
   return (
     <LegalClient
-      eyebrow="Legal"
-      title="Terms & Conditions"
+      hero="terms"
       updated="December 2026"
       sections={termsSections}
     />

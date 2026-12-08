@@ -1,15 +1,12 @@
 "use client";
 
 import { useState, type FormEvent } from "react";
-import Image from "next/image";
 import { AnimatePresence, motion } from "framer-motion";
 import { ArrowUpRight, CheckCircle2, ChevronDown, MapPin, X } from "lucide-react";
 import { careerPerks, careerRoles, type CareerRole } from "@/data/pages";
 import { PageShell } from "@/components/shared/PageShell";
-import {
-  MagneticTiltCard,
-  ParallaxFrame
-} from "@/components/shared/KineticAnimations";
+import { PageHero } from "@/components/shared/PageHero";
+import { MagneticTiltCard } from "@/components/shared/KineticAnimations";
 import { Reveal } from "@/components/ui/Reveal";
 
 const DEPARTMENTS = ["All", "Design", "Strategy", "Engineering", "Growth"] as const;
@@ -30,33 +27,7 @@ export function CareerClient() {
 
   return (
     <PageShell showCta={false}>
-      {/* Hero */}
-      <section className="wrap pb-10 pt-12 md:pt-20">
-        <div className="grid gap-6 lg:grid-cols-[1.2fr_0.8fr] lg:items-end">
-          <h1 className="text-[44px] font-bold leading-[1.02] tracking-[-0.03em] text-ink sm:text-[64px] lg:text-[78px]">
-            Not made
-            <br />
-            to fit the mould.
-          </h1>
-          <Reveal delay={0.1}>
-            <p className="text-[16px] font-medium leading-7 text-ash md:text-[18px]">
-              We value the question nobody thought to ask, the perspective nobody expected and the
-              courage to try something unfamiliar. Come as you are. Bring something only you can.
-            </p>
-          </Reveal>
-        </div>
-
-        <ParallaxFrame className="mt-10 aspect-[16/9] w-full rounded-[28px] bg-ink md:aspect-[16/7]">
-          <Image
-            src="/images/about/team-group.webp"
-            alt="Team Rathermore collaborating"
-            fill
-            priority
-            className="object-cover"
-            sizes="1200px"
-          />
-        </ParallaxFrame>
-      </section>
+      <PageHero page="career" />
 
       {/* Perks Bento */}
       <section className="wrap py-12 md:py-16">
@@ -88,7 +59,7 @@ export function CareerClient() {
       </section>
 
       {/* Open Roles Filter & Accordion */}
-      <section className="wrap pb-24 pt-4">
+      <section id="open-roles" className="wrap scroll-mt-24 pb-24 pt-4">
         <div className="flex flex-col justify-between gap-4 md:flex-row md:items-end">
           <div>
             <p className="text-[13px] font-semibold uppercase tracking-[0.1em] text-brand">

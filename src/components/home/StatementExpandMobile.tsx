@@ -46,6 +46,7 @@ export function StatementExpandMobile() {
     let smoothVel = 0;
     let lastW = -1;
     let lastH = -1;
+    let ribbonLen = 0;
 
     const sync = (now: number) => {
       const dt = Math.min((now - lastTime) / 1000, 0.05);
@@ -150,11 +151,14 @@ export function StatementExpandMobile() {
       }
 
       if (ribbon && ribbonSvg) {
-        const dashLen = 1400;
-        const draw = Math.min(1, 0.46 + expandRaw * 0.54);
-        ribbon.style.strokeDashoffset = `${(dashLen * (1 - draw)).toFixed(1)}`;
-        const ribbonFade = 1 - Math.min(Math.max((t - 0.6) / 0.3, 0), 1);
-        ribbonSvg.style.opacity = `${(0.9 * ribbonFade).toFixed(3)}`;
+        if (!ribbonLen) {
+          ribbonLen = ribbon.getTotalLength();
+          ribbon.style.strokeDasharray = `${ribbonLen}`;
+        }
+        const draw = Math.min(1, 0.04 + Math.max(0, expandRaw) / 0.4);
+        ribbon.style.strokeDashoffset = `${(ribbonLen * (1 - draw)).toFixed(1)}`;
+        ribbonSvg.style.transform = "none";
+        ribbonSvg.style.opacity = "0.9";
       }
 
       renderer.render({
@@ -230,12 +234,12 @@ export function StatementExpandMobile() {
         >
           <path
             ref={ribbonRef}
-            d="M -20 18 C 90 110, 155 245, 130 430 C 105 600, 265 650, 430 515"
+            d="M -40 36 C 70 110, 150 240, 130 420 C 150 560, 280 620, 470 480"
             stroke="#FC5D02"
             strokeWidth="12"
             strokeLinecap="round"
-            strokeDasharray="1400"
-            strokeDashoffset="760"
+            strokeDasharray="1600"
+            strokeDashoffset="1600"
             opacity="0.9"
           />
         </svg>

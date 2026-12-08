@@ -5,6 +5,7 @@ import { FluidCursor } from "@/components/FluidCursor";
 import { SplashScreen } from "@/components/SplashScreen";
 import { PageMotion } from "@/components/shared/PageMotion";
 import KineticGrid from "@/components/ui/kinetic-grid";
+import { ThemeProvider, themeBootScript } from "@/components/theme/ThemeProvider";
 import "./globals.css";
 
 // Self-hosted — avoids next/font/google flake when Google returns extensionless /l/font?kit= URLs.
@@ -134,10 +135,14 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en">
+    <html lang="en" suppressHydrationWarning>
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: themeBootScript }} />
+      </head>
       <body
         className={`${urbanist.variable} ${inter.variable} ${manrope.variable} antialiased`}
       >
+        <ThemeProvider>
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{ __html: JSON.stringify(organizationSchema) }}
@@ -149,6 +154,7 @@ export default function RootLayout({
             <PageMotion>{children}</PageMotion>
           </SmoothScroll>
         </KineticGrid>
+        </ThemeProvider>
       </body>
     </html>
   );
