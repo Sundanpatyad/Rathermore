@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useCallback, ReactNode } from "react";
+import { useEffect, useRef, useCallback, useState, ReactNode } from "react";
 import { cn } from "@/lib/utils";
 
 // ─── Types ────────────────────────────────────────────────────────────────────
@@ -61,7 +61,16 @@ export default function KineticGrid({
   className?: string;
   globalColor?: "light" | "default" | "monochrome";
 }) {
+  const [scheme, setScheme] = useState<"light" | "dark">("light");
   const canvasRef = useRef<HTMLCanvasElement>(null);
+
+  useEffect(() => {
+    const read = () => setScheme(document.documentElement.dataset.theme === "dark" ? "dark" : "light");
+    read();
+    const observer = new MutationObserver(read);
+    observer.observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
+    return () => observer.disconnect();
+  }, []);
   const dotsCanvasRef = useRef<HTMLCanvasElement | null>(null);
 
   const mouseRef = useRef<Point>({ x: -9999, y: -9999 });
@@ -145,17 +154,24 @@ export default function KineticGrid({
       const mouse = mouseRef.current;
       const ripples = ripplesRef.current;
 
+      const lightTheme = {
+        bg: scheme === "dark" ? "#090909" : "#FFFFFF",
+        dotColor: scheme === "dark" ? "rgba(243,239,232,0.08)" : "rgba(10,10,10,0.055)",
+        lineBase:
+          scheme === "dark"
+            ? { r: 243, g: 239, b: 232, a: 0.08 }
+            : { r: 10, g: 10, b: 10, a: 0.055 },
+        lineActive: { r: 252, g: 93, b: 1, a: 0.55 },
+        nodeBase:
+          scheme === "dark"
+            ? { r: 243, g: 239, b: 232, a: 0.22 }
+            : { r: 10, g: 10, b: 10, a: 0.14 },
+        nodeActive: { r: 252, g: 93, b: 1, a: 0.95 },
+        glow: "252,93,2",
+        ripple: "252,93,2",
+      };
       const theme = {
-        light: {
-          bg: "#FFFFFF",
-          dotColor: "rgba(10,10,10,0.055)",
-          lineBase: { r: 10, g: 10, b: 10, a: 0.055 },
-          lineActive: { r: 252, g: 93, b: 1, a: 0.55 },
-          nodeBase: { r: 10, g: 10, b: 10, a: 0.14 },
-          nodeActive: { r: 252, g: 93, b: 1, a: 0.95 },
-          glow: "252,93,2",
-          ripple: "252,93,2",
-        },
+        light: lightTheme,
         default: {
           bg: "#161618",
           dotColor: "rgba(255,255,255,0.05)",
@@ -307,7 +323,7 @@ export default function KineticGrid({
         ctx.stroke();
       }
     },
-    [getWarpedPoint, globalColor],
+    [getWarpedPoint, globalColor, scheme],
   );
 
   // ── Animation loop ──────────────────────────────────────────────────────────
@@ -354,7 +370,11 @@ export default function KineticGrid({
       if (!dctx) return;
       dctx.setTransform(dpr, 0, 0, dpr, 0, 0);
       dctx.fillStyle =
-        globalColor === "light" ? "rgba(10,10,10,0.055)" : "rgba(255,255,255,0.05)";
+        scheme === "dark"
+          ? "rgba(243,239,232,0.08)"
+          : globalColor === "light"
+            ? "rgba(10,10,10,0.055)"
+            : "rgba(255,255,255,0.05)";
       dctx.beginPath();
       for (let x = DOT_SPACING / 2; x < w; x += DOT_SPACING) {
         for (let y = DOT_SPACING / 2; y < h; y += DOT_SPACING) {
@@ -409,7 +429,7 @@ export default function KineticGrid({
         cancelAnimationFrame(rafRef.current);
       }
     };
-  }, [animate, globalColor]);
+  }, [animate, globalColor, scheme]);
 
   // ── Render ──────────────────────────────────────────────────────────────────
 
@@ -418,7 +438,7 @@ export default function KineticGrid({
       ? "bg-[#000000]"
       : globalColor === "default"
         ? "bg-[#161618]"
-        : "bg-[#FFFFFF]";
+        : "bg-[var(--rm-page)]";
 
   return (
     <div className={cn("relative min-h-screen w-full overflow-x-clip", bgClass, className)}>

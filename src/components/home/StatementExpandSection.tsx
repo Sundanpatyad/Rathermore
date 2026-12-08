@@ -53,6 +53,7 @@ export function StatementExpandSection({
     let prevT = 0;
     let smoothVel = 0;
     let lastPinH = -1;
+    let ribbonLen = 0;
 
     const sync = (now: number) => {
       const dt = Math.min((now - lastTime) / 1000, 0.05);
@@ -136,11 +137,16 @@ export function StatementExpandSection({
       }
 
       if (ribbon && ribbonSvg) {
-        const dashLen = 2600;
-        const draw = Math.min(1, 0.42 + expandRaw * 0.58);
-        ribbon.style.strokeDashoffset = `${(dashLen * (1 - draw)).toFixed(1)}`;
-        const ribbonFade = 1 - Math.min(Math.max((t - 0.6) / 0.3, 0), 1);
-        ribbonSvg.style.opacity = `${(0.92 * ribbonFade).toFixed(3)}`;
+        if (!ribbonLen) {
+          ribbonLen = ribbon.getTotalLength();
+          ribbon.style.strokeDasharray = `${ribbonLen}`;
+        }
+        // Draws in from the left. The path itself runs off the right edge and
+        // leaves with the section as it scrolls, the way the Lusion stroke does.
+        const draw = Math.min(1, 0.04 + Math.max(0, expandRaw) / 0.4);
+        ribbon.style.strokeDashoffset = `${(ribbonLen * (1 - draw)).toFixed(1)}`;
+        ribbonSvg.style.transform = "none";
+        ribbonSvg.style.opacity = "0.92";
       }
 
       // Render subdivided curved / squeezed video mesh in WebGL.
@@ -227,6 +233,7 @@ export function StatementExpandSection({
         <svg
           ref={ribbonSvgRef}
           viewBox="0 0 1920 900"
+          preserveAspectRatio="none"
           fill="none"
           aria-hidden
           style={{
@@ -239,12 +246,12 @@ export function StatementExpandSection({
         >
           <path
             ref={ribbonRef}
-            d="M -60 -10 C 260 110, 560 280, 580 560 C 600 840, 1220 820, 2060 440"
+            d="M -120 128 C 80 150, 280 250, 460 430 C 740 640, 1320 700, 2140 360"
             stroke="#FC5D02"
             strokeWidth="30"
             strokeLinecap="round"
-            strokeDasharray="2600"
-            strokeDashoffset="1500"
+            strokeDasharray="3000"
+            strokeDashoffset="3000"
             opacity="0.92"
           />
         </svg>

@@ -50,10 +50,34 @@ html {
   scroll-behavior: auto; /* Lenis owns smooth scrolling */
 }
 
+:root {
+  --rm-text: #0a0a0a;
+  --rm-text-soft: #737373;
+  --rm-surface: #ffffff;
+  --rm-sand: #eae0cf;
+  --rm-page: #ffffff;
+  --rm-line: rgba(10, 10, 10, 0.14);
+  color-scheme: light;
+}
+
+html[data-theme="dark"] {
+  --rm-text: #f3efe8;
+  --rm-text-soft: #c8c8c8;
+  --rm-surface: #141414;
+  --rm-sand: #221e1a;
+  --rm-page: #090909;
+  --rm-line: rgba(243, 239, 232, 0.16);
+  --muted: #c8c8c8;
+  --muted-2: #b5b5b5;
+  --nav: #f3efe8;
+  --ash: #e4e4e4;
+  color-scheme: dark;
+}
+
 body {
   margin: 0;
-  background: #ffffff;
-  color: var(--ink);
+  background: var(--rm-page);
+  color: var(--rm-text);
   /* --font-sans lives in `@theme inline` (never emitted as a CSS var), so point at the font directly. */
   font-family: var(--font-urbanist), ui-sans-serif, system-ui, sans-serif;
   font-weight: 500;
@@ -209,6 +233,22 @@ body {
   color: #fff;
 }
 
+/* Display type — matches rathermore-v3 page heroes. */
+.display {
+  font-family: var(--font-urbanist), ui-sans-serif, system-ui, sans-serif;
+  font-weight: 700;
+  letter-spacing: -0.045em;
+  /* Room for the left side of S / tight tracking so a parent mask can't shave glyphs. */
+  line-height: 1.05;
+  padding-inline: 0.08em;
+  margin-inline: -0.08em;
+}
+
+.font-num {
+  font-family: var(--font-manrope), ui-sans-serif, system-ui, sans-serif;
+  font-variant-numeric: tabular-nums;
+}
+
 /* Main content width confirmed in the brief as ~1200. Side inset approximated. */
 .wrap {
   width: min(1200px, calc(100% - 40px));
@@ -260,6 +300,18 @@ body {
   }
 }
 
+/* Hero email pill — kill Chrome/Safari autofill white/yellow wash on the red portrait. */
+.rm-hero-lead-input:-webkit-autofill,
+.rm-hero-lead-input:-webkit-autofill:hover,
+.rm-hero-lead-input:-webkit-autofill:focus,
+.rm-hero-lead-input:-webkit-autofill:active {
+  -webkit-text-fill-color: #ffffff !important;
+  caret-color: #ffffff;
+  border-radius: 9999px;
+  transition: background-color 99999s ease-in-out 0s;
+  box-shadow: 0 0 0 1000px rgba(0, 0, 0, 0.45) inset !important;
+}
+
 /* Real contact form controls — centered placeholders, usable focus. */
 .rm-contact-control::placeholder {
   color: #737373;
@@ -286,6 +338,88 @@ select.rm-contact-control:focus {
 a,
 button {
   -webkit-tap-highlight-color: transparent;
+}
+
+/* Dark mode — neutrals flip, brand orange and intentional dark bands stay. */
+html[data-theme="dark"] .text-ink,
+html[data-theme="dark"] .text-nav {
+  color: var(--rm-text);
+}
+
+html[data-theme="dark"] .text-muted,
+html[data-theme="dark"] .text-muted-2,
+html[data-theme="dark"] .text-ash {
+  color: var(--rm-text-soft);
+}
+
+html[data-theme="dark"] .text-ink\/40 { color: rgb(243 239 232 / 0.4); }
+html[data-theme="dark"] .text-ink\/45 { color: rgb(243 239 232 / 0.5); }
+html[data-theme="dark"] .text-ink\/55 { color: rgb(243 239 232 / 0.6); }
+html[data-theme="dark"] .text-ink\/60 { color: rgb(243 239 232 / 0.65); }
+html[data-theme="dark"] .text-ink\/70 { color: rgb(243 239 232 / 0.75); }
+html[data-theme="dark"] .text-ink\/75 { color: rgb(243 239 232 / 0.8); }
+html[data-theme="dark"] .text-ink\/80 { color: rgb(243 239 232 / 0.85); }
+
+html[data-theme="dark"] .text-\[\#0A0A0A\],
+html[data-theme="dark"] .text-\[\#0a0a0a\] {
+  color: var(--rm-text);
+}
+
+html[data-theme="dark"] .bg-white {
+  background-color: var(--rm-surface);
+}
+
+html[data-theme="dark"] .bg-white\/80,
+html[data-theme="dark"] .bg-white\/70 {
+  background-color: rgb(20 20 20 / 0.88);
+}
+
+html[data-theme="dark"] .bg-white\/55,
+html[data-theme="dark"] .bg-white\/45 {
+  background-color: rgb(9 9 9 / 0.72);
+}
+
+html[data-theme="dark"] .bg-cream,
+html[data-theme="dark"] .bg-soft,
+html[data-theme="dark"] .bg-\[\#EAE0CF\],
+html[data-theme="dark"] .bg-\[\#eae0cf\],
+html[data-theme="dark"] .bg-\[\#E7E1D6\],
+html[data-theme="dark"] .bg-\[\#F3EFE8\],
+html[data-theme="dark"] .bg-\[\#f3efe8\],
+html[data-theme="dark"] .bg-\[\#FFFFFF\],
+html[data-theme="dark"] .bg-\[\#ffffff\] {
+  background-color: var(--rm-sand);
+  color: var(--rm-text);
+}
+
+html[data-theme="dark"] .border-ink,
+html[data-theme="dark"] .border-ink\/10,
+html[data-theme="dark"] .border-ink\/15,
+html[data-theme="dark"] .border-ink\/20,
+html[data-theme="dark"] .border-ink\/25 {
+  border-color: var(--rm-line);
+}
+
+html[data-theme="dark"] :is(a, button).bg-white,
+html[data-theme="dark"] :is(a, button).hover\:bg-white:hover,
+html[data-theme="dark"] :is(a, button).hover\:bg-\[\#f3efe8\]:hover {
+  background-color: #ffffff;
+  color: #0a0a0a;
+}
+
+html[data-theme="dark"] :is(a, button).bg-white.text-ink,
+html[data-theme="dark"] :is(a, button).bg-white .text-ink,
+html[data-theme="dark"] :is(a, button).hover\:text-ink:hover {
+  color: #0a0a0a;
+}
+
+html[data-theme="dark"] ::placeholder {
+  color: #a3a3a3;
+}
+
+html[data-theme="dark"] ::selection {
+  background: rgba(252, 93, 2, 0.35);
+  color: #fff;
 }
 
 @media (prefers-reduced-motion: reduce) {

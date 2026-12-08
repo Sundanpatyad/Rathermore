@@ -15,17 +15,45 @@ import {
 
 const EASE = [0.22, 1, 0.36, 1] as const;
 
-/** Fixed hairline reading / scroll progress indicator right under the viewport top. */
+/**
+ * Orange rule that draws in from the left as the page scrolls.
+ * Reads window scroll directly so it still runs on the home screen,
+ * where the document's overflow handling leaves Framer's useScroll at 0.
+ */
 export function ScrollProgressRule() {
   const reduce = useReducedMotion();
-  const { scrollYProgress } = useScroll();
-  const scaleX = useSpring(scrollYProgress, { stiffness: 220, damping: 32, restDelta: 0.001 });
+  const ref = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (reduce) return;
+    const el = ref.current;
+    if (!el) return;
+    let raf = 0;
+    const update = () => {
+      const max = document.documentElement.scrollHeight - window.innerHeight;
+      const progress = max > 1 ? Math.min(1, Math.max(0, window.scrollY / max)) : 0;
+      el.style.transform = `scaleX(${progress})`;
+    };
+    const onScroll = () => {
+      cancelAnimationFrame(raf);
+      raf = requestAnimationFrame(update);
+    };
+    update();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    window.addEventListener("resize", onScroll);
+    return () => {
+      cancelAnimationFrame(raf);
+      window.removeEventListener("scroll", onScroll);
+      window.removeEventListener("resize", onScroll);
+    };
+  }, [reduce]);
+
   if (reduce) return null;
   return (
-    <motion.div
+    <div
+      ref={ref}
       aria-hidden
-      style={{ scaleX, transformOrigin: "0% 50%" }}
-      className="fixed inset-x-0 top-0 z-[70] h-[3px] bg-gradient-to-r from-[#FC5D02] via-[#FC5D02] to-[#FC5D02]"
+      className="pointer-events-none fixed inset-x-0 top-0 z-[70] h-[3px] origin-left scale-x-0 bg-[#FC5D02]"
     />
   );
 }
@@ -42,7 +70,7 @@ export function MaskReveal({
 }) {
   const reduce = useReducedMotion();
   return (
-    <div className={`-mx-[0.06em] -mt-[0.12em] overflow-hidden px-[0.06em] pb-[0.26em] pt-[0.12em] ${className}`}>
+    <div className={`-mx-[0.18em] -mt-[0.12em] overflow-hidden px-[0.18em] pb-[0.28em] pt-[0.16em] ${className}`}>
       <motion.div
         initial={reduce ? false : { y: "105%", opacity: 0 }}
         whileInView={{ y: "0%", opacity: 1 }}

@@ -1,97 +1,80 @@
 "use client";
 
 import Link from "next/link";
-import { motion } from "framer-motion";
-import { ArrowRight } from "lucide-react";
 import { workCaseStudies } from "@/data/pages";
 import type { ProjectSlug } from "@/data/home";
 import { ProjectVideo } from "@/components/shared/ProjectVideo";
 import { PageShell } from "@/components/shared/PageShell";
-import { PageHero } from "@/components/shared/PageHero";
-
-const EASE = [0.22, 1, 0.36, 1] as const;
+import { WorkHero } from "@/components/heroes/WorkHero";
 
 /**
- * PSQUARE-style work folds: sticky copy left, looping project video right.
+ * Work index: Rathermore hero and type, with the two-up project grid
+ * and the letter-roll hover from the projects reference.
  */
-function WorkVideoFold({
-  project,
-  index,
-}: {
-  project: (typeof workCaseStudies)[number];
-  index: number;
-}) {
+function RollingTitle({ title }: { title: string }) {
   return (
-    <article className="relative min-h-[100svh] bg-black text-white md:grid md:min-h-[100svh] md:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)]">
-      {/* Copy — sticky on desktop while the fold scrolls */}
-      <div className="relative z-10 flex flex-col justify-between px-6 py-10 sm:px-8 md:sticky md:top-0 md:h-[100svh] md:px-10 md:py-16 lg:px-14 lg:py-20">
-        <div>
-          <motion.h2
-            initial={{ opacity: 0, y: 18 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true, amount: 0.5 }}
-            transition={{ duration: 0.55, delay: 0.05, ease: EASE }}
-            className="max-w-[12ch] text-[40px] font-bold leading-[1.02] tracking-[-0.035em] sm:text-[52px] lg:text-[64px]"
-          >
-            {project.title}
-          </motion.h2>
-        </div>
-
-        <div className="mt-10 max-w-[38ch] md:mt-0">
-          <motion.p
-            initial={{ opacity: 0, y: 14 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true, amount: 0.5 }}
-            transition={{ duration: 0.5, delay: 0.12, ease: EASE }}
-            className="text-[15px] font-medium leading-6 text-white/65 sm:text-[16px] sm:leading-7"
-          >
-            {project.summary}
-          </motion.p>
-          <motion.div
-            initial={{ opacity: 0, y: 12 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true, amount: 0.5 }}
-            transition={{ duration: 0.45, delay: 0.18, ease: EASE }}
-            className="mt-7"
-          >
-            <Link
-              href={`/work/${project.slug}`}
-              className="inline-flex h-11 items-center gap-2 rounded-full bg-white px-5 text-[14px] font-semibold text-ink transition-colors hover:bg-[#FC5D02] hover:text-white"
-            >
-              Explore
-              <ArrowRight className="h-4 w-4" />
-            </Link>
-          </motion.div>
-        </div>
+    <div className="relative h-[1em] overflow-hidden text-[clamp(1.75rem,2.6vw,2.5rem)] leading-none tracking-[-0.03em]">
+      <span
+        aria-hidden
+        className="absolute top-[0.12em] left-0 block h-[0.72em] w-[0.72em] -translate-x-[140%] text-brand transition-transform duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:translate-x-0 motion-reduce:transition-none"
+      >
+        <svg viewBox="0 0 24 24" className="h-full w-full" fill="none" stroke="currentColor" strokeWidth="1.6">
+          <path d="M4 12h15M13 6l6 6-6 6" strokeLinecap="round" strokeLinejoin="round" />
+        </svg>
+      </span>
+      <div className="flex translate-x-0 transition-transform duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:translate-x-[1.05em] motion-reduce:transition-none motion-reduce:group-hover:translate-x-0">
+        {[...title].map((ch, i) =>
+          ch === " " ? (
+            <span key={`${ch}-${i}`} className="w-[0.3em] shrink-0" />
+          ) : (
+            <span key={`${ch}-${i}`} className="block h-[1em] overflow-hidden">
+              <span
+                className="flex translate-y-0 flex-col transition-transform duration-700 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:-translate-y-[3em] motion-reduce:transition-none motion-reduce:group-hover:translate-y-0"
+                style={{ transitionDelay: `${i * 28}ms` }}
+              >
+                {Array.from({ length: 4 }, (_, copy) => (
+                  <span key={copy} className="block h-[1em] leading-none">
+                    {ch}
+                  </span>
+                ))}
+              </span>
+            </span>
+          ),
+        )}
       </div>
-
-      {/* Video stage */}
-      <div className="relative min-h-[58svh] overflow-hidden bg-black md:min-h-[100svh]">
-        <ProjectVideo
-          slug={project.slug as ProjectSlug}
-          label={`${project.title} website showcase`}
-        />
-        {/* Soft edge so type stays readable if video spills */}
-        <div
-          aria-hidden
-          className="pointer-events-none absolute inset-y-0 left-0 w-24 bg-gradient-to-r from-black/70 to-transparent md:w-32"
-        />
-        <span className="sr-only">Project {index + 1}</span>
-      </div>
-    </article>
+    </div>
   );
 }
 
 export function WorkClient() {
   return (
     <PageShell>
-      <PageHero page="work" />
-
-      {/* Full-bleed video folds — reference: PSQUARE work section */}
-      <section className="bg-black" aria-label="Selected work">
-        {workCaseStudies.map((project, index) => (
-          <WorkVideoFold key={project.slug} project={project} index={index} />
-        ))}
+      <WorkHero />
+      <section className="bg-transparent py-16 text-ink md:py-24">
+        <div className="wrap-wide grid grid-cols-1 gap-x-6 gap-y-14 md:grid-cols-2 md:gap-x-8 md:gap-y-20">
+          {workCaseStudies.map((project) => (
+            <Link
+              key={project.slug}
+              href={`/work/${project.slug}`}
+              className="group block"
+            >
+              <div className="relative aspect-[100/65] overflow-hidden rounded-[24px] bg-ink md:rounded-[28px]">
+                <div className="absolute inset-0 transition-transform duration-700 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:scale-[1.04] motion-reduce:transition-none motion-reduce:group-hover:scale-100">
+                  <ProjectVideo
+                    slug={project.slug as ProjectSlug}
+                    label={`${project.title} website showcase`}
+                  />
+                </div>
+              </div>
+              <p className="mt-5 text-[13px] font-semibold tracking-[0.12em] text-brand uppercase">
+                {project.services.join(" · ")}
+              </p>
+              <div className="mt-2 font-bold text-ink">
+                <RollingTitle title={project.title} />
+              </div>
+            </Link>
+          ))}
+        </div>
       </section>
     </PageShell>
   );

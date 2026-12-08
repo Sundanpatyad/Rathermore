@@ -17,7 +17,6 @@ import { Footer } from "@/components/layout/Footer";
 import { ContactMobile } from "@/components/contact/ContactMobile";
 import { ContactFormFields } from "@/components/contact/ContactFormFields";
 import { HomeMobile } from "@/components/home/HomeMobile";
-import { HeroShowreel } from "@/components/home/HeroShowreel";
 import { HeroEmailLead } from "@/components/home/HeroEmailLead";
 import { AboutMobile } from "@/components/about/AboutMobile";
 import { AboutHeroSection } from "@/components/about/AboutHeroSection";
@@ -26,8 +25,10 @@ import {
   STATEMENT_SECTION_H,
   StatementExpandSection,
 } from "@/components/home/StatementExpandSection";
+import { HomeLineJourney } from "@/components/home/HomeLineJourney";
 import webpFills from "@/data/webp-fills.json";
 import { DepthDimensions3D } from "@/components/about/DepthDimensions3D";
+import { themePaint } from "@/components/theme/paint";
 import { faqContent } from "@/data/faq";
 import { services, stackProjects, type ProjectSlug } from "@/data/home";
 import { ProjectVideo } from "@/components/shared/ProjectVideo";
@@ -95,6 +96,8 @@ type Node = {
   contactFormInteractive?: number;
   statementExpand?: number;
   showreel?: number;
+  /** Optional stacking order for nodes that must sit above section backdrops. */
+  z?: number;
   /** Home Projects stack: replace this full-card photo with the project showcase video. */
   projectMedia?: ProjectSlug;
   spin?: number;
@@ -131,7 +134,7 @@ function withAlpha(hex: string, op: number) {
 }
 
 function gradientCss(fill: Fill) {
-  const stops = (fill.stops || []).map((s) => `${s.c} ${(s.p * 100).toFixed(2)}%`).join(", ");
+  const stops = (fill.stops || []).map((s) => `${themePaint(s.c, "bg")} ${(s.p * 100).toFixed(2)}%`).join(", ");
   const tf = fill.tf || [1, 0, 0.5, 0, 1, 0.5];
   if (fill.grad === "radial") {
     const [a, b, tx, c, d, ty] = tf;
@@ -216,10 +219,6 @@ function getMarqueeContentWidth(node: Node): number {
 function isBrandCard(node: Node) {
   return Math.abs(node.w - 218.33) < 2 && Math.abs(node.h - 220) < 2 && (node.c?.length ?? 0) > 0;
 }
-
-/** Desktop hero showreel: card width + vertical breathing room, in Figma design px. */
-const SHOWREEL_W = 1560;
-const SHOWREEL_PAD_Y = 70;
 
 const PROCESS_SECTION_H = 3000;
 const PROCESS_CARD_IDS = ["5:695", "5:706", "5:717", "5:728"] as const;
@@ -1083,31 +1082,6 @@ function NodeView({
       </div>
     );
   }
-  if (node.showreel) {
-    // Hero showreel: 16:9 video card, centred in the frame with even breathing room.
-    const w = Math.min(SHOWREEL_W, node.w);
-    return (
-      <div
-        data-node-id={node.id}
-        data-hero-showreel-slot="1"
-        style={{
-          position: "absolute",
-          left: node.x - px,
-          top: node.y - py,
-          width: node.w,
-          height: node.h,
-          display: "flex",
-          justifyContent: "center",
-          alignItems: "center",
-        }}
-      >
-        <div style={{ width: w, height: Math.round((w * 9) / 16) }}>
-          <HeroShowreel fill radius={40} />
-        </div>
-      </div>
-    );
-  }
-
   // Hero CTA row → email lead capture (aligned with existing pill chrome).
   if (node.id === "6:1573") {
     return (
@@ -1197,7 +1171,9 @@ function NodeView({
     // Keep CTA ornament above the FAQ cream plane so the ring is never clipped.
     ...(node.spin || hasSpinChild || node.id === "191:9651" || node.id === "191:9652"
       ? { zIndex: 30 }
-      : null),
+      : node.z
+        ? { zIndex: node.z }
+        : null),
     ...(POINTER_PASS_THROUGH_IDS.has(node.id) ? { pointerEvents: "none" } : null),
   };
   if (node.rot && !node.spin) {
@@ -1209,13 +1185,13 @@ function NodeView({
   if (node.radii) style.borderRadius = node.radii.map((n) => `${n}px`).join(" ");
   if (node.f?.solid && node.tx == null && !node.svg && !SELECT_CHEVRON_IDS.has(node.id)) {
     const op = node.f.op ?? 1;
-    style.backgroundColor = op < 1 ? withAlpha(node.f.solid, op) : node.f.solid;
+    style.backgroundColor = op < 1 ? withAlpha(node.f.solid, op) : themePaint(node.f.solid, "bg");
   }
   if (node.f?.grad && !node.svg) style.backgroundImage = gradientCss(node.f);
   if (node.s) {
     style.borderStyle = "solid";
     style.borderWidth = node.s.w;
-    style.borderColor = node.s.hex;
+    style.borderColor = themePaint(node.s.hex, "line");
   }
   const marqueeContentW = node.marquee ? getMarqueeContentWidth(node) : 0;
   if (node.marquee) {
@@ -1238,7 +1214,7 @@ function NodeView({
       width: "100%",
       height: "100%",
       margin: 0,
-      color: ty.c,
+      color: themePaint(ty.c, "text"),
       fontFamily: fontVar[ty.ff] || ty.ff,
       fontWeight: ty.fw,
       fontSize: ty.fs,
@@ -1276,7 +1252,7 @@ function NodeView({
           style={{
             width: "100%",
             height: "100%",
-            backgroundColor: node.f.op != null && node.f.op < 1 ? withAlpha(node.f.solid, node.f.op) : node.f.solid,
+            backgroundColor: node.f.op != null && node.f.op < 1 ? withAlpha(node.f.solid, node.f.op) : themePaint(node.f.solid, "bg"),
             WebkitMaskImage: `url(/svgs/${node.svg})`,
             maskImage: `url(/svgs/${node.svg})`,
             WebkitMaskSize: "contain",
@@ -1686,30 +1662,6 @@ function cloneSpec(spec: Spec): Spec {
       cloned.h += statementExtraH;
     }
 
-    // Hero showreel block: sits between the hero ticker and the "Think Beyond" statement.
-    if (stmtNode) {
-      const showreelH = Math.round((SHOWREEL_W * 9) / 16) + SHOWREEL_PAD_Y * 2;
-      const showreelY = stmtNode.y;
-      shiftFromY(cloned.tree, showreelY - 0.5, showreelH);
-      const host = findNode(cloned.tree, "7:1711");
-      if (host) {
-        (host.c ||= []).push({
-          id: "hero-showreel",
-          x: 0,
-          y: showreelY,
-          w: cloned.w,
-          h: showreelH,
-          showreel: 1,
-        });
-      }
-      for (const containerId of ["7:1711", "27:2903", "52:4299"]) {
-        const container = findNode(cloned.tree, containerId);
-        if (container) container.h += showreelH;
-      }
-      cloned.tree.h += showreelH;
-      cloned.h += showreelH;
-    }
-
     const homeClients = findNode(cloned.tree, "5:543");
     if (homeClients) {
       collapseClientsSection("5:543", "27:2903", ["27:2903", "52:4299"], homeClients.h);
@@ -2046,23 +1998,52 @@ function cloneSpec(spec: Spec): Spec {
       n.w = spec.w;
     }
 
-    // Keep Brands We Shaped heading visually centered in the artboard and match "What we offer / Service" size.
+    // Keep “What we do / Depth in Every Dimension” above section photo backdrops,
+    // centered in the artboard, and sized like “What we offer / Service”.
     if (n.tx?.includes("Depth in Every Dimension") && n.ty) {
       n.ty.ff = "Urbanist";
       n.ty.fw = 700;
       n.ty.fs = 89;
+      n.ty.lh = 98;
       n.ty.ls = 0;
       n.ty.ah = "CENTER";
+      n.h = 98;
       n.w = Math.min(spec.w - 48, Math.max(n.w, spec.w * 0.7));
       n.x = (spec.w - n.w) / 2;
-      // Nudge the block slightly up for breathing room above the capability grid.
-      n.y = (n.y || 0) - 56;
+      n.z = 5;
     }
-    if (n.tx?.trim() === "What we do" || n.tx?.includes("What we do")) {
-      if (n.ty) n.ty.ah = "CENTER";
+    if (n.tx?.includes("What we do")) {
+      if (n.ty) {
+        n.ty.ff = "Urbanist";
+        n.ty.fw = 600;
+        n.ty.fs = 18;
+        n.ty.lh = 24;
+        n.ty.ah = "CENTER";
+      }
+      n.h = 24;
       n.w = Math.min(220, spec.w);
       n.x = (spec.w - n.w) / 2;
-      if ((n.y || 0) > 4000) n.y = (n.y || 0) - 56;
+      n.z = 5;
+    }
+    // Elevate + lift the heading wrapper (and its absolute-positioned children)
+    // so eyebrow/title stay stacked and the photo sibling cannot cover them.
+    // Note: do not gate on raw y — About collapses the hero band and shifts this
+    // block well below the original 4000px artboard coordinate.
+    if (
+      (n.c || []).some(
+        (c) =>
+          !!c.tx &&
+          (c.tx.includes("Depth in Every Dimension") || c.tx.includes("What we do")),
+      )
+    ) {
+      n.z = 5;
+      const lift = 56;
+      n.y = (n.y || 0) - lift;
+      for (const c of n.c || []) c.y = (c.y || 0) - lift;
+    }
+    // About capability section: paint the full-bleed photo first, then copy + grid.
+    if (n.id === "191:9551" && n.c?.length) {
+      n.c = [...n.c].sort((a, b) => (a.f?.img ? 0 : 1) - (b.f?.img ? 0 : 1));
     }
     // Center the Brands card grid when it's a wide row that sits off-center.
     if (n.brandGrid === 1 || (n.w > spec.w * 0.55 && n.h > 300 && n.h < 600 && (n.y || 0) > 4000)) {
@@ -2155,6 +2136,7 @@ export function FigmaScreen({ page }: { page: "home" | "about" | "contact" }) {
         // Slight inset when scaling wide desktop frames on tablet.
         padX={mode === "tablet" ? 12 : 0}
       />
+      {page === "home" ? <HomeLineJourney /> : null}
       <div data-site-footer="1" className="relative z-20">
         <Footer submitLabel="Subscribe" />
       </div>

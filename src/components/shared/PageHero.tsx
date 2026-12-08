@@ -41,7 +41,7 @@ function Line({
     );
   return (
     // Padding + negative margin keep descenders from being clipped by the mask.
-    <span className="block overflow-hidden px-[0.06em] -mx-[0.06em] pb-[0.26em] -mb-[0.26em] pt-[0.12em] -mt-[0.12em]">
+    <span className="block overflow-hidden px-[0.18em] -mx-[0.18em] pb-[0.28em] -mb-[0.2em] pt-[0.16em] -mt-[0.1em]">
       <motion.span
         className="block"
         initial={reduce ? false : { y: "110%" }}

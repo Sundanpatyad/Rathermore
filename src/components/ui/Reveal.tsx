@@ -1,6 +1,7 @@
 "use client";
 
 import { motion, useReducedMotion } from "framer-motion";
+import type { ReactNode } from "react";
 
 const EASE = [0.22, 1, 0.36, 1] as const;
 
@@ -13,7 +14,7 @@ export function Reveal({
   className = "",
   delay = 0,
 }: {
-  children: React.ReactNode;
+  children: ReactNode;
   className?: string;
   delay?: number;
 }) {
@@ -28,5 +29,34 @@ export function Reveal({
     >
       {children}
     </motion.div>
+  );
+}
+
+/** Word-by-word masked rise — matches rathermore-v3 Split. */
+export function Split({ text, className = "" }: { text: string; className?: string }) {
+  const reduce = useReducedMotion();
+  const words = text.split(" ");
+  if (reduce) return <span className={className}>{text}</span>;
+  return (
+    <span className={className}>
+      {words.map((word, i) => (
+        <motion.span
+          key={`${word}-${i}`}
+          className="inline-block overflow-hidden align-bottom px-[0.18em] pt-[0.16em] pb-[0.22em] -mx-[0.18em] -mt-[0.08em]"
+          initial="hidden"
+          whileInView="show"
+          viewport={{ once: true, margin: "0px" }}
+        >
+          <motion.span
+            className="inline-block"
+            variants={{ hidden: { y: "110%" }, show: { y: "0%" } }}
+            transition={{ duration: 0.75, delay: i * 0.045, ease: EASE }}
+          >
+            {word}
+            {i < words.length - 1 ? "\u00A0" : ""}
+          </motion.span>
+        </motion.span>
+      ))}
+    </span>
   );
 }

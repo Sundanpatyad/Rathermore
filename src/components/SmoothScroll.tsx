@@ -4,6 +4,8 @@ import { useEffect, useRef, type ReactNode } from "react";
 import { usePathname } from "next/navigation";
 import LocomotiveScroll from "locomotive-scroll";
 import "locomotive-scroll/locomotive-scroll.css";
+import gsap from "gsap";
+import { ScrollTrigger } from "gsap/ScrollTrigger";
 
 /**
  * Locomotive Scroll v5 (Lenis) — softer lerp, anchored hash links,
@@ -37,6 +39,18 @@ export function SmoothScroll({ children }: { children: ReactNode }) {
     });
     locoRef.current = locomotiveScroll;
 
+    // Lenis owns the scroll. Without this, a fast flick jumps past
+    // ScrollTrigger's start line and card effects never fire.
+    gsap.registerPlugin(ScrollTrigger);
+    const lenis = (
+      locomotiveScroll as unknown as {
+        lenisInstance?: { on: (e: string, cb: () => void) => void; off: (e: string, cb: () => void) => void };
+      }
+    ).lenisInstance;
+    const syncScroll = () => ScrollTrigger.update();
+    lenis?.on("scroll", syncScroll);
+    requestAnimationFrame(() => ScrollTrigger.refresh());
+
     const onAnchorClick = (event: MouseEvent) => {
       const target = event.target as HTMLElement | null;
       const anchor = target?.closest?.("a[href^='#']") as HTMLAnchorElement | null;
@@ -59,6 +73,7 @@ export function SmoothScroll({ children }: { children: ReactNode }) {
     window.addEventListener("resize", onLoadResize);
 
     return () => {
+      lenis?.off("scroll", syncScroll);
       document.removeEventListener("click", onAnchorClick);
       window.removeEventListener("load", onLoadResize);
       window.removeEventListener("resize", onLoadResize);
