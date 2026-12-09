@@ -16,7 +16,7 @@ import { SiteHeader } from "@/components/layout/SiteHeader";
 import { Footer } from "@/components/layout/Footer";
 import { ContactMobile } from "@/components/contact/ContactMobile";
 import { ContactFormFields } from "@/components/contact/ContactFormFields";
-import { HomeMobile } from "@/components/home/HomeMobile";
+import { HomeMobile, HomeMobileHero } from "@/components/home/HomeMobile";
 import { HeroEmailLead } from "@/components/home/HeroEmailLead";
 import { AboutMobile } from "@/components/about/AboutMobile";
 import { AboutHeroSection } from "@/components/about/AboutHeroSection";
@@ -1048,18 +1048,18 @@ function NodeView({
     return <StatementExpandSection node={node} px={px} py={py} />;
   }
   if (node.projectMedia) {
-    // Dark card with the showcase video in a rounded frame under the title strip.
-    const frameW = 1760;
-    const frameH = Math.round((frameW * 9) / 16);
+    // Full-bleed showcase under the title strip: edge to edge of the 1920 frame.
+    const artboardW = 1920;
+    const titleClear = 128;
     return (
       <div
         data-node-id={node.id}
         data-project-media={node.projectMedia}
         style={{
           position: "absolute",
-          left: node.x - px,
+          left: -px,
           top: node.y - py,
-          width: node.w,
+          width: artboardW,
           height: node.h,
           background: "#000000",
           overflow: "hidden",
@@ -1068,16 +1068,14 @@ function NodeView({
         <div
           style={{
             position: "absolute",
-            left: (node.w - frameW) / 2,
-            top: 150,
-            width: frameW,
-            height: frameH,
-            borderRadius: 40,
+            left: 0,
+            right: 0,
+            top: titleClear,
+            bottom: 0,
             overflow: "hidden",
-            boxShadow: "0 40px 90px -20px rgba(0,0,0,0.75), 0 0 0 1px rgba(255,255,255,0.08)",
           }}
         >
-          <ProjectVideo slug={node.projectMedia} label="Project website showcase" />
+          <ProjectVideo slug={node.projectMedia} zoom={1.38} label="Project website showcase" />
         </div>
       </div>
     );
@@ -2082,6 +2080,41 @@ function useViewportMode(): ViewportMode | null {
     };
   }, []);
   return mode;
+}
+
+/** Original home hero ("7:1700") cut out of the Figma home frame, used above the studio sections. */
+const HOME_HERO_ID = "7:1700";
+
+function heroOnlySpec(): Spec {
+  const spec = cloneSpec(home as Spec);
+  const keepPath = new Set(["52:4299", "27:2903", "7:1711", HOME_HERO_ID]);
+  let heroBottom = 0;
+  const prune = (n: Node) => {
+    if (n.id === HOME_HERO_ID) {
+      heroBottom = n.y + n.h;
+      return;
+    }
+    n.c = (n.c || []).filter((c) => keepPath.has(c.id));
+    n.c.forEach(prune);
+  };
+  prune(spec.tree);
+  const h = Math.ceil(heroBottom + 24);
+  const clampH = (n: Node) => {
+    if (n.y + n.h > h) n.h = Math.max(1, h - n.y);
+    (n.c || []).forEach((c) => c.id !== HOME_HERO_ID && clampH(c));
+  };
+  clampH(spec.tree);
+  spec.tree.h = h;
+  spec.h = h;
+  return spec;
+}
+
+export function FigmaHomeHero() {
+  const mode = useViewportMode();
+  const spec = useMemo(heroOnlySpec, []);
+  if (!mode) return <div style={{ minHeight: "100vh" }} />;
+  if (mode === "phone") return <HomeMobileHero />;
+  return <ScaledFrame spec={spec} padX={mode === "tablet" ? 12 : 0} />;
 }
 
 /**

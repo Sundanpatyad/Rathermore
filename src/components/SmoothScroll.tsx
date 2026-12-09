@@ -49,6 +49,8 @@ export function SmoothScroll({ children }: { children: ReactNode }) {
     ).lenisInstance;
     const syncScroll = () => ScrollTrigger.update();
     lenis?.on("scroll", syncScroll);
+    // shared with sections that drive the scroll themselves (the home "what we do" film's autoplay)
+    (window as unknown as { __rmLenis?: unknown }).__rmLenis = lenis;
     requestAnimationFrame(() => ScrollTrigger.refresh());
 
     const onAnchorClick = (event: MouseEvent) => {
@@ -79,6 +81,7 @@ export function SmoothScroll({ children }: { children: ReactNode }) {
       window.removeEventListener("resize", onLoadResize);
       locomotiveScroll.destroy();
       locoRef.current = null;
+      delete (window as unknown as { __rmLenis?: unknown }).__rmLenis;
     };
   }, []);
 

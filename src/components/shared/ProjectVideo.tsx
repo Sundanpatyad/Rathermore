@@ -14,11 +14,14 @@ import { projectMedia, type ProjectSlug } from "@/data/home";
 export function ProjectVideo({
   slug,
   fit = "cover",
+  zoom = 1,
   className = "",
   label,
 }: {
   slug: ProjectSlug;
   fit?: "cover" | "contain";
+  /** Crops the baked-in mockup margin so the picture meets the frame edges. */
+  zoom?: number;
   className?: string;
   label?: string;
 }) {
@@ -53,7 +56,7 @@ export function ProjectVideo({
       className={`absolute inset-0 overflow-hidden bg-[#0A0A0A] ${className}`}
       style={{
         backgroundImage: `url(${media.poster})`,
-        backgroundSize: fit,
+        backgroundSize: fit === "cover" && zoom !== 1 ? `${zoom * 100}%` : fit,
         backgroundPosition: "center",
         backgroundRepeat: "no-repeat",
       }}
@@ -62,6 +65,7 @@ export function ProjectVideo({
         <video
           ref={videoRef}
           className={`absolute inset-0 h-full w-full ${fit === "cover" ? "object-cover" : "object-contain"}`}
+          style={zoom === 1 ? undefined : { transform: `scale(${zoom})`, transformOrigin: "center center" }}
           poster={media.poster}
           autoPlay
           muted

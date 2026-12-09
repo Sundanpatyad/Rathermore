@@ -149,7 +149,7 @@ function TiltTile({
 
         {/* Reveal — hover/active */}
         <motion.div
-          className="absolute inset-0 flex flex-col justify-end p-4 text-left md:p-5"
+          className="absolute inset-0 flex flex-col justify-center p-4 text-left md:p-5"
           style={{ transform: "translateZ(36px)" }}
           animate={{
             opacity: active ? 1 : 0,
@@ -157,7 +157,7 @@ function TiltTile({
           }}
           transition={{ duration: 0.28 }}
         >
-          <div className="pointer-events-none absolute inset-0 bg-[linear-gradient(180deg,transparent_10%,rgba(0,0,0,0.88)_70%)]" />
+          <div className="pointer-events-none absolute inset-0 bg-[rgba(0,0,0,0.72)]" />
           <Image
             src={icon}
             alt=""
