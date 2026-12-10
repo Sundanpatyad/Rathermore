@@ -2,7 +2,13 @@
 
 import { useRef } from "react";
 import { values } from "@/data/about";
-import { gsap, prefersReducedMotion, ScrollTrigger, useGSAP } from "@/components/heroes/gsap";
+import {
+  gsap,
+  prefersReducedMotion,
+  ScrollTrigger,
+  useGSAP,
+} from "@/components/heroes/gsap";
+import { createRope, flowPath, toPath } from "./rope";
 
 /**
  * "Our values" as a hand of playing cards, choreographed after the reference studio's
@@ -30,11 +36,25 @@ const VALUE_CARDS = [
   },
 ];
 
-function CardHeader({ title, letter, flipped = false }: { title: string; letter: string; flipped?: boolean }) {
+function CardHeader({
+  title,
+  letter,
+  flipped = false,
+}: {
+  title: string;
+  letter: string;
+  flipped?: boolean;
+}) {
   return (
-    <div className={`flex items-start justify-between ${flipped ? "rotate-180" : ""}`}>
-      <p className="font-sans text-[max(1.62vw,18px)] font-medium uppercase leading-[1.15] tracking-[-0.01em]">{title}</p>
-      <span className="font-mono text-[max(3.25vw,36px)] font-bold leading-none tracking-[-0.06em]">{letter}</span>
+    <div
+      className={`flex items-start justify-between ${flipped ? "rotate-180" : ""}`}
+    >
+      <p className="font-sans text-[max(1.62vw,18px)] font-medium uppercase leading-[1.15] tracking-[-0.01em]">
+        {title}
+      </p>
+      <span className="font-mono text-[max(3.25vw,36px)] font-bold leading-none tracking-[-0.06em]">
+        {letter}
+      </span>
     </div>
   );
 }
@@ -42,12 +62,17 @@ function CardHeader({ title, letter, flipped = false }: { title: string; letter:
 function ValueCard({ title, text }: { title: string; text: string }) {
   const letter = title.charAt(0);
   return (
-    <div className="js-vc absolute left-0 top-0 [transform-style:preserve-3d] will-change-transform" style={{ width: CARD_W, aspectRatio: "302 / 422" }}>
+    <div
+      className="js-vc absolute left-0 top-0 [transform-style:preserve-3d] will-change-transform"
+      style={{ width: CARD_W, aspectRatio: "302 / 422" }}
+    >
       <div className="js-vc-float relative size-full [transform-style:preserve-3d]">
         {/* Front */}
         <div className="absolute inset-0 flex flex-col justify-between rounded-[max(0.87vw,10px)] bg-[#FCFBF8] px-[max(2.03vw,22px)] py-[max(1.35vw,16px)] text-[#141414] shadow-[0_1px_0_rgba(0,0,0,0.04),0_24px_50px_-28px_rgba(0,0,0,0.45)] ring-1 ring-black/[0.06] [backface-visibility:hidden]">
           <CardHeader title={title} letter={letter} />
-          <p className="font-inter text-[max(0.92vw,12.5px)] leading-[1.55] text-[#141414]/70">{text}</p>
+          <p className="font-inter text-[max(0.92vw,12.5px)] leading-[1.55] text-[#141414]/70">
+            {text}
+          </p>
           <CardHeader title={title} letter={letter} flipped />
         </div>
         {/* Back: Rathermore pattern on white, brand-orange line art */}
@@ -61,10 +86,16 @@ function ValueCard({ title, text }: { title: string; text: string }) {
           >
             <div className="absolute inset-[12%] rounded-[max(0.4vw,5px)] border border-[var(--brand)] bg-[#FCFBF8]" />
             <div className="absolute left-1/2 top-1/2 grid aspect-square w-[44%] -translate-x-1/2 -translate-y-1/2 place-items-center rounded-full border border-[var(--brand)] bg-[#FCFBF8]">
-              <span className="font-sans text-[max(2.6vw,28px)] font-bold lowercase leading-none tracking-[-0.06em] text-[var(--brand)]">rm</span>
+              <span className="font-sans text-[max(2.6vw,28px)] font-bold lowercase leading-none tracking-[-0.06em] text-[var(--brand)]">
+                rm
+              </span>
             </div>
-            <span className="absolute left-[16%] top-[15%] font-mono text-[max(1.2vw,13px)] font-bold text-[var(--brand)]">{letter}</span>
-            <span className="absolute bottom-[15%] right-[16%] rotate-180 font-mono text-[max(1.2vw,13px)] font-bold text-[var(--brand)]">{letter}</span>
+            <span className="absolute left-[16%] top-[15%] font-mono text-[max(1.2vw,13px)] font-bold text-[var(--brand)]">
+              {letter}
+            </span>
+            <span className="absolute bottom-[15%] right-[16%] rotate-180 font-mono text-[max(1.2vw,13px)] font-bold text-[var(--brand)]">
+              {letter}
+            </span>
           </div>
         </div>
       </div>
@@ -85,17 +116,20 @@ export function StudioValues() {
       const cards = gsap.utils.toArray<HTMLElement>(".js-vc", root);
       const floats = gsap.utils.toArray<HTMLElement>(".js-vc-float", root);
       const hidden = gsap.utils.toArray<HTMLElement>(".js-vl-hide", root);
-      const reveal = () => hidden.forEach((el) => (el.style.visibility = "visible"));
+      const reveal = () =>
+        hidden.forEach((el) => (el.style.visibility = "visible"));
       if (!stage || !deck || !cards.length) return reveal();
 
       const n = cards.length;
       const mid = (n - 1) / 2;
       // Fan angles as in the reference: outer ±13.5°, inner ±4.5° (scaled for any card count).
-      const fanAngle = (i: number) => (mid === 0 ? 0 : ((i - mid) / mid) * 13.5);
+      const fanAngle = (i: number) =>
+        mid === 0 ? 0 : ((i - mid) / mid) * 13.5;
       const cardW = () => cards[0].offsetWidth;
       const deckW = () => deck.offsetWidth;
       const centerX = () => (deckW() - cardW()) / 2;
-      const finalX = (i: number) => (n === 1 ? centerX() : (i / (n - 1)) * (deckW() - cardW()));
+      const finalX = (i: number) =>
+        n === 1 ? centerX() : (i / (n - 1)) * (deckW() - cardW());
       // Fan spread: each card ~0.85 card-widths from its neighbour, around the centre.
       const fanX = (i: number) => centerX() + (i - mid) * cardW() * 0.85;
 
@@ -113,19 +147,45 @@ export function StudioValues() {
       reveal();
       const head = gsap.timeline({
         paused: true,
-        scrollTrigger: { trigger: root, start: "top 75%", toggleActions: "play none none reverse" },
+        scrollTrigger: {
+          trigger: root,
+          start: "top 75%",
+          toggleActions: "play none none reverse",
+        },
       });
-      chars.forEach((c, i) => head.to(c, { yPercent: 0, opacity: 1, duration: 0.7, ease: "expo.out" }, i * 0.04));
-      head.to(fades, { y: 0, opacity: 1, duration: 0.8, ease: "power3.out", stagger: 0.08 }, 0.35);
+      chars.forEach((c, i) =>
+        head.to(
+          c,
+          { yPercent: 0, opacity: 1, duration: 0.7, ease: "expo.out" },
+          i * 0.04,
+        ),
+      );
+      head.to(
+        fades,
+        { y: 0, opacity: 1, duration: 0.8, ease: "power3.out", stagger: 0.08 },
+        0.35,
+      );
 
       const mm = gsap.matchMedia();
 
       // ── desktop: the deck → fan → flip choreography, pinned ──
       mm.add("(min-width: 768px)", () => {
-        gsap.set(cards, { x: centerX, y: 0, rotateZ: 0, rotateY: 180, transformOrigin: "50% 50%" });
+        gsap.set(cards, {
+          x: centerX,
+          y: 0,
+          rotateZ: 0,
+          rotateY: 180,
+          transformOrigin: "50% 50%",
+        });
         const PIN = () => window.innerHeight * 1.45;
 
-        ScrollTrigger.create({ trigger: stage, start: "top top", end: () => `+=${PIN()}`, pin: true, invalidateOnRefresh: true });
+        ScrollTrigger.create({
+          trigger: stage,
+          start: "top top",
+          end: () => `+=${PIN()}`,
+          pin: true,
+          invalidateOnRefresh: true,
+        });
 
         const tl = gsap.timeline({
           defaults: { ease: "none" },
@@ -139,21 +199,103 @@ export function StudioValues() {
         });
         // 1 → 2 · fan out like a hand, tipping a little further onto their backs.
         cards.forEach((c, i) => {
-          tl.to(c, { x: () => fanX(i), rotateZ: fanAngle(i), rotateY: 180 + 12 + i * 2, duration: 0.34, ease: "power2.inOut" }, 0);
+          tl.to(
+            c,
+            {
+              x: () => fanX(i),
+              rotateZ: fanAngle(i),
+              rotateY: 180 + 12 + i * 2,
+              duration: 0.34,
+              ease: "power2.inOut",
+            },
+            0,
+          );
         });
         // 3 · straighten and spread to full width; flip each card face-up, left first, with overshoot.
         cards.forEach((c, i) => {
-          tl.to(c, { x: () => finalX(i), duration: 0.42, ease: "power3.out" }, 0.3);
+          tl.to(
+            c,
+            { x: () => finalX(i), duration: 0.42, ease: "power3.out" },
+            0.3,
+          );
           tl.to(c, { rotateZ: 0, duration: 0.3, ease: "power2.inOut" }, 0.38);
-          tl.to(c, { rotateY: 0, duration: 0.3, ease: "back.out(1.7)" }, 0.4 + i * 0.07);
+          tl.to(
+            c,
+            { rotateY: 0, duration: 0.3, ease: "back.out(1.7)" },
+            0.4 + i * 0.07,
+          );
         });
         tl.to({}, { duration: 0.22 }); // face-up hold before the stage releases
 
+        // ── the rope from the section above, passing behind the hand ──
+        // It swings in from the right, bends round in a loop under the cards and slides out to the
+        // left: the head leads, the tail follows it off screen. Drawn in WebGL (see rope.ts).
+        const ropeCanvas = root.querySelector<HTMLCanvasElement>(".js-vc-rope");
+        const ropePath = root.querySelector<SVGPathElement>(
+          ".js-vc-rope-path path",
+        );
+        const rope = ropeCanvas && ropePath ? createRope(ropeCanvas) : null;
+        const layoutRope = () => {
+          if (!rope || !ropePath) return;
+          const w = stage.clientWidth;
+          const h = stage.clientHeight;
+          // Laid out on a 1440×900 stage and scaled: in from the right, one big loop under the hand,
+          // out to the left. Steered by curvature, so every turn is gradual (tightest ≈ 180px).
+          const k = w / 1440;
+          const oy = (h - 900 * k) / 2;
+          const pts = flowPath({
+            start: [1440 + 300, 0.14 * 900],
+            heading: 158,
+            length: 4600,
+            bends: [{ at: 1600, width: 2300, turn: 360 }],
+          }).map(([x, y]) => {
+            // nudged right and drawn in a little so the whole loop sits inside the stage
+            const fx = 720 + (x + 180 - 720) * 0.9;
+            const fy = 450 + (y - 450) * 0.9;
+            return [fx * k, fy * k + oy] as [number, number];
+          });
+          ropePath.setAttribute("d", toPath(pts));
+          rope.setPath(ropePath, Math.max(7, w * 0.0115));
+        };
+        const band = (v: number, a: number, b: number) =>
+          Math.min(1, Math.max(0, (v - a) / (b - a)));
+        const drawRope = () => {
+          if (!rope) return;
+          const p = tl.progress();
+          // head crosses during the fan-out and flip; the tail follows it out over the hold
+          rope.render(
+            band(p, 0.04, 0.62),
+            0,
+            stage.clientWidth,
+            stage.clientHeight,
+            band(p, 0.5, 1),
+          );
+        };
+        layoutRope();
+        tl.eventCallback("onUpdate", drawRope);
+        const onResize = () => {
+          layoutRope();
+          drawRope();
+        };
+        window.addEventListener("resize", onResize);
+        drawRope();
+
         // 4 · gentle float on the inner layer so it never fights the scrubbed transform.
         const bobs = floats.map((f, i) =>
-          gsap.to(f, { y: i % 2 ? 6 : -6, duration: 2.4 + i * 0.35, ease: "sine.inOut", yoyo: true, repeat: -1, delay: i * 0.3 }),
+          gsap.to(f, {
+            y: i % 2 ? 6 : -6,
+            duration: 2.4 + i * 0.35,
+            ease: "sine.inOut",
+            yoyo: true,
+            repeat: -1,
+            delay: i * 0.3,
+          }),
         );
-        return () => bobs.forEach((b) => b.kill());
+        return () => {
+          bobs.forEach((b) => b.kill());
+          window.removeEventListener("resize", onResize);
+          rope?.destroy();
+        };
       });
 
       // ── phones: no pin; each card flips face-up as it scrolls into view ──
@@ -163,7 +305,12 @@ export function StudioValues() {
           gsap.to(c, {
             rotateY: 0,
             ease: "back.out(1.5)",
-            scrollTrigger: { trigger: c, start: "top 85%", end: "top 45%", scrub: 0.8 },
+            scrollTrigger: {
+              trigger: c,
+              start: "top 85%",
+              end: "top 45%",
+              scrub: 0.8,
+            },
           });
         });
       });
@@ -174,8 +321,15 @@ export function StudioValues() {
   );
 
   return (
-    <section ref={rootRef} className="relative text-ink" aria-label={values.title}>
-      <div style={{ visibility: "hidden" }} className="js-vl-hide px-4 pb-10 pt-24 md:px-[5vw] md:pb-0 md:pt-[9vw]">
+    <section
+      ref={rootRef}
+      className="relative text-ink"
+      aria-label={values.title}
+    >
+      <div
+        style={{ visibility: "hidden" }}
+        className="js-vl-hide px-4 pb-10 pt-24 md:px-[5vw] md:pb-0 md:pt-[9vw]"
+      >
         {/* Header: big two-line title; statement + mini letter tiles on the right */}
         <div className="flex flex-col gap-10 md:flex-row md:items-end md:justify-between">
           <h2
@@ -183,9 +337,16 @@ export function StudioValues() {
             className="font-sans text-[clamp(64px,10vw,190px)] font-normal uppercase leading-[0.9] tracking-[-0.04em]"
           >
             {["Our", "values"].map((line, li) => (
-              <span key={li} className="-mb-[0.08em] block overflow-hidden pb-[0.08em]" aria-hidden>
+              <span
+                key={li}
+                className="-mb-[0.08em] block overflow-hidden pb-[0.08em]"
+                aria-hidden
+              >
                 {Array.from(line).map((ch, ci) => (
-                  <span key={ci} className="js-vl-char inline-block will-change-transform">
+                  <span
+                    key={ci}
+                    className="js-vl-char inline-block will-change-transform"
+                  >
                     {ch}
                   </span>
                 ))}
@@ -212,10 +373,25 @@ export function StudioValues() {
 
       {/* Stage: pinned on desktop while the deck fans out and flips */}
       <div className="js-vc-stage relative px-4 md:h-[100svh] md:px-[5vw]">
+        {/* the rope passing behind the hand (desktop) */}
+        <canvas
+          className="js-vc-rope pointer-events-none absolute inset-0 hidden size-full md:block"
+          aria-hidden
+        />
+        <svg
+          className="js-vc-rope-path absolute size-0 overflow-hidden"
+          aria-hidden
+        >
+          <path />
+        </svg>
         <div className="js-vc-deck relative flex flex-col items-center gap-6 pb-20 [perspective:1950px] md:block md:h-full md:pb-0">
           <div className="relative w-full md:absolute md:inset-x-0 md:top-[max(14vh,110px)]">
             {items.map((v) => (
-              <div key={v.id} className="relative mx-auto mb-6 md:static md:mb-0" style={{ width: CARD_W, aspectRatio: "302 / 422" }}>
+              <div
+                key={v.id}
+                className="relative mx-auto mb-6 md:static md:mb-0"
+                style={{ width: CARD_W, aspectRatio: "302 / 422" }}
+              >
                 <ValueCard title={v.title} text={v.text} />
               </div>
             ))}

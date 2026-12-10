@@ -18,6 +18,8 @@ export function HomeStudio() {
     <div className="min-h-screen bg-transparent text-[var(--rm-text)]" style={{ overflowX: "clip" }}>
       <SiteHeader />
       <main>
+        {/* the hero headline is artwork, so the page's one h1 is given to search engines and screen readers */}
+        <h1 className="sr-only">Rathermore — creative growth and marketing agency</h1>
         <FigmaHomeHero />
         <StudioStatement />
         <StudioLogos />

@@ -20,7 +20,15 @@ export function SmoothScroll({ children }: { children: ReactNode }) {
       typeof window !== "undefined" &&
       window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
+    // One clock for everything: Lenis is stepped by GSAP's ticker (first, before any animation reads
+    // the scroll), so pinned and scrubbed sections move in the same frame as the page and never shake.
+    gsap.registerPlugin(ScrollTrigger);
+    gsap.ticker.lagSmoothing(0);
+    // a phone's address bar showing/hiding mustn't re-measure (and briefly un-pin) every pinned section
+    ScrollTrigger.config({ ignoreMobileResize: true });
     const locomotiveScroll = new LocomotiveScroll({
+      initCustomTicker: (render: () => void) => gsap.ticker.add(render, false, true),
+      destroyCustomTicker: (render: () => void) => gsap.ticker.remove(render),
       lenisOptions: reduce
         ? {
             lerp: 1,
@@ -41,7 +49,6 @@ export function SmoothScroll({ children }: { children: ReactNode }) {
 
     // Lenis owns the scroll. Without this, a fast flick jumps past
     // ScrollTrigger's start line and card effects never fire.
-    gsap.registerPlugin(ScrollTrigger);
     const lenis = (
       locomotiveScroll as unknown as {
         lenisInstance?: { on: (e: string, cb: () => void) => void; off: (e: string, cb: () => void) => void };

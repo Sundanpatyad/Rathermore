@@ -64,14 +64,17 @@ export function Footer({
         </form>
       </div>
 
-      <div className="wrap-wide grid grid-cols-2 gap-x-4 gap-y-8 pb-8 text-[14px] leading-5 sm:grid-cols-3 md:gap-x-6 md:pb-14 md:text-[15px] md:leading-6 xl:grid-cols-6">
+      <div className="wrap-wide grid grid-cols-2 gap-x-4 gap-y-8 pb-8 text-[14px] leading-5 sm:grid-cols-4 md:gap-x-6 md:pb-14 md:text-[15px] md:leading-6">
         {footer.columns.map((column) => (
           <div key={column.title}>
             <p className="text-[12px] font-medium uppercase tracking-[0.08em] text-white/45 md:text-[13px] md:normal-case md:tracking-normal">{column.title}</p>
             <ul className="mt-3 space-y-1 md:mt-4 md:space-y-3">
               {column.links.map((link) => (
                 <li key={link.label}>
-                  <Link href={link.href} className="inline-flex min-h-9 items-center text-[14px] font-medium leading-5 hover:text-brand md:min-h-0 md:text-[15px] md:leading-6">
+                  <Link
+                    href={link.href}
+                    {...(link.href.startsWith("http") ? { target: "_blank", rel: "noopener noreferrer" } : {})}
+                    className="inline-flex min-h-9 items-center text-[14px] font-medium leading-5 hover:text-brand md:min-h-0 md:text-[15px] md:leading-6">
                     {link.label}
                   </Link>
                 </li>
@@ -93,12 +96,6 @@ export function Footer({
                 {footer.contact.email}
               </a>
               <p className="text-[13px] text-white/55">{footer.contact.emailNote}</p>
-            </li>
-            <li>
-              <a href={`mailto:${footer.contact.press}`} className="font-semibold">
-                {footer.contact.press}
-              </a>
-              <p className="text-[13px] text-white/55">{footer.contact.pressNote}</p>
             </li>
           </ul>
         </div>

@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { gsap, prefersReducedMotion, ScrollTrigger, useGSAP } from "@/components/heroes/gsap";
+import { createRope, smoothPath } from "./rope";
 
 /**
  * Statement → reel, measured against the reference choreography at 1440×900:
@@ -104,23 +105,8 @@ function ribbonPath(k: number, thumb: Rect) {
     X(1250, 0.98), // …and out past the right edge in a long, low wave
     X(1600, 0.85),
   ];
-  return catmullRom(pts);
-}
-
-/** Smooth cubic path through every point (Catmull-Rom → Bézier), so tangents always match at joins. */
-function catmullRom(p: Pt[]) {
-  const f = (v: Pt) => `${v[0].toFixed(1)} ${v[1].toFixed(1)}`;
-  let d = `M ${f(p[0])}`;
-  for (let i = 0; i < p.length - 1; i++) {
-    const p0 = p[i - 1] ?? p[i];
-    const p1 = p[i];
-    const p2 = p[i + 1];
-    const p3 = p[i + 2] ?? p2;
-    const c1: Pt = [p1[0] + (p2[0] - p0[0]) / 6, p1[1] + (p2[1] - p0[1]) / 6];
-    const c2: Pt = [p2[0] - (p3[0] - p1[0]) / 6, p2[1] - (p3[1] - p1[1]) / 6];
-    d += ` C ${f(c1)}, ${f(c2)}, ${f(p2)}`;
-  }
-  return d;
+  // smoothed along its length so no bend is tighter than ~a tenth of the layout width
+  return smoothPath(pts, 120 * k);
 }
 
 export function StudioStatement() {
@@ -148,6 +134,11 @@ export function StudioStatement() {
       const svg = root.querySelector<SVGSVGElement>(".js-ribbon");
       const ribbonPaths = Array.from(root.querySelectorAll<SVGPathElement>(".js-ribbon path"));
       if (!thumb || !frame || !container || !card) return;
+      // The rope itself: a lit 3D tube in WebGL. The SVG strokes stay only as the fallback.
+      const ropeCanvas = root.querySelector<HTMLCanvasElement>(".js-rope");
+      const rope = ropeCanvas ? createRope(ropeCanvas) : null;
+      if (rope && svg) svg.style.visibility = "hidden";
+      if (!rope && ropeCanvas) ropeCanvas.style.display = "none";
 
       // ── 1 · heading reveal + line-one slide ──────────────────────────────
       const l1 = q(".js-w1") as HTMLElement[];
@@ -195,15 +186,28 @@ export function StudioStatement() {
         const d = ribbonPath(w / 1440, { x: tr.left - sr.left, y: tr.top - sr.top, w: tr.width, h: tr.height });
         ribbonPaths.forEach((p) => p.setAttribute("d", d));
         ribbonLen = ribbonPaths[0]?.getTotalLength() || 1;
+        if (rope && ribbonPaths[0]) rope.setPath(ribbonPaths[0], Math.max(7, w * 0.0115));
         ribbonPaths.forEach((p) => {
           p.style.strokeDasharray = `${ribbonLen} ${ribbonLen}`;
         });
       };
       layoutRibbon();
-      // Draws over a long stretch of scroll (heading half-way up → thumbnail well past the top),
+      // Draws over a long stretch of scroll (heading half-way up → thumbnail 40% down the viewport),
       // with scrub smoothing so it trails the scroll instead of snapping to it.
       const ribbonDraw = { p: 0 };
+      // The canvas is only a viewport tall: it rides down the section with the scroll and draws the
+      // slice of the rope that is on screen.
+      const drawRope = () => {
+        if (!rope || !ropeCanvas) return;
+        const rh = root.offsetHeight;
+        const h = Math.min(window.innerHeight, rh);
+        const top = Math.min(Math.max(-root.getBoundingClientRect().top, 0), rh - h);
+        ropeCanvas.style.height = `${h}px`;
+        ropeCanvas.style.transform = `translate3d(0, ${top}px, 0)`;
+        rope.render(ribbonDraw.p, top, root.clientWidth, h);
+      };
       const applyRibbon = () => {
+        if (rope) return drawRope();
         const off = ribbonLen * (1 - ribbonDraw.p);
         ribbonPaths.forEach((p) => (p.style.strokeDashoffset = String(off)));
       };
@@ -215,7 +219,9 @@ export function StudioStatement() {
         scrollTrigger: {
           trigger: root,
           start: () => `top ${window.innerHeight * 0.55}px`,
-          end: () => `top ${-thumbTopInRoot() - thumb.offsetHeight - window.innerHeight * 0.35}px`,
+          // done by the time the thumbnail starts opening (it warps from 29% down the viewport), so the
+          // rope has already looped the card and swept out past the right edge before the card grows
+          end: () => `top ${window.innerHeight * 0.4 - thumbTopInRoot()}px`,
           scrub: reduce ? true : 1.6,
           invalidateOnRefresh: true,
           onRefresh: () => {
@@ -233,6 +239,7 @@ export function StudioStatement() {
       let lastKey = "";
 
       const update = () => {
+        drawRope();
         const vh = window.innerHeight;
         const sr = root.getBoundingClientRect();
         const tr = thumb.getBoundingClientRect();
@@ -331,6 +338,7 @@ export function StudioStatement() {
         io.disconnect();
         gsap.ticker.remove(update);
         window.removeEventListener("resize", onResize);
+        rope?.destroy();
       };
     },
     { scope: rootRef },
@@ -339,6 +347,7 @@ export function StudioStatement() {
   return (
     <section ref={rootRef} className="relative isolate">
       {/* Ribbon: a shaded tube that draws in from the left and wraps the thumbnail (behind the copy) */}
+      <canvas className="js-rope pointer-events-none absolute left-0 top-0 -z-10 w-full" aria-hidden />
       <svg className="js-ribbon pointer-events-none absolute inset-0 -z-10 h-full w-full overflow-visible" aria-hidden>
         <path fill="none" stroke="#C94A02" strokeLinecap="round" style={{ strokeWidth: "max(1.9vw, 12px)" }} />
         <path fill="none" stroke="var(--brand)" strokeLinecap="round" style={{ strokeWidth: "max(1.55vw, 10px)" }} />
