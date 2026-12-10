@@ -8,7 +8,7 @@ import {
   ScrollTrigger,
   useGSAP,
 } from "@/components/heroes/gsap";
-import { createRope, flowPath, toPath } from "./rope";
+import { createRope, flowPath, smoothPath, toPath } from "./rope";
 
 /**
  * "Our values" as a hand of playing cards, choreographed after the reference studio's
@@ -313,6 +313,74 @@ export function StudioValues() {
             },
           });
         });
+
+        // The rope winds down behind the stacked cards, side to side in long even curves, drawn as
+        // you scroll, and slips out of the left edge after the last card. The stage is several
+        // screens tall, so the canvas is only one screen and rides down with the scroll.
+        const ropeCanvas =
+          root.querySelector<HTMLCanvasElement>(".js-vc-rope-m");
+        const ropePath = root.querySelector<SVGPathElement>(
+          ".js-vc-rope-path path",
+        );
+        const rope = ropeCanvas && ropePath ? createRope(ropeCanvas) : null;
+        if (!rope || !ropeCanvas || !ropePath) return;
+        const layoutRope = () => {
+          const w = stage.clientWidth;
+          const h = stage.clientHeight;
+          const turns = Math.max(2, Math.round(h / 520));
+          const pts: [number, number][] = [
+            [w * 1.25, -0.02 * h],
+            [w * 0.86, 0.04 * h],
+          ];
+          for (let i = 0; i < turns; i++) {
+            pts.push([
+              w * (i % 2 ? 0.86 : 0.14),
+              (0.1 + (0.82 * (i + 0.5)) / turns) * h,
+            ]);
+          }
+          // leaves through the left edge, clear of the bottom of the stage (the canvas stops there)
+          pts.push([w * 0.5, 0.94 * h], [-0.3 * w, 0.965 * h]);
+          ropePath.setAttribute("d", smoothPath(pts, Math.max(40, w * 0.12)));
+          rope.setPath(ropePath, Math.max(7, w * 0.02));
+        };
+        const draw = { p: 0 };
+        const drawRope = () => {
+          const rh = stage.offsetHeight;
+          const h = Math.min(window.innerHeight, rh);
+          const top = Math.min(
+            Math.max(-stage.getBoundingClientRect().top, 0),
+            rh - h,
+          );
+          ropeCanvas.style.height = `${h}px`;
+          ropeCanvas.style.transform = `translate3d(0, ${top}px, 0)`;
+          rope.render(draw.p, top, stage.clientWidth, h);
+        };
+        layoutRope();
+        gsap.to(draw, {
+          p: 1,
+          ease: "none",
+          onUpdate: drawRope,
+          scrollTrigger: {
+            trigger: stage,
+            start: "top 80%",
+            end: "bottom 60%",
+            scrub: 1,
+            invalidateOnRefresh: true,
+            onRefresh: () => {
+              layoutRope();
+              drawRope();
+            },
+          },
+        });
+        // the canvas window also has to follow the scroll when the rope itself isn't changing
+        ScrollTrigger.create({
+          trigger: stage,
+          start: "top bottom",
+          end: "bottom top",
+          onUpdate: drawRope,
+        });
+        drawRope();
+        return () => rope.destroy();
       });
 
       return () => mm.revert();
@@ -376,6 +444,10 @@ export function StudioValues() {
         {/* the rope passing behind the hand (desktop) */}
         <canvas
           className="js-vc-rope pointer-events-none absolute inset-0 hidden size-full md:block"
+          aria-hidden
+        />
+        <canvas
+          className="js-vc-rope-m pointer-events-none absolute left-0 top-0 block w-full md:hidden"
           aria-hidden
         />
         <svg

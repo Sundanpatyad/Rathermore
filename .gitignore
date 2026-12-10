@@ -46,3 +46,6 @@ next-env.d.ts
 /assets/figfix-*.png
 /assets/ok-*.png
 /assets/qa-*.png
+
+# about film renderer scratch frames
+.film-frames/
