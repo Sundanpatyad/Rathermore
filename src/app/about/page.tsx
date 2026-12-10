@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { FigmaScreen } from "@/components/figma/FigmaScreen";
+import { AboutStudio } from "@/components/about-studio/AboutStudio";
 
 export const metadata: Metadata = {
   title: "About Us",
@@ -15,5 +15,5 @@ export const metadata: Metadata = {
 };
 
 export default function AboutPage() {
-  return <FigmaScreen page="about" />;
+  return <AboutStudio />;
 }
