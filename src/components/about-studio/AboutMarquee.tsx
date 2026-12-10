@@ -9,8 +9,8 @@ const ROWS = [
 ];
 
 /**
- * Two bands of services sliding in opposite directions on a tilt. Scrolling speeds them up and
- * leans the type with the scroll velocity, then they ease back to cruising.
+ * Two straight bands of services sliding in opposite directions. Scrolling speeds them up, then
+ * they ease back to cruising.
  */
 export function AboutMarquee() {
   const root = useRef<HTMLElement>(null);
@@ -21,8 +21,6 @@ export function AboutMarquee() {
       const loops = gsap.utils.toArray<HTMLElement>(".js-mq-track", root.current).map((el, i) =>
         gsap.fromTo(el, { xPercent: i ? -50 : 0 }, { xPercent: i ? 0 : -50, duration: 34, ease: "none", repeat: -1 }),
       );
-      const skew = gsap.quickTo(".js-mq-row", "skewX", { duration: 0.5, ease: "power3.out" });
-      const settle = gsap.delayedCall(0.15, () => skew(0)).pause();
       const st = ScrollTrigger.create({
         trigger: root.current,
         start: "top bottom",
@@ -34,8 +32,6 @@ export function AboutMarquee() {
             gsap.to(l, { timeScale: boost * (self.direction || 1), duration: 0.3, overwrite: true });
             gsap.to(l, { timeScale: self.direction || 1, duration: 1.4, delay: 0.3 });
           });
-          skew(gsap.utils.clamp(-12, 12, -v / 220));
-          settle.restart(true);
         },
       });
       return () => st.kill();
@@ -44,8 +40,8 @@ export function AboutMarquee() {
   );
 
   return (
-    <section ref={root} aria-label="What we do" className="relative overflow-hidden py-10 md:py-20">
-      <div className="-rotate-[4deg] scale-[1.08]">
+    <section ref={root} aria-label="What we do" className="relative overflow-hidden pt-10 md:pt-20">
+      <div>
         {ROWS.map((row, r) => (
           <div
             key={r}
