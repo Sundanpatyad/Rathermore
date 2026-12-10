@@ -212,10 +212,10 @@ export function AboutIntro() {
   return (
     <section
       ref={root}
-      className="relative -mt-16 h-[100svh] min-h-[560px] overflow-hidden text-white sm:-mt-[68px] md:-mt-[72px] lg:-mt-[74px]"
+      className="relative -mt-16 h-[100svh] min-h-[560px] overflow-hidden text-[#141414] [[data-theme=dark]_&]:text-white sm:-mt-[68px] md:-mt-[72px] lg:-mt-[74px]"
     >
-      <div className="js-ai-bg rm-grain absolute inset-0 bg-[radial-gradient(ellipse_70%_60%_at_50%_55%,#2b1105_0%,#120804_45%,#0a0a0a_75%)]">
-        <div className="absolute left-1/2 top-[55%] h-[52%] w-[62%] -translate-x-1/2 -translate-y-1/2 rounded-full bg-[radial-gradient(closest-side,rgba(252,93,2,.45),transparent)] blur-2xl" />
+      <div className="js-ai-bg rm-grain absolute inset-0 bg-[radial-gradient(ellipse_70%_60%_at_50%_55%,#ffe2cc_0%,#f8eee4_45%,#f4efe8_75%)] [[data-theme=dark]_&]:bg-[radial-gradient(ellipse_70%_60%_at_50%_55%,#2b1105_0%,#120804_45%,#0a0a0a_75%)]">
+        <div className="absolute left-1/2 top-[55%] h-[52%] w-[62%] -translate-x-1/2 -translate-y-1/2 rounded-full bg-[radial-gradient(closest-side,rgba(252,93,2,.28),transparent)] blur-2xl [[data-theme=dark]_&]:bg-[radial-gradient(closest-side,rgba(252,93,2,.45),transparent)]" />
       </div>
 
       {/* the 3D stage: every card is placed by the draw loop */}
@@ -224,14 +224,14 @@ export function AboutIntro() {
           {CARDS.map((c) => (
             <div
               key={c.src}
-              className="js-ai-card absolute left-0 top-0 overflow-hidden opacity-0 shadow-[0_30px_60px_rgba(0,0,0,.45)] will-change-transform"
+              className="js-ai-card absolute left-0 top-0 overflow-hidden opacity-0 shadow-[0_30px_60px_rgba(60,30,10,.22)] [[data-theme=dark]_&]:shadow-[0_30px_60px_rgba(0,0,0,.45)] will-change-transform"
             >
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img src={c.src} alt="" className="absolute inset-0 size-full object-cover" decoding="async" />
-              <div className="js-ai-shade absolute inset-0 bg-[#0a0a0a]" />
-              <div className="js-ai-label absolute inset-0 flex items-center justify-between px-4 font-inter text-[10px] uppercase tracking-[0.18em] text-white opacity-0 md:px-6 md:text-[12px]">
-                <span>{c.label}</span>
-                <span className="font-mono text-white/70">{String(CARDS.indexOf(c) + 1).padStart(2, "0")}</span>
+              <div className="js-ai-shade absolute inset-0 hidden [[data-theme=dark]_&]:block [[data-theme=dark]_&]:bg-[#0a0a0a]" />
+              <div className="js-ai-label absolute inset-0 flex items-center justify-between px-3 font-inter text-[10px] uppercase tracking-[0.18em] text-white opacity-0 md:px-5 md:text-[12px]">
+                <span className="rounded-full bg-[#0a0a0a]/65 px-3 py-1 backdrop-blur-sm">{c.label}</span>
+                <span className="rounded-full bg-[#0a0a0a]/65 px-2.5 py-1 font-mono text-white/80 backdrop-blur-sm">{String(CARDS.indexOf(c) + 1).padStart(2, "0")}</span>
               </div>
             </div>
           ))}
@@ -240,7 +240,7 @@ export function AboutIntro() {
           {PILLS.map((w) => (
             <span
               key={w}
-              className="js-ai-pill absolute left-0 top-0 flex items-center gap-2 whitespace-nowrap rounded-full border border-white/25 bg-white/[0.07] px-4 py-2 font-sans text-[14px] text-white [backface-visibility:hidden] md:px-5 md:py-2.5 md:text-[18px]"
+              className="js-ai-pill absolute left-0 top-0 flex items-center gap-2 whitespace-nowrap rounded-full border border-[#141414]/15 bg-white/70 px-4 py-2 font-sans text-[14px] text-[#141414] [[data-theme=dark]_&]:border-white/25 [[data-theme=dark]_&]:bg-white/[0.07] [[data-theme=dark]_&]:text-white [backface-visibility:hidden] md:px-5 md:py-2.5 md:text-[18px]"
             >
               <span className="size-2 rounded-full bg-[var(--brand)] shadow-[0_0_12px_var(--brand)]" />
               {w}
@@ -250,8 +250,8 @@ export function AboutIntro() {
       </div>
 
       <div className="js-ai-copy relative z-10 flex h-full flex-col justify-end px-5 pb-8 sm:px-6 md:px-10 md:pb-12 lg:px-[100px]">
-        <div className="pointer-events-none absolute inset-x-0 bottom-0 -z-10 h-[60%] bg-[linear-gradient(0deg,rgba(10,10,10,.85),transparent)]" />
-        <p className="js-ai-fade mb-4 font-inter text-[11px] uppercase tracking-[0.2em] text-white/70 md:mb-6 md:text-[12px]">
+        <div className="pointer-events-none absolute inset-x-0 bottom-0 -z-10 h-[60%] hidden [[data-theme=dark]_&]:block [[data-theme=dark]_&]:bg-[linear-gradient(0deg,rgba(10,10,10,.85),transparent)]" />
+        <p className="js-ai-fade mb-4 font-inter text-[11px] uppercase tracking-[0.2em] text-[#141414]/60 [[data-theme=dark]_&]:text-white/70 md:mb-6 md:text-[12px]">
           (About Rathermore) — UK studio, since 2019
         </p>
         <h1 className="font-sans text-[clamp(44px,8.6vw,156px)] font-normal leading-[1] tracking-[-0.025em]">
@@ -259,16 +259,16 @@ export function AboutIntro() {
           <span className="block whitespace-nowrap">
             <span className="js-ai-line">another </span>
             <span className="inline-flex items-baseline">
-              <span className="js-ai-paren js-ai-paren-l inline-block font-light text-white/80">(</span>
+              <span className="js-ai-paren js-ai-paren-l inline-block font-light text-[#141414]/60 [[data-theme=dark]_&]:text-white/80">(</span>
               <span className="js-ai-word inline-block overflow-x-clip whitespace-nowrap pl-[0.04em] pr-[0.1em] italic text-[var(--brand)]">
                 agency
               </span>
-              <span className="js-ai-paren js-ai-paren-r inline-block font-light text-white/80">)</span>
+              <span className="js-ai-paren js-ai-paren-r inline-block font-light text-[#141414]/60 [[data-theme=dark]_&]:text-white/80">)</span>
             </span>
           </span>
         </h1>
         <div className="mt-6 flex items-end justify-between gap-6 md:mt-10">
-          <p className="js-ai-fade max-w-[46ch] font-inter text-[14px] leading-[1.55] text-white/80 md:text-[17px]">
+          <p className="js-ai-fade max-w-[46ch] font-inter text-[14px] leading-[1.55] text-[#141414]/75 [[data-theme=dark]_&]:text-white/80 md:text-[17px]">
             {aboutHero.sub}
           </p>
           <ScrollBadge />
@@ -286,7 +286,7 @@ function ScrollBadge() {
         <defs>
           <path id="ai-circle" d="M50,50 m-38,0 a38,38 0 1,1 76,0 a38,38 0 1,1 -76,0" />
         </defs>
-        <text className="fill-white/80 font-inter text-[9.6px] uppercase tracking-[0.32em]">
+        <text className="fill-[#141414]/75 [[data-theme=dark]_&]:fill-white/80 font-inter text-[9.6px] uppercase tracking-[0.32em]">
           <textPath href="#ai-circle">Scroll to explore • Rather more •</textPath>
         </text>
       </svg>
