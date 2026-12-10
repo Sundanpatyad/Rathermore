@@ -20,7 +20,7 @@ const STEP_SCALE = 0.05; // how much each buried card shrinks
 
 function StackCard({ project, index, total }: { project: Project; index: number; total: number }) {
   const external = project.href.startsWith("http");
-  const host = external ? new URL(project.href).host.replace(/^www\./, "") : "rathermore.co.uk";
+  const host = external ? new URL(project.href).host.replace(/^www\./, "") : "Case study";
   return (
     <Link
       href={project.href}

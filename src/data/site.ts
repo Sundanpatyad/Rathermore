@@ -17,7 +17,7 @@ export const ticker = [
 
 export const footer = {
   blurb:
-    "We don't do generic. Every Brand we touch gets a strategy built from scratch, obsessed with data and executed with precision, until the numbers actually move.",
+    "We don't do generic. Every brand we touch gets a strategy built from scratch, obsessed with data and executed with precision, until the numbers actually move.",
   formTitle: "Let's start working",
   formNote: "No spam. Just great content.",
   emailPlaceholder: "Enter your email",
@@ -30,20 +30,6 @@ export const footer = {
         { label: "Services", href: "/services" },
         { label: "Career", href: "/career" },
         { label: "Contact", href: "/contact" },
-      ],
-    },
-    {
-      title: "CMS Pages",
-      links: [
-        { label: "Work Details", href: "/work/alongside" },
-        { label: "Blog Details", href: "/blog/category-of-one" },
-      ],
-    },
-    {
-      title: "Utility Pages",
-      links: [
-        { label: "404", href: "/404" },
-        { label: "Coming Soon", href: "/coming-soon" },
       ],
     },
     {
@@ -67,9 +53,7 @@ export const footer = {
     title: "Have a question?",
     phone: "020 5691 2456",
     hours: "Monday to Friday, 9am to 5pm",
-    email: "help@GrowthLab.com",
+    email: "help@rathermore.com",
     emailNote: "We aim to reply in 24 hours",
-    press: "press@GrowthLab.com",
-    pressNote: "Press and media inquires",
   },
 } as const;

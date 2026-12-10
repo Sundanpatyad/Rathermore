@@ -49,6 +49,8 @@ const CHAPTERS = [
 ];
 
 const px = (n: number) => `calc(var(--s) * ${n}px)`;
+/** opacity for the flat leaves inside a deep Pt: the stage's fade × its own reveal */
+const LEAF = "calc(var(--o, 1) * var(--r, 1))";
 const at = (x: number, y: number, z: number, extra = ""): CSSProperties => ({
   transform: `translate(-50%, -50%) translate3d(${px(x)}, ${px(y)}, ${px(z)}) ${extra}`,
 });
@@ -73,12 +75,19 @@ type LenisLike = {
   off: (e: string, cb: (d: { deltaY: number }) => void) => void;
 };
 
-/** a point in a stage: positioned in 3D, its content free to animate */
+/**
+ * a point in a stage: positioned in 3D, its content free to animate.
+ *
+ * Opacity below 1 on an element with preserve-3d flattens it (CSS spec), so fading one makes its
+ * 3D snap flat and back — a visible blink. So a Pt is flat by default and fades as a whole (the
+ * stage's --o); a "deep" Pt keeps real depth for 3D content and its leaves fade instead (see LEAF).
+ */
 function Pt({
   x,
   y,
   z = 0,
   extra,
+  deep = false,
   className = "",
   children,
 }: {
@@ -86,15 +95,21 @@ function Pt({
   y: number;
   z?: number;
   extra?: string;
+  deep?: boolean;
   className?: string;
   children: ReactNode;
 }) {
   return (
     <div
-      className="absolute left-0 top-0 [transform-style:preserve-3d]"
-      style={at(x, y, z, extra)}
+      className={`absolute left-0 top-0 ${deep ? "[transform-style:preserve-3d]" : ""}`}
+      style={{
+        ...at(x, y, z, extra),
+        opacity: deep ? undefined : "var(--o, 1)",
+      }}
     >
-      <div className={`[transform-style:preserve-3d] ${className}`}>
+      <div
+        className={`${deep ? "[transform-style:preserve-3d]" : ""} ${className}`}
+      >
         {children}
       </div>
     </div>
@@ -241,7 +256,7 @@ function Phone({
 /** extruded "rm" */
 function Mark({
   size,
-  layers = 18,
+  layers = 9, // each layer is its own GPU texture: enough for the extrusion, no more
   className = "",
 }: {
   size: number;
@@ -262,6 +277,7 @@ function Mark({
               fontFamily: "Georgia, 'Times New Roman', serif",
               fontSize: px(size),
               transform: `translate(-50%, -56%) translateZ(${px((t - 0.5) * size * 0.16)})`,
+              opacity: LEAF,
             }}
           >
             <span
@@ -335,7 +351,7 @@ const PHONES: [string, string, number, number, number, string][] = [
 ];
 
 const RESULTS = [
-  "rathermore.co.uk — Creative growth agency",
+  "rathermore.com — Creative growth agency",
   "competitor-one.com",
   "agency-directory.org",
   "competitor-two.co.uk",
@@ -386,9 +402,15 @@ export function StudioServices() {
         s = W < 768 ? W / 1000 : Math.min(W / 1440, H / 900);
         view.style.setProperty("--s", String(s));
         view.style.perspective = `${P * s}px`;
-        const dpr = Math.min(window.devicePixelRatio || 1, 2);
-        canvas.width = Math.round(W * dpr);
-        canvas.height = Math.round(H * dpr);
+        // setting a canvas's size wipes it, so only when it really changed (not on every resize event)
+        // particles and grid lines are soft anyway; 1.5× keeps them crisp at a third less GPU memory
+        const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+        const cw = Math.round(W * dpr);
+        const ch = Math.round(H * dpr);
+        if (canvas.width !== cw || canvas.height !== ch) {
+          canvas.width = cw;
+          canvas.height = ch;
+        }
         ctx2d.setTransform(dpr, 0, 0, dpr, 0, 0);
       };
       resize();
@@ -397,7 +419,51 @@ export function StudioServices() {
       // the camera sits BACK units in front of a stage when it arrives and eases in to NEAR before moving on
       const BACK = 320;
       const NEAR = 60;
-      const cam = { z: -BACK, rx: 0, ry: 0, x: 0 };
+      const cam = { z: -BACK, rx: 0, ry: 0, rz: 0, x: 0, y: 0 };
+      void NEAR;
+
+      // ── drone path ─────────────────────────────────────────────────────────
+      // Like a drone shot it never stops: it glides slowly past each stage (a quarter of its cruising
+      // speed, so there's time to read) and surges between them, banking into its turns, rising and
+      // dipping. The film's playhead (scroll or autoplay) sets where it is on the path; on top of that it
+      // always hovers a little, so the picture is alive even when nothing is scrolling.
+      const head = { t: 0 };
+      const SEG = HOLD + MOVE;
+      const centre = (i: number) => i * SP - 250;
+      const glide = (u: number) => {
+        // crawls past the stage for the first and last 30 % of the leg, surges through the middle
+        const k = Math.min(1, Math.max(0, (u - 0.3) / 0.4));
+        return 0.18 * u + 0.82 * k * k * k * (k * (k * 6 - 15) + 10);
+      };
+      const CRUISE = (0.18 * SP) / SEG; // speed at a stage, units per second
+      const pathZ = (t: number) => {
+        const last = ARRIVE.length - 1;
+        if (t >= ARRIVE[last])
+          return centre(last) + CRUISE * (t - ARRIVE[last]);
+        const i = Math.max(0, Math.floor(t / SEG));
+        return centre(i) + SP * glide((t - ARRIVE[i]) / SEG);
+      };
+      const pathX = (t: number) =>
+        150 * Math.sin(t * 0.42) + 45 * Math.sin(t * 1.17 + 0.6);
+      const pathY = (t: number) => {
+        const u = (((t % SEG) + SEG) % SEG) / SEG;
+        return 45 * Math.sin(t * 0.31 + 1) - 90 * Math.sin(Math.PI * u) ** 2; // lifts between stages
+      };
+      const t0 = performance.now();
+      const fly = () => {
+        const t = head.t;
+        const idle = reduce ? 0 : (performance.now() - t0) / 1000;
+        const dt = 0.05;
+        const vx = (pathX(t + dt) - pathX(t - dt)) / (2 * dt); // sideways speed → bank and yaw
+        const vy = (pathY(t + dt) - pathY(t - dt)) / (2 * dt);
+        cam.z = pathZ(t) + 22 * Math.sin(idle * 0.37);
+        cam.x = pathX(t) + 16 * Math.sin(idle * 0.53);
+        cam.y = pathY(t) + 10 * Math.sin(idle * 0.71 + 2);
+        cam.rz = -vx * 0.045 + 0.55 * Math.sin(idle * 0.41);
+        cam.ry = vx * 0.028 + 0.5 * Math.sin(idle * 0.29 + 1);
+        cam.rx = -2.5 - vy * 0.03 + 0.4 * Math.sin(idle * 0.47);
+        return idle;
+      };
       const LEN = 5200;
       const stars = Array.from({ length: 460 }, () => ({
         x: (Math.random() * 2 - 1) * 1700,
@@ -406,17 +472,80 @@ export function StudioServices() {
         hot: Math.random() < 0.28,
         r: 0.5 + Math.random() * 1.3,
       }));
+      // ── the ground: a grid far below that runs to the horizon ─────────────────
+      // Drawn on the same canvas as the particles with the same projection — never as a DOM plane:
+      // a 3D ground element is a texture far bigger than the GPU allows on a retina screen, and the
+      // browser then drops layers (the film went black or blank for a frame).
+      const CELL = 220;
+      const GROUND = 560; // how far below the camera's level
+      const NEAR_A = 80;
+      const FAR_A = 5200;
+      const proj = (a: number) => P / (P * 0.25 + a);
+      const drawGround = (cx: number, cy: number, camY: number) => {
+        const h = (GROUND - camY) * s;
+        const fade = (a: number) =>
+          Math.min(1, (a - NEAR_A) / 260) *
+          Math.max(0, 1 - (a - 1800) / (FAR_A - 1800));
+        // across: one line per cell ahead
+        ctx2d.lineWidth = 1.25;
+        for (
+          let zl = Math.ceil((cam.z + NEAR_A) / CELL) * CELL;
+          zl < cam.z + FAR_A;
+          zl += CELL
+        ) {
+          const a = zl - cam.z;
+          const k = proj(a);
+          const al = 0.42 * Math.min(1, fade(a) * 1.4);
+          if (al <= 0.003) continue;
+          ctx2d.strokeStyle = `rgba(252,93,2,${al.toFixed(3)})`;
+          const y = cy + h * k;
+          const half = 3400 * s * k;
+          ctx2d.beginPath();
+          ctx2d.moveTo(cx - half, y);
+          ctx2d.lineTo(cx + half, y);
+          ctx2d.stroke();
+        }
+        // along: lines running away to the horizon
+        ctx2d.lineWidth = 1;
+        const kn = proj(NEAR_A);
+        const kf = proj(FAR_A);
+        const gx = Math.floor(cam.x / CELL) * CELL;
+        for (let j = -15; j <= 15; j++) {
+          const dx = (gx + j * CELL - cam.x) * s;
+          const x0 = cx + dx * kn;
+          const y0 = cy + h * kn;
+          const x1 = cx + dx * kf;
+          const y1 = cy + h * kf;
+          const g = ctx2d.createLinearGradient(x0, y0, x1, y1);
+          g.addColorStop(0, "rgba(244,239,232,0)");
+          g.addColorStop(0.08, "rgba(244,239,232,0.14)");
+          g.addColorStop(0.45, "rgba(244,239,232,0.07)");
+          g.addColorStop(1, "rgba(244,239,232,0)");
+          ctx2d.strokeStyle = g;
+          ctx2d.beginPath();
+          ctx2d.moveTo(x0, y0);
+          ctx2d.lineTo(x1, y1);
+          ctx2d.stroke();
+        }
+      };
       let prevZ = 0;
-      const drawStars = (dz: number) => {
+      const drawStars = (dz: number, idle: number) => {
         ctx2d.clearRect(0, 0, W, H);
         const cx = W / 2;
         const cy = H / 2;
+        ctx2d.save();
+        ctx2d.translate(cx, cy);
+        ctx2d.rotate((cam.rz * Math.PI) / 180);
+        ctx2d.translate(-cx, -cy);
+        const flow = idle * 60; // the air keeps moving past
+        const camY = cam.y;
+        drawGround(cx, cy, camY);
         const streak = Math.min(420, Math.abs(dz) * 6);
         for (const p of stars) {
-          const a = (((p.z - cam.z) % LEN) + LEN) % LEN; // distance ahead of the camera
+          const a = (((p.z - cam.z - flow) % LEN) + LEN) % LEN; // distance ahead of the camera
           const k = P / (P * 0.25 + a);
           const sx = cx + (p.x - cam.x) * s * k;
-          const sy = cy + p.y * s * k;
+          const sy = cy + (p.y - camY) * s * k;
           if (sx < -40 || sx > W + 40 || sy < -40 || sy > H + 40) continue;
           const alpha = Math.min(1, (LEN - a) / 900) * Math.min(1, k * 0.9);
           const col = p.hot
@@ -428,7 +557,10 @@ export function StudioServices() {
             ctx2d.lineWidth = Math.max(0.5, p.r * k * 0.9);
             ctx2d.beginPath();
             ctx2d.moveTo(sx, sy);
-            ctx2d.lineTo(cx + (p.x - cam.x) * s * k2, cy + p.y * s * k2);
+            ctx2d.lineTo(
+              cx + (p.x - cam.x) * s * k2,
+              cy + (p.y - camY) * s * k2,
+            );
             ctx2d.stroke();
           } else {
             ctx2d.fillStyle = col;
@@ -437,62 +569,49 @@ export function StudioServices() {
             ctx2d.fill();
           }
         }
+        ctx2d.restore();
       };
 
       const render = () => {
+        const idle = fly();
         // rotate about the camera, not the world's far-away origin: move the world to the camera first
-        world.style.transform = `rotateX(${cam.rx}deg) rotateY(${cam.ry}deg) translate3d(${-cam.x * s}px, 0, ${cam.z * s}px)`;
+        world.style.transform = `rotateZ(${cam.rz}deg) rotateX(${cam.rx}deg) rotateY(${cam.ry}deg) translate3d(${-cam.x * s}px, ${-cam.y * s}px, ${cam.z * s}px)`;
         scenes.forEach((el, i) => {
           const rel = cam.z - i * SP; // > 0: the camera has passed it
           let o = 0;
-          if (rel > -1900 && rel < 760)
+          if (rel > -1900 && rel < 420)
             o =
               rel < -1150
                 ? (rel + 1900) / 750
-                : rel < 220
+                : rel < 120
                   ? 1
-                  : 1 - (rel - 220) / 540;
-          el.style.opacity = o.toFixed(3);
-          el.style.visibility = o > 0.001 ? "visible" : "hidden";
+                  : 1 - (rel - 120) / 300;
+          const v = o.toFixed(3);
+          if (el.dataset.o !== v) {
+            el.dataset.o = v;
+            el.style.setProperty("--o", v);
+            // an off-screen scene is taken out entirely: hidden 3D content still holds its GPU layers,
+            // and with every scene's layers alive at once the browser ran out and dropped frames
+            el.style.display = o > 0.001 ? "" : "none";
+          }
         });
-        drawStars(cam.z - prevZ);
+        drawStars(cam.z - prevZ, idle);
         prevZ = cam.z;
       };
 
       // ── the film ──────────────────────────────────────────────────────────
       const film = gsap.timeline({ defaults: { ease: "none" } });
+      film.to(head, { t: FILM, duration: FILM, ease: "none" }, 0);
       ARRIVE.forEach((t, i) => {
-        // hold: a slow push-in with a little drift
-        film.to(
-          cam,
-          {
-            z: i * SP - NEAR,
-            ry: i % 2 ? -2.5 : 2.5,
-            rx: i % 2 ? 1.5 : -1.5,
-            duration: HOLD,
-            ease: "sine.inOut",
-          },
-          t,
-        );
-        if (i < ARRIVE.length - 1) {
-          film.to(
-            cam,
-            { z: (i + 1) * SP - BACK, duration: MOVE, ease: "power3.inOut" },
-            t + HOLD,
-          );
-          film.to(
-            cam,
-            {
-              x: i % 2 ? 60 : -60,
-              duration: MOVE / 2,
-              ease: "sine.inOut",
-              yoyo: true,
-              repeat: 1,
-            },
-            t + HOLD,
-          );
-        }
         // each stage builds as the camera arrives
+        const deepReveal = scenes[i].querySelectorAll(".js-rd");
+        if (i > 0 && deepReveal.length)
+          film.fromTo(
+            deepReveal,
+            { "--r": 0, y: 70 },
+            { "--r": 1, y: 0, duration: 0.9, ease: "power3.out" },
+            t - 0.7,
+          );
         if (i > 0)
           film.from(
             scenes[i].querySelectorAll(".js-r"),
@@ -545,12 +664,24 @@ export function StudioServices() {
       // 3 — web: windows slide in from the sides, the code types
       film.from(
         ".js-s3-l",
-        { x: -340, rotateY: 40, duration: 1.2, ease: "power3.out" },
+        {
+          x: -340,
+          rotateY: 40,
+          transformPerspective: 900,
+          duration: 1.2,
+          ease: "power3.out",
+        },
         ARRIVE[3] - 0.6,
       );
       film.from(
         ".js-s3-r",
-        { x: 340, rotateY: -40, duration: 1.2, ease: "power3.out" },
+        {
+          x: 340,
+          rotateY: -40,
+          transformPerspective: 900,
+          duration: 1.2,
+          ease: "power3.out",
+        },
         ARRIVE[3] - 0.6,
       );
       film.from(
@@ -690,8 +821,7 @@ export function StudioServices() {
       master.add(frameTween, 0);
       framed();
       // the dressing around the closed player goes as it opens
-      master.to(".js-fm-glow", { autoAlpha: 0, duration: 0.5 }, 0);
-      master.to(".js-fm-halo", { autoAlpha: 0, scale: 1.4, duration: 0.9 }, 0);
+      master.to(".js-fm-halo", { autoAlpha: 0, duration: 0.9 }, 0);
       // the picture is centred on the closed player's window, and settles to the screen's centre as it opens
       const viewTween = gsap.fromTo(
         view,
@@ -714,7 +844,12 @@ export function StudioServices() {
         { y: 0, scale: 1, duration: OPEN, ease: "power2.inOut" },
       );
       master.add(viewTween, 0);
-      master.fromTo(".js-fm-cursor", { autoAlpha: 1 }, { autoAlpha: 0, duration: 0.15 }, 0);
+      master.fromTo(
+        ".js-fm-cursor",
+        { autoAlpha: 1 },
+        { autoAlpha: 0, duration: 0.15 },
+        0,
+      );
       master.to(
         ".js-fm-intro",
         { autoAlpha: 0, y: -50, duration: OPEN * 0.55 },
@@ -915,7 +1050,6 @@ export function StudioServices() {
       replayBtn.addEventListener("click", onReplay);
 
       // ── the way in: built by the scroll as the section rises into view ──────
-      const tilt = root.querySelector<HTMLElement>(".js-fm-tilt");
       const title = root.querySelector<HTMLElement>(".js-fm-title");
       const eyebrow = root.querySelector<HTMLElement>(".js-fm-eyebrow");
       const split =
@@ -937,15 +1071,9 @@ export function StudioServices() {
         });
         enter.fromTo(
           ".js-fm-rig",
-          {
-            yPercent: 42,
-            rotationX: 34,
-            scale: 0.78,
-            transformOrigin: "50% 100%",
-          },
+          { yPercent: 24, scale: 0.9, transformOrigin: "50% 60%" },
           {
             yPercent: 0,
-            rotationX: 0,
             scale: 1,
             duration: 1,
             ease: "power2.out",
@@ -954,8 +1082,8 @@ export function StudioServices() {
         );
         enter.fromTo(
           ".js-fm-halo",
-          { opacity: 0, scale: 0.4 },
-          { opacity: 1, scale: 1, duration: 0.8, ease: "power2.out" },
+          { opacity: 0 },
+          { opacity: 1, duration: 0.8, ease: "power2.out" },
           0.15,
         );
         if (split) {
@@ -1009,20 +1137,13 @@ export function StudioServices() {
         );
       }
 
-      // the closed player leans toward the pointer
-      const tiltX = tilt
-        ? gsap.quickTo(tilt, "rotationX", { duration: 0.9, ease: "power3" })
-        : null;
-      const tiltY = tilt
-        ? gsap.quickTo(tilt, "rotationY", { duration: 0.9, ease: "power3" })
-        : null;
+      // over the closed player the pointer becomes the Play disc
       const curX = cursor
         ? gsap.quickTo(cursor, "x", { duration: 0.45, ease: "power3" })
         : null;
       const curY = cursor
         ? gsap.quickTo(cursor, "y", { duration: 0.45, ease: "power3" })
         : null;
-      let leaning = false;
       let shown = false;
       const showCursor = (on: boolean) => {
         if (!cursor || on === shown) return;
@@ -1045,12 +1166,6 @@ export function StudioServices() {
           (e.target as Node | null) !== null &&
           frame.contains(e.target as Node);
         showCursor(over);
-        if (!closed()) return;
-        const nx = e.clientX / window.innerWidth - 0.5;
-        const ny = e.clientY / window.innerHeight - 0.5;
-        tiltY?.(nx * 6);
-        tiltX?.(-ny * 4);
-        leaning = true;
       };
       window.addEventListener("pointermove", onPointer, { passive: true });
 
@@ -1060,11 +1175,6 @@ export function StudioServices() {
         render();
         hud();
         if (shown && !closed()) showCursor(false);
-        if (leaning && !closed()) {
-          leaning = false;
-          tiltX?.(0);
-          tiltY?.(0);
-        }
         hookLenis();
         // resting inside the film after a forward push → carry on by itself
         const y = window.scrollY;
@@ -1141,7 +1251,7 @@ export function StudioServices() {
       className="js-fm-scene absolute left-0 top-0 [transform-style:preserve-3d]"
       style={{
         transform: `translateZ(${px(-i * SP)})`,
-        visibility: i ? "hidden" : "visible",
+        display: i ? "none" : undefined,
       }}
     >
       {children}
@@ -1224,33 +1334,15 @@ export function StudioServices() {
           </div>
         </div>
 
-        {/* the film — on a rig        {/* the film — on a rig that rises into place, leaning toward the pointer while it's closed */}
-        <div className="js-fm-rig absolute inset-0 [perspective:1800px]">
-          <div className="js-fm-tilt absolute inset-0 [transform-style:preserve-3d]">
+        {/* the film — on a rig that rises into place (flat: no 3D here, so nothing can poke through the frame) */}
+        <div className="js-fm-rig absolute inset-0">
+          <div className="absolute inset-0">
             <div
               className="js-fm-halo pointer-events-none absolute left-1/2 aspect-square w-[62vw] -translate-x-1/2 -translate-y-1/2 rounded-full bg-[radial-gradient(circle,rgba(252,93,2,0.30),rgba(252,93,2,0.08)_45%,transparent_68%)] blur-2xl"
               style={{ top: "calc(var(--fm-top, 33%) + var(--fm-h, 55%) / 2)" }}
               aria-hidden
             />
-            {/* a light running round the edge of the closed player */}
-            <div
-              className="js-fm-glow pointer-events-none absolute"
-              style={{
-                top: "calc(var(--fm-top, 33%) - 2px)",
-                left: "calc(var(--fm-side, 17%) - 2px)",
-                right: "calc(var(--fm-side, 17%) - 2px)",
-                height: "calc(var(--fm-h, 55%) + 4px)",
-              }}
-              aria-hidden
-            >
-              <div className="absolute -inset-2 overflow-hidden rounded-[40px] opacity-80 blur-[18px]">
-                <div className="absolute left-1/2 top-1/2 aspect-square w-[160%] -translate-x-1/2 -translate-y-1/2 animate-spin bg-[conic-gradient(from_0deg,transparent_0deg,#FC5D02_40deg,transparent_100deg,transparent_180deg,#FFB27A_220deg,transparent_280deg)] [animation-duration:6s] motion-reduce:animate-none" />
-              </div>
-              <div className="absolute inset-0 overflow-hidden rounded-[24px] md:rounded-[30px]">
-                <div className="absolute left-1/2 top-1/2 aspect-square w-[160%] -translate-x-1/2 -translate-y-1/2 animate-spin bg-[conic-gradient(from_0deg,transparent_0deg,#FC5D02_40deg,transparent_100deg,transparent_180deg,#FFB27A_220deg,transparent_280deg)] [animation-duration:6s] motion-reduce:animate-none" />
-              </div>
-            </div>
-            <div className="js-fm-frame absolute inset-0 overflow-hidden bg-[#060606]">
+            <div className="js-fm-frame absolute inset-0 isolate overflow-hidden bg-[#060606] [contain:paint]">
               <div
                 className="js-fm-view absolute inset-0 overflow-hidden"
                 style={{ ["--s" as string]: 1 }}
@@ -1343,10 +1435,10 @@ export function StudioServices() {
                         <Pt x={0} y={-290} className="js-r">
                           <Label n="02">Visual Identity</Label>
                         </Pt>
-                        <Pt x={0} y={-30} z={-60} className="js-r">
+                        <Pt x={0} y={-30} z={-60} deep className="js-rd">
                           <Mark size={330} className="js-s2-mark" />
                         </Pt>
-                        <Pt x={0} y={-30} z={-60}>
+                        <Pt x={0} y={-30} z={-60} deep>
                           <div className="js-s2-orbit relative [transform-style:preserve-3d]">
                             {SWATCHES.map((w, k) => (
                               <div
@@ -1358,6 +1450,7 @@ export function StudioServices() {
                                   borderRadius: px(14),
                                   background: w.c,
                                   transform: `translate(-50%, -50%) rotateY(${(k / SWATCHES.length) * 360}deg) translateZ(${px(560)})`,
+                                  opacity: LEAF,
                                 }}
                               >
                                 <span
@@ -1719,8 +1812,8 @@ export function StudioServices() {
                             />
                           </Pt>
                         ))}
-                        <Pt x={0} y={20} className="js-r">
-                          <Mark size={380} layers={22} className="js-s6-mark" />
+                        <Pt x={0} y={20} deep className="js-rd">
+                          <Mark size={380} layers={10} className="js-s6-mark" />
                         </Pt>
                       </>,
                     )}
