@@ -35,6 +35,94 @@ export function HomeMobile() {
 
   return (
     <div className="bg-transparent text-ink">
+      <HomeMobileHero />
+
+      {/* Services marquee */}
+      <div className="overflow-hidden border-y border-ink/10 bg-white/80 py-3.5 backdrop-blur-sm">
+        <motion.div
+          className="flex w-max items-center gap-6 pr-6"
+          animate={{ x: ["0%", "-50%"] }}
+          transition={{ duration: 26, ease: "linear", repeat: Infinity }}
+        >
+          {marquee.map((item, i) => (
+            <span key={`${item}-${i}`} className="flex items-center gap-6">
+              <Diamond className="h-3 w-3 text-brand" />
+              <span className="whitespace-nowrap text-[14px] font-semibold uppercase tracking-[0.06em] md:text-[16px]">{item}</span>
+            </span>
+          ))}
+        </motion.div>
+      </div>
+
+      {/* Statement — responsive scroll-driven curved open & waist-squeeze showreel video */}
+      <StatementExpandMobile />
+
+      <ProcessHorizontalPin />
+      <ProjectsStickyStack />
+      <ServicesOfferPin />
+      <BrandsShaped />
+
+      {/* FAQ */}
+      <section className="mx-auto w-full max-w-[820px] bg-transparent px-5 py-10 sm:px-6 md:px-8 md:py-16">
+        <div className="text-center">
+          <h2 className="text-balance text-[34px] font-bold leading-[1.1] tracking-[-0.02em] md:text-[48px]">{faq.title}</h2>
+          <p className="mx-auto mt-3 max-w-[300px] text-[14px] font-medium leading-5 text-muted md:max-w-[440px] md:text-[16px] md:leading-6">
+            {faq.body}
+          </p>
+        </div>
+        <div className="mt-7">
+          <Tabs
+            tabs={faq.tabs.map((item) => ({ id: item.id, label: item.label }))}
+            active={tab}
+            onChange={(id) => {
+              setTab(id);
+              setOpenIndex(0);
+            }}
+          />
+          <div className="mt-6">
+            {current.items.length ? (
+              <Accordion
+                items={current.items}
+                openIndex={openIndex}
+                onToggle={(index) => setOpenIndex(openIndex === index ? null : index)}
+              />
+            ) : (
+              <p className="rounded-2xl bg-white px-5 py-6 text-center text-[14px] text-muted">
+                More {current.label} questions coming soon.
+              </p>
+            )}
+          </div>
+        </div>
+      </section>
+
+      {/* CTA */}
+      <section className="bg-transparent px-5 pb-12 pt-2 text-center md:pb-20">
+        <Image
+          src={cta.image}
+          alt=""
+          width={160}
+          height={160}
+          className="rm-spin mx-auto h-[140px] w-[140px] object-contain md:h-[170px] md:w-[170px]"
+        />
+        <h2 className="mx-auto mt-6 max-w-[620px] text-balance text-[32px] font-bold leading-[1.1] tracking-[-0.02em] md:text-[48px]">{cta.title}</h2>
+        <p className="mt-3 text-[15px] font-medium text-muted md:text-[17px]">{cta.body}</p>
+        <Link
+          href="/contact"
+          className="mt-6 inline-flex h-12 items-center gap-2 rounded-full bg-cta px-6 text-[16px] font-semibold text-white"
+        >
+          Contact Us
+          <ArrowUpRight />
+        </Link>
+      </section>
+
+      <Footer mobileSubmitLabel="Send" />
+    </div>
+  );
+}
+
+/** Phone hero: MARKETING wordmark + portrait card. Shared by the phone home and the studio home. */
+export function HomeMobileHero() {
+  return (
+    <div className="bg-transparent text-ink">
       {/* Crisp SVG vector MARKETING headline over white KineticGrid */}
       <section className="mx-auto w-full max-w-[1000px] px-4 pb-3 pt-2 sm:px-6 md:px-8 md:pb-5 md:pt-4">
         <div
@@ -120,85 +208,6 @@ export function HomeMobile() {
           </div>
         </div>
       </section>
-
-      {/* Services marquee */}
-      <div className="overflow-hidden border-y border-ink/10 bg-white/80 py-3.5 backdrop-blur-sm">
-        <motion.div
-          className="flex w-max items-center gap-6 pr-6"
-          animate={{ x: ["0%", "-50%"] }}
-          transition={{ duration: 26, ease: "linear", repeat: Infinity }}
-        >
-          {marquee.map((item, i) => (
-            <span key={`${item}-${i}`} className="flex items-center gap-6">
-              <Diamond className="h-3 w-3 text-brand" />
-              <span className="whitespace-nowrap text-[14px] font-semibold uppercase tracking-[0.06em] md:text-[16px]">{item}</span>
-            </span>
-          ))}
-        </motion.div>
-      </div>
-
-      {/* Statement — responsive scroll-driven curved open & waist-squeeze showreel video */}
-      <StatementExpandMobile />
-
-      <ProcessHorizontalPin />
-      <ProjectsStickyStack />
-      <ServicesOfferPin />
-      <BrandsShaped />
-
-      {/* FAQ */}
-      <section className="mx-auto w-full max-w-[820px] bg-transparent px-5 py-10 sm:px-6 md:px-8 md:py-16">
-        <div className="text-center">
-          <h2 className="text-balance text-[34px] font-bold leading-[1.1] tracking-[-0.02em] md:text-[48px]">{faq.title}</h2>
-          <p className="mx-auto mt-3 max-w-[300px] text-[14px] font-medium leading-5 text-muted md:max-w-[440px] md:text-[16px] md:leading-6">
-            {faq.body}
-          </p>
-        </div>
-        <div className="mt-7">
-          <Tabs
-            tabs={faq.tabs.map((item) => ({ id: item.id, label: item.label }))}
-            active={tab}
-            onChange={(id) => {
-              setTab(id);
-              setOpenIndex(0);
-            }}
-          />
-          <div className="mt-6">
-            {current.items.length ? (
-              <Accordion
-                items={current.items}
-                openIndex={openIndex}
-                onToggle={(index) => setOpenIndex(openIndex === index ? null : index)}
-              />
-            ) : (
-              <p className="rounded-2xl bg-white px-5 py-6 text-center text-[14px] text-muted">
-                More {current.label} questions coming soon.
-              </p>
-            )}
-          </div>
-        </div>
-      </section>
-
-      {/* CTA */}
-      <section className="bg-transparent px-5 pb-12 pt-2 text-center md:pb-20">
-        <Image
-          src={cta.image}
-          alt=""
-          width={160}
-          height={160}
-          className="rm-spin mx-auto h-[140px] w-[140px] object-contain md:h-[170px] md:w-[170px]"
-        />
-        <h2 className="mx-auto mt-6 max-w-[620px] text-balance text-[32px] font-bold leading-[1.1] tracking-[-0.02em] md:text-[48px]">{cta.title}</h2>
-        <p className="mt-3 text-[15px] font-medium text-muted md:text-[17px]">{cta.body}</p>
-        <Link
-          href="/contact"
-          className="mt-6 inline-flex h-12 items-center gap-2 rounded-full bg-cta px-6 text-[16px] font-semibold text-white"
-        >
-          Contact Us
-          <ArrowUpRight />
-        </Link>
-      </section>
-
-      <Footer mobileSubmitLabel="Send" />
     </div>
   );
 }

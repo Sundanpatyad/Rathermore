@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { FigmaScreen } from "@/components/figma/FigmaScreen";
+import { HomeStudio } from "@/components/home-studio/HomeStudio";
 
 export const metadata: Metadata = {
   title: "Rathermore — Creative Growth & Marketing Agency",
@@ -9,5 +9,5 @@ export const metadata: Metadata = {
 };
 
 export default function HomePage() {
-  return <FigmaScreen page="home" />;
+  return <HomeStudio />;
 }

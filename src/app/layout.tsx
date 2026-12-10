@@ -4,7 +4,7 @@ import { SmoothScroll } from "@/components/SmoothScroll";
 import { FluidCursor } from "@/components/FluidCursor";
 import { SplashScreen } from "@/components/SplashScreen";
 import { PageMotion } from "@/components/shared/PageMotion";
-import KineticGrid from "@/components/ui/kinetic-grid";
+import MeshGradient from "@/components/ui/mesh-gradient";
 import { ThemeProvider, themeBootScript } from "@/components/theme/ThemeProvider";
 import "./globals.css";
 
@@ -139,8 +139,11 @@ export default function RootLayout({
       <head>
         <script dangerouslySetInnerHTML={{ __html: themeBootScript }} />
       </head>
+      {/* Browser extensions (e.g. ColorZilla's cz-shortcut-listen) add attributes to <body> before
+          React hydrates; this only silences attribute mismatches on <body> itself, not its children. */}
       <body
         className={`${urbanist.variable} ${inter.variable} ${manrope.variable} antialiased`}
+        suppressHydrationWarning
       >
         <ThemeProvider>
         <script
@@ -148,12 +151,12 @@ export default function RootLayout({
           dangerouslySetInnerHTML={{ __html: JSON.stringify(organizationSchema) }}
         />
         <SplashScreen />
-        <KineticGrid globalColor="light">
+        <MeshGradient>
           <SmoothScroll>
             <FluidCursor />
             <PageMotion>{children}</PageMotion>
           </SmoothScroll>
-        </KineticGrid>
+        </MeshGradient>
         </ThemeProvider>
       </body>
     </html>

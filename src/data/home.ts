@@ -139,6 +139,9 @@ export const stackProjects = [
     year: "2026",
     services: ["Web design", "Web development", "WhatsApp ordering"],
     href: "https://cakeartstudio.com.au/",
+    summary: "A website for a custom cake studio, with ordering straight to WhatsApp.",
+    sector: "Bakery · Australia",
+    accent: "#F2C6B4",
   },
   {
     slug: "innzo",
@@ -146,6 +149,9 @@ export const stackProjects = [
     year: "2026",
     services: ["Product design", "Web design", "Web development"],
     href: "https://innzoweb.vercel.app/",
+    summary: "A product site for an all-in-one hospitality platform: rooms, EPOS, stock and guests.",
+    sector: "Hospitality software",
+    accent: "#C9CFF5",
   },
   {
     slug: "blue-boar-inn",
@@ -153,6 +159,9 @@ export const stackProjects = [
     year: "2026",
     services: ["Web design", "Web development", "Hospitality website"],
     href: "https://theblueboar.co.uk/",
+    summary: "A warm, bookable home online for a traditional English country inn.",
+    sector: "Pub & inn · UK",
+    accent: "#C8D8CC",
   },
   {
     slug: "awakening-classes",
@@ -160,6 +169,9 @@ export const stackProjects = [
     year: "2026",
     services: ["Web design", "Web development", "EdTech platform"],
     href: "https://awakeningclasses.in/",
+    summary: "An exam-prep platform with mock tests, study packs and daily practice sheets.",
+    sector: "EdTech · India",
+    accent: "#F5D9A8",
   },
   {
     slug: "function-flow",
@@ -167,6 +179,9 @@ export const stackProjects = [
     year: "2026",
     services: ["Product design", "Web design", "Web development"],
     href: "/work/function-flow",
+    summary: "A product and marketing site for a workflow tool, designed and built end to end.",
+    sector: "Product · SaaS",
+    accent: "#D9D2F2",
   },
 ] as const satisfies readonly {
   slug: ProjectSlug;
@@ -174,6 +189,9 @@ export const stackProjects = [
   year: string;
   services: readonly string[];
   href: string;
+  summary: string;
+  sector: string;
+  accent: string;
 }[];
 
 export const awards = {
