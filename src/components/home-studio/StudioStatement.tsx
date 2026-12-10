@@ -3,7 +3,12 @@
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
-import { gsap, prefersReducedMotion, ScrollTrigger, useGSAP } from "@/components/heroes/gsap";
+import {
+  gsap,
+  prefersReducedMotion,
+  ScrollTrigger,
+  useGSAP,
+} from "@/components/heroes/gsap";
 import { createRope, smoothPath } from "./rope";
 
 /**
@@ -47,8 +52,9 @@ const WARP_X_DELAY = 0.12; // bottom points start their horizontal travel this m
 const WARP_LEFT_BOW = 0.055; // left edge bows inward by this share of the frame width mid-way
 const WARP_SAG = 0.05; // bottom edge sags by this share of the frame height mid-way
 
-const clamp01 =(v: number) => (v < 0 ? 0 : v > 1 ? 1 : v);
-const easeInOutCubic = (t: number) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
+const clamp01 = (v: number) => (v < 0 ? 0 : v > 1 ? 1 : v);
+const easeInOutCubic = (t: number) =>
+  t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
 
 /** Rounded-rect outline with a fixed number of points per side and per corner, so two outlines map 1:1. */
 const EDGE_PTS = 18;
@@ -81,16 +87,42 @@ function outline(r: Rect, radius: number): Pt[] {
 }
 
 /** Ribbon path through the section, laid out on a 1440-wide reference and scaled to the live width. */
-function ribbonPath(k: number, thumb: Rect) {
+function ribbonPath(k: number, thumb: Rect, w: number) {
   // Reference-space point (1440-wide layout), a point relative to the live thumbnail, and a mixed one.
   const R = (x: number, y: number): Pt => [x * k, y * k];
-  const T = (fx: number, fy: number): Pt => [thumb.x + thumb.w * fx, thumb.y + thumb.h * fy];
+  const T = (fx: number, fy: number): Pt => [
+    thumb.x + thumb.w * fx,
+    thumb.y + thumb.h * fy,
+  ];
   const X = (x: number, fy: number): Pt => [x * k, thumb.y + thumb.h * fy];
   // A loose ellipse around the card, so the ring has no tight corners.
   const E = (deg: number): Pt => {
     const a = (deg * Math.PI) / 180;
     return T(0.5 + 0.66 * Math.cos(a), 0.5 + 0.9 * Math.sin(a));
   };
+  // Phones: the card fills the width, so a ring round it would leave the screen. Instead the rope
+  // slips in from the left just above the card, arcs over it, hugs its right edge, swings wide
+  // underneath, tucks in behind it and leaves to the right below — all in big, even bends.
+  if (w < 768) {
+    const S = (fx: number, fy: number): Pt => [w * fx, thumb.y + thumb.h * fy];
+    return smoothPath(
+      [
+        S(-0.25, -0.2),
+        S(0.3, -0.16),
+        S(0.78, -0.1),
+        S(0.99, 0.3),
+        S(0.95, 0.95),
+        S(0.55, 1.28),
+        S(0.12, 1.15),
+        S(0.03, 0.6),
+        S(0.35, 0.3),
+        S(0.8, 0.85),
+        S(1.0, 1.5),
+        S(1.3, 1.75),
+      ],
+      Math.max(36, 0.11 * w),
+    );
+  }
   const pts: Pt[] = [
     R(-150, -10), // off the top-left corner, above the heading…
     R(362, 232), // …diving down-right straight through the "R" of line one (behind the glyph)…
@@ -106,7 +138,7 @@ function ribbonPath(k: number, thumb: Rect) {
     X(1600, 0.85),
   ];
   // smoothed along its length so no bend is tighter than ~a tenth of the layout width
-  return smoothPath(pts, 120 * k);
+  return smoothPath(pts, Math.max(60, 120 * k));
 }
 
 export function StudioStatement() {
@@ -132,7 +164,9 @@ export function StudioStatement() {
       const tint = q(".js-card-tint")[0] as HTMLElement;
       const video = q(".js-card-video")[0] as HTMLVideoElement;
       const svg = root.querySelector<SVGSVGElement>(".js-ribbon");
-      const ribbonPaths = Array.from(root.querySelectorAll<SVGPathElement>(".js-ribbon path"));
+      const ribbonPaths = Array.from(
+        root.querySelectorAll<SVGPathElement>(".js-ribbon path"),
+      );
       if (!thumb || !frame || !container || !card) return;
       // The rope itself: a lit 3D tube in WebGL. The SVG strokes stay only as the fallback.
       const ropeCanvas = root.querySelector<HTMLCanvasElement>(".js-rope");
@@ -143,28 +177,50 @@ export function StudioStatement() {
       // ── 1 · heading reveal + line-one slide ──────────────────────────────
       const l1 = q(".js-w1") as HTMLElement[];
       const l2 = q(".js-w2") as HTMLElement[];
-      const indent = () => parseFloat(getComputedStyle(q(".js-line1")[0] as HTMLElement).paddingLeft) || 0;
+      const indent = () =>
+        parseFloat(
+          getComputedStyle(q(".js-line1")[0] as HTMLElement).paddingLeft,
+        ) || 0;
       if (!reduce) {
         gsap.set(l1, { yPercent: 100, x: () => -indent() });
         gsap.set(l2, { yPercent: -100 });
         const words = [...l1, ...l2];
         const tl = gsap.timeline({
           paused: true,
-          scrollTrigger: { trigger: q(".js-title")[0], start: "top 98%", once: true, onEnter: () => tl.play() },
+          scrollTrigger: {
+            trigger: q(".js-title")[0],
+            start: "top 98%",
+            once: true,
+            onEnter: () => tl.play(),
+          },
         });
-        words.forEach((w, i) => tl.to(w, { yPercent: 0, duration: 1.05, ease: "expo.out" }, i * 0.13));
-        tl.to(l1, { x: 0, duration: 0.7, ease: "power3.inOut", stagger: 0.07 }, 0.5);
+        words.forEach((w, i) =>
+          tl.to(w, { yPercent: 0, duration: 1.05, ease: "expo.out" }, i * 0.13),
+        );
+        tl.to(
+          l1,
+          { x: 0, duration: 0.7, ease: "power3.inOut", stagger: 0.07 },
+          0.5,
+        );
 
         // Slow parallax on the whole heading block.
         gsap.to(q(".js-title-inner")[0], {
           y: () => -0.05 * (root.offsetHeight + window.innerHeight),
           ease: "none",
-          scrollTrigger: { trigger: root, start: "top bottom", end: "bottom top", scrub: true, invalidateOnRefresh: true },
+          scrollTrigger: {
+            trigger: root,
+            start: "top bottom",
+            end: "bottom top",
+            scrub: true,
+            invalidateOnRefresh: true,
+          },
         });
       }
 
       // ── 2 · pin the target frame (the card snaps onto it) ────────────────
-      const frameTop = () => (window.innerHeight - frame.offsetHeight) / 2 + Math.min(48, window.innerWidth * 0.033);
+      const frameTop = () =>
+        (window.innerHeight - frame.offsetHeight) / 2 +
+        Math.min(48, window.innerWidth * 0.033);
       ScrollTrigger.create({
         trigger: frame,
         start: () => `top ${frameTop()}px`,
@@ -183,10 +239,20 @@ export function StudioStatement() {
         const tr = thumb.getBoundingClientRect();
         const w = root.clientWidth;
         svg.setAttribute("viewBox", `0 0 ${w} ${root.offsetHeight}`);
-        const d = ribbonPath(w / 1440, { x: tr.left - sr.left, y: tr.top - sr.top, w: tr.width, h: tr.height });
+        const d = ribbonPath(
+          w / 1440,
+          {
+            x: tr.left - sr.left,
+            y: tr.top - sr.top,
+            w: tr.width,
+            h: tr.height,
+          },
+          w,
+        );
         ribbonPaths.forEach((p) => p.setAttribute("d", d));
         ribbonLen = ribbonPaths[0]?.getTotalLength() || 1;
-        if (rope && ribbonPaths[0]) rope.setPath(ribbonPaths[0], Math.max(7, w * 0.0115));
+        if (rope && ribbonPaths[0])
+          rope.setPath(ribbonPaths[0], Math.max(7, w * 0.0115));
         ribbonPaths.forEach((p) => {
           p.style.strokeDasharray = `${ribbonLen} ${ribbonLen}`;
         });
@@ -201,7 +267,10 @@ export function StudioStatement() {
         if (!rope || !ropeCanvas) return;
         const rh = root.offsetHeight;
         const h = Math.min(window.innerHeight, rh);
-        const top = Math.min(Math.max(-root.getBoundingClientRect().top, 0), rh - h);
+        const top = Math.min(
+          Math.max(-root.getBoundingClientRect().top, 0),
+          rh - h,
+        );
         ropeCanvas.style.height = `${h}px`;
         ropeCanvas.style.transform = `translate3d(0, ${top}px, 0)`;
         rope.render(ribbonDraw.p, top, root.clientWidth, h);
@@ -211,7 +280,8 @@ export function StudioStatement() {
         const off = ribbonLen * (1 - ribbonDraw.p);
         ribbonPaths.forEach((p) => (p.style.strokeDashoffset = String(off)));
       };
-      const thumbTopInRoot = () => thumb.getBoundingClientRect().top - root.getBoundingClientRect().top;
+      const thumbTopInRoot = () =>
+        thumb.getBoundingClientRect().top - root.getBoundingClientRect().top;
       gsap.to(ribbonDraw, {
         p: 1,
         ease: "none",
@@ -246,8 +316,18 @@ export function StudioStatement() {
         const fr = frame.getBoundingClientRect();
         const p = clamp01((0.29 * vh - tr.top) / (0.58 * vh));
 
-        const from: Rect = { x: tr.left - sr.left, y: tr.top - sr.top, w: tr.width, h: tr.height };
-        const to: Rect = { x: fr.left - sr.left, y: fr.top - sr.top, w: fr.width, h: fr.height };
+        const from: Rect = {
+          x: tr.left - sr.left,
+          y: tr.top - sr.top,
+          w: tr.width,
+          h: tr.height,
+        };
+        const to: Rect = {
+          x: fr.left - sr.left,
+          y: fr.top - sr.top,
+          w: fr.width,
+          h: fr.height,
+        };
         const key = `${p.toFixed(4)}|${from.y.toFixed(1)}|${to.y.toFixed(1)}|${to.w}`;
         if (key === lastKey) return;
         lastKey = key;
@@ -271,11 +351,23 @@ export function StudioStatement() {
           let tx = p;
           let ty = p;
           if (!reduce) {
-            ty = easeInOutCubic(clamp01(p / (WARP_Y_LEAD + (1 - WARP_Y_LEAD) * ny)));
-            tx = easeInOutCubic(clamp01((p - WARP_X_DELAY * ny) / (1 - WARP_X_DELAY)));
+            ty = easeInOutCubic(
+              clamp01(p / (WARP_Y_LEAD + (1 - WARP_Y_LEAD) * ny)),
+            );
+            tx = easeInOutCubic(
+              clamp01((p - WARP_X_DELAY * ny) / (1 - WARP_X_DELAY)),
+            );
           }
-          const bow = reduce ? 0 : Math.sin(Math.PI * tx) * WARP_LEFT_BOW * to.w * (1 - nx);
-          const sag = reduce ? 0 : Math.sin(Math.PI * ty) * WARP_SAG * to.h * Math.sin(Math.PI * nx) * ny;
+          const bow = reduce
+            ? 0
+            : Math.sin(Math.PI * tx) * WARP_LEFT_BOW * to.w * (1 - nx);
+          const sag = reduce
+            ? 0
+            : Math.sin(Math.PI * ty) *
+              WARP_SAG *
+              to.h *
+              Math.sin(Math.PI * nx) *
+              ny;
           const x = pa[0] + (pb[0] - pa[0]) * tx + bow;
           const y = pa[1] + (pb[1] - pa[1]) * ty + sag;
           if (x < minX) minX = x;
@@ -295,14 +387,28 @@ export function StudioStatement() {
         // Duotone on the small card, full colour once it opens up.
         const c = clamp01(p / 0.6);
         if (tint) tint.style.opacity = String(1 - c);
-        if (media) media.style.filter = `grayscale(${(1 - c).toFixed(3)}) contrast(${(1 + 0.15 * (1 - c)).toFixed(3)})`;
+        if (media)
+          media.style.filter = `grayscale(${(1 - c).toFixed(3)}) contrast(${(1 + 0.15 * (1 - c)).toFixed(3)})`;
 
         if (p >= 0.995 && !crossesOn) {
           crossesOn = true;
-          gsap.to(crosses, { scale: 1, rotate: 180, duration: 0.6, ease: "power3.out", stagger: 0.04, overwrite: true });
+          gsap.to(crosses, {
+            scale: 1,
+            rotate: 180,
+            duration: 0.6,
+            ease: "power3.out",
+            stagger: 0.04,
+            overwrite: true,
+          });
         } else if (p < 0.98 && crossesOn) {
           crossesOn = false;
-          gsap.to(crosses, { scale: 0, rotate: 0, duration: 0.4, ease: "power2.in", overwrite: true });
+          gsap.to(crosses, {
+            scale: 0,
+            rotate: 0,
+            duration: 0.4,
+            ease: "power2.in",
+            overwrite: true,
+          });
         }
       };
 
@@ -347,16 +453,35 @@ export function StudioStatement() {
   return (
     <section ref={rootRef} className="relative isolate">
       {/* Ribbon: a shaded tube that draws in from the left and wraps the thumbnail (behind the copy) */}
-      <canvas className="js-rope pointer-events-none absolute left-0 top-0 -z-10 w-full" aria-hidden />
-      <svg className="js-ribbon pointer-events-none absolute inset-0 -z-10 h-full w-full overflow-visible" aria-hidden>
-        <path fill="none" stroke="#C94A02" strokeLinecap="round" style={{ strokeWidth: "max(1.9vw, 12px)" }} />
-        <path fill="none" stroke="var(--brand)" strokeLinecap="round" style={{ strokeWidth: "max(1.55vw, 10px)" }} />
+      <canvas
+        className="js-rope pointer-events-none absolute left-0 top-0 -z-10 w-full"
+        aria-hidden
+      />
+      <svg
+        className="js-ribbon pointer-events-none absolute inset-0 -z-10 h-full w-full overflow-visible"
+        aria-hidden
+      >
+        <path
+          fill="none"
+          stroke="#C94A02"
+          strokeLinecap="round"
+          style={{ strokeWidth: "max(1.9vw, 12px)" }}
+        />
+        <path
+          fill="none"
+          stroke="var(--brand)"
+          strokeLinecap="round"
+          style={{ strokeWidth: "max(1.55vw, 10px)" }}
+        />
         <path
           fill="none"
           stroke="#FF9F66"
           strokeOpacity="0.55"
           strokeLinecap="round"
-          style={{ strokeWidth: "max(0.45vw, 3px)", transform: "translate(-0.25vw, -0.35vw)" }}
+          style={{
+            strokeWidth: "max(0.45vw, 3px)",
+            transform: "translate(-0.25vw, -0.35vw)",
+          }}
         />
       </svg>
 
@@ -366,7 +491,10 @@ export function StudioStatement() {
           <span className="js-title-inner block">
             <span className="js-line1 block overflow-hidden pl-[15.33vw] pb-[0.14em] -mb-[0.14em]">
               {LINE_1.map((w, i) => (
-                <span key={w} className="js-w1 inline-block will-change-transform">
+                <span
+                  key={w}
+                  className="js-w1 inline-block will-change-transform"
+                >
                   {w}
                   {i < LINE_1.length - 1 ? " " : ""}
                 </span>
@@ -374,7 +502,10 @@ export function StudioStatement() {
             </span>
             <span className="block overflow-hidden pb-[0.14em] -mb-[0.14em]">
               {LINE_2.map((w, i) => (
-                <span key={w} className="js-w2 inline-block will-change-transform">
+                <span
+                  key={w}
+                  className="js-w2 inline-block will-change-transform"
+                >
                   {w}
                   {i < LINE_2.length - 1 ? " " : ""}
                 </span>
@@ -386,7 +517,9 @@ export function StudioStatement() {
         {/* Copy (right) + thumbnail (left) */}
         <div className="relative mt-[10vw] md:mt-[5.97vw]">
           <div className="md:ml-[45.97vw] md:w-[44vw]">
-            <p className="font-inter text-[17px] leading-[1.5] text-[var(--rm-text)] md:text-[max(1.39vw,16px)]">{BODY}</p>
+            <p className="font-inter text-[17px] leading-[1.5] text-[var(--rm-text)] md:text-[max(1.39vw,16px)]">
+              {BODY}
+            </p>
             <Link
               href="/about"
               className="group mt-[max(2.2vw,24px)] inline-flex h-[49px] items-center gap-3 rounded-full bg-[var(--rm-text)] pl-6 pr-7 font-inter text-[13px] font-medium uppercase tracking-[0.04em] text-[var(--rm-page)]"
@@ -411,7 +544,10 @@ export function StudioStatement() {
                 className={`absolute inset-x-0 hidden justify-between md:flex ${row === "top" ? "-top-[2vw]" : "-bottom-[2vw]"}`}
               >
                 {[0, 1, 2, 3, 4].map((i) => (
-                  <span key={i} className="js-cross relative block size-[14px] -translate-x-1/2 first:translate-x-0 last:translate-x-0">
+                  <span
+                    key={i}
+                    className="js-cross relative block size-[14px] -translate-x-1/2 first:translate-x-0 last:translate-x-0"
+                  >
                     <span className="absolute left-1/2 top-0 h-full w-[1.5px] -translate-x-1/2 bg-[var(--rm-text)]" />
                     <span className="absolute left-0 top-1/2 h-[1.5px] w-full -translate-y-1/2 bg-[var(--rm-text)]" />
                   </span>
@@ -450,12 +586,26 @@ export function StudioStatement() {
         <span className="js-card-tint pointer-events-none absolute inset-0 block bg-[var(--brand)] mix-blend-screen" />
       </button>
 
-      {open ? <ReelModal src={reel.mp4} poster={reel.poster} onClose={() => setOpen(false)} /> : null}
+      {open ? (
+        <ReelModal
+          src={reel.mp4}
+          poster={reel.poster}
+          onClose={() => setOpen(false)}
+        />
+      ) : null}
     </section>
   );
 }
 
-function ReelModal({ src, poster, onClose }: { src: string; poster: string; onClose: () => void }) {
+function ReelModal({
+  src,
+  poster,
+  onClose,
+}: {
+  src: string;
+  poster: string;
+  onClose: () => void;
+}) {
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => e.key === "Escape" && onClose();
     window.addEventListener("keydown", onKey);
