@@ -549,3 +549,9 @@ html[data-theme="dark"] ::selection {
 @media (prefers-reduced-motion: reduce) {
   .rm-grain::after { animation: none; }
 }
+
+/* services hero: the scroll hint's falling line */
+@keyframes sh-drop {
+  0% { transform: translateY(-100%); }
+  100% { transform: translateY(200%); }
+}

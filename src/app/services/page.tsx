@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { ServicesClient } from "@/components/pages/ServicesClient";
+import { ServicesStudio } from "@/components/services-studio/ServicesStudio";
 
 export const metadata: Metadata = {
   title: "Services — Rathermore",
@@ -8,5 +8,5 @@ export const metadata: Metadata = {
 };
 
 export default function ServicesPage() {
-  return <ServicesClient />;
+  return <ServicesStudio />;
 }

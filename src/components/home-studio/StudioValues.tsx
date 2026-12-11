@@ -247,7 +247,12 @@ export function StudioValues() {
             start: [1440 + 300, 0.14 * 900],
             heading: 158,
             length: 4600,
-            bends: [{ at: 1600, width: 2300, turn: 360 }],
+            // the loop, then a gentle second bend so it leaves through the left edge (mirroring
+            // how it came in from the right) instead of running off into the bottom-left corner
+            bends: [
+              { at: 1600, width: 2300, turn: 360 },
+              { at: 2950, width: 1100, turn: 30 },
+            ],
           }).map(([x, y]) => {
             // nudged right and drawn in a little so the whole loop sits inside the stage
             const fx = 720 + (x + 180 - 720) * 0.9;

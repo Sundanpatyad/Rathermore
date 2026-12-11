@@ -9,7 +9,7 @@ import { LoopVideo } from "./LoopVideo";
  * Closing call: rolling drums of work inside a frame that widens to the screen edges as it arrives,
  * "Let's make it (move)" with brackets that pull apart, and a magnetic button.
  */
-export function AboutClosing() {
+export function AboutClosing({ eyebrow = "(04) Got a brand that deserves more?" }: { eyebrow?: string }) {
   const root = useRef<HTMLElement>(null);
 
   useGSAP(
@@ -68,7 +68,7 @@ export function AboutClosing() {
 
       <div className="relative z-10 flex h-full flex-col items-center justify-center px-5 text-center">
         <p className="js-ac-fade font-inter text-[11px] uppercase tracking-[0.2em] text-white/70 md:text-[12px]">
-          (04) Got a brand that deserves more?
+          {eyebrow}
         </p>
         <h2 className="mt-6 font-sans text-[clamp(48px,10vw,172px)] font-normal leading-[1] tracking-[-0.025em]">
           <span className="block overflow-hidden pb-[0.22em] -mb-[0.14em]">

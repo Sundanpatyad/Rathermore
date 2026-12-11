@@ -569,7 +569,7 @@ export function StudioStatement() {
         <span className="js-card-media absolute inset-0 block">
           <video
             key={reel.mp4}
-            className="js-card-video absolute inset-0 h-full w-full object-cover"
+            className="js-card-video absolute inset-0 h-full w-full object-contain md:object-cover"
             poster={reel.poster}
             muted
             loop

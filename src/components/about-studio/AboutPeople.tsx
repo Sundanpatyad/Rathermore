@@ -145,7 +145,7 @@ export function AboutPeople() {
 
         <article className="js-ap-card [perspective:900px]" style={{ zIndex: 1 }}>
           <Link
-            href="/career"
+            href="/contact"
             className="js-ap-tilt group flex aspect-[3/4] flex-col justify-between rounded-[22px] bg-[var(--brand)] p-6 text-white will-change-transform [transform-style:preserve-3d] md:p-7"
           >
             <span className="font-inter text-[11px] uppercase tracking-[0.2em] text-white/80">{people.join.eyebrow}</span>

@@ -62,12 +62,12 @@ function Face({ item, back = false }: { item: Item; back?: boolean }) {
   const cls = `absolute inset-0 overflow-hidden rounded-[calc(var(--u)*0.035)] [backface-visibility:hidden] ${back ? "[transform:rotateX(180deg)]" : ""}`;
   if (item.kind === "join") {
     return (
-      <Link href="/career" draggable={false} className={`${cls} flex flex-col justify-between bg-[var(--brand)] p-[calc(var(--u)*0.11)] text-white`}>
+      <Link href="/contact" draggable={false} className={`${cls} flex flex-col justify-between bg-[var(--brand)] p-[calc(var(--u)*0.11)] text-white`}>
         <span className="font-inter text-[calc(var(--u)*0.075)] font-medium uppercase tracking-[0.16em] text-white/80">
           {people.join.eyebrow}
         </span>
         <span className="font-sans text-[calc(var(--u)*0.42)] font-medium leading-[0.9] tracking-[-0.04em]">You?</span>
-        <span className="font-inter text-[calc(var(--u)*0.075)] font-semibold uppercase tracking-[0.14em]">Open roles ↗</span>
+        <span className="font-inter text-[calc(var(--u)*0.075)] font-semibold uppercase tracking-[0.14em]">Get in touch ↗</span>
         {back ? <span className="absolute inset-0 bg-black/15" /> : null}
       </Link>
     );
@@ -399,9 +399,9 @@ export function StudioTeam() {
           </div>
         </div>
 
-        <div className="pointer-events-none absolute inset-x-0 bottom-0 z-10 flex items-center justify-between px-4 pb-[max(4vh,24px)] font-inter text-[11px] uppercase tracking-[0.16em] text-[color-mix(in_srgb,var(--rm-text)_50%,transparent)] md:px-[5vw]">
+        <div className="pointer-events-none absolute inset-x-0 bottom-0 z-10 flex items-center justify-center px-4 pb-[max(4vh,24px)] font-inter text-[10px] uppercase tracking-[0.14em] md:justify-between md:text-[11px] md:tracking-[0.16em] text-[color-mix(in_srgb,var(--rm-text)_50%,transparent)] md:px-[5vw]">
           <span>Drag the mark to spin it</span>
-          <span>Scroll to explore</span>
+          <span className="hidden md:inline">Scroll to explore</span>
         </div>
       </div>
     </section>

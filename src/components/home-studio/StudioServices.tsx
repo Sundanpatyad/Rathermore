@@ -399,7 +399,8 @@ export function StudioServices() {
       const resize = () => {
         W = view.clientWidth;
         H = view.clientHeight;
-        s = W < 768 ? W / 1000 : Math.min(W / 1440, H / 900);
+        // phones: a 1150-unit-wide view, so the widest headlines keep a margin as the camera closes in
+        s = W < 768 ? W / 1150 : Math.min(W / 1440, H / 900);
         view.style.setProperty("--s", String(s));
         view.style.perspective = `${P * s}px`;
         // setting a canvas's size wipes it, so only when it really changed (not on every resize event)

@@ -15,7 +15,9 @@ import { ServicesOfferPin } from "@/components/home/ServicesOfferPin";
 import { StatementExpandMobile } from "@/components/home/StatementExpandMobile";
 import { BrandsShaped } from "@/components/about/BrandsShaped";
 import { HeroEmailLead } from "@/components/home/HeroEmailLead";
-import { useState } from "react";
+import { useRef, useState } from "react";
+import { afterSplash, gsap, prefersReducedMotion, useGSAP } from "@/components/heroes/gsap";
+import { mountLetters, type Letters } from "@/components/home-studio/marketingLetters";
 
 const STATS = [
   { value: "10+", label: "Years Exp." },
@@ -121,14 +123,93 @@ export function HomeMobile() {
 
 /** Phone hero: MARKETING wordmark + portrait card. Shared by the phone home and the studio home. */
 export function HomeMobileHero() {
+  const root = useRef<HTMLDivElement>(null);
+
+  // the same life as the desktop hero, on the phone layout: MARKETING wipes in and its gradient
+  // churns, the portrait card opens from a slit and settles from a zoom, then the copy rises in
+  useGSAP(
+    (_ctx, contextSafe) => {
+      if (prefersReducedMotion()) return;
+      const word = root.current!.querySelector<HTMLElement>(".js-mh-word")!;
+      gsap.set(word, { autoAlpha: 0 });
+      gsap.set(".js-mh-card", { clipPath: "inset(100% 0% 0% 0% round 24px)" });
+      gsap.set(".js-mh-pic", { scale: 1.45, filter: "brightness(0.35)" });
+      gsap.set(".js-mh-in", { y: 24, opacity: 0, filter: "blur(10px)" });
+      gsap.set(".js-mh-pill", { y: 12, opacity: 0, filter: "blur(8px)" });
+
+      let letters: Letters | null = null;
+      let disposed = false;
+      const kills: (() => void)[] = [];
+      const start = contextSafe!((L: Letters | null) => {
+        if (disposed) {
+          L?.restore();
+          return;
+        }
+        letters = L;
+        const glow = { x: -0.35, y: 0.62 };
+        const setGlow = () => L?.setGlow(glow.x, glow.y);
+        setGlow();
+        if (L) gsap.set(L.paths, { y: 420 });
+        else gsap.set(word, { clipPath: "inset(0% 100% 0% 0%)" });
+        gsap.set(word, { autoAlpha: 1 });
+        const drift = gsap
+          .timeline({ paused: true, repeat: -1, yoyo: true, defaults: { ease: "sine.inOut", onUpdate: setGlow } })
+          .to(glow, { x: 0.3, y: 0.45, duration: 6 })
+          .to(glow, { x: 0.72, y: 0.8, duration: 7 })
+          .to(glow, { x: 0.5, y: 0.6, duration: 5 });
+        const cancel = afterSplash(() => {
+          const tl = gsap.timeline({ defaults: { ease: "expo.out" } });
+          if (L) {
+            tl.to(L.paths, { y: 0, duration: 1.0, stagger: 0.04 }, 0).to(
+              glow,
+              { x: 0.532, y: 0.639, duration: 1.5, ease: "power3.inOut", onUpdate: setGlow },
+              0,
+            );
+          } else {
+            tl.to(word, { clipPath: "inset(0% 0% 0% 0%)", duration: 1.0, ease: "expo.inOut" }, 0);
+          }
+          tl.to(".js-mh-card", { clipPath: "inset(0% 0% 0% 0% round 24px)", duration: 1.0, ease: "expo.inOut" }, 0.15)
+            .to(".js-mh-pic", { scale: 1, filter: "brightness(1)", duration: 1.4, ease: "power3.out" }, 0.2)
+            .to(".js-mh-in", { y: 0, opacity: 1, filter: "blur(0px)", duration: 0.8, stagger: 0.05, ease: "power3.out" }, 0.6)
+            .to(".js-mh-pill", { y: 0, opacity: 1, filter: "blur(0px)", duration: 0.7, stagger: 0.04, ease: "power3.out" }, 0.8)
+            .add(() => {
+              if (L) L.svg.style.overflow = "visible";
+              drift.play();
+            });
+        });
+        kills.push(cancel, () => drift.kill());
+        if (L) {
+          gsap.to(L.paths, {
+            yPercent: (i) => -30 - ((i * 37) % 5) * 10,
+            ease: "none",
+            scrollTrigger: { trigger: word, start: "top top", end: "bottom+=300 top", scrub: 0.25 },
+          });
+        }
+      });
+      mountLetters(word).then(start);
+
+      gsap.to(".js-mh-pic", {
+        yPercent: 12,
+        ease: "none",
+        scrollTrigger: { trigger: ".js-mh-card", start: "top top", end: "bottom top", scrub: true },
+      });
+      return () => {
+        disposed = true;
+        kills.forEach((k) => k());
+        letters?.restore();
+      };
+    },
+    { scope: root },
+  );
+
   return (
-    <div className="bg-transparent text-ink">
+    <div ref={root} className="bg-transparent text-ink">
       {/* Crisp SVG vector MARKETING headline over white KineticGrid */}
       <section className="mx-auto w-full max-w-[1000px] px-4 pb-3 pt-2 sm:px-6 md:px-8 md:pb-5 md:pt-4">
         <div
           role="img"
           aria-label="MARKETING"
-          className="w-full"
+          className="js-mh-word w-full"
           style={{
             aspectRatio: "1680.75 / 368.99",
             backgroundImage:
@@ -147,13 +228,13 @@ export function HomeMobileHero() {
 
       {/* Editorial rounded HD portrait hero card */}
       <section className="mx-auto w-full max-w-[1000px] px-4 pb-4 sm:px-6 md:px-8 md:pb-8">
-        <div className="relative flex min-h-[530px] flex-col justify-between overflow-hidden rounded-[24px] bg-[#9B0B03] px-5 pb-6 pt-5 text-white shadow-[0_22px_50px_rgba(10,10,10,0.20)] sm:min-h-[580px] sm:px-6 sm:pb-7 sm:pt-6 md:min-h-[min(78vh,720px)] md:rounded-[32px] md:px-10 md:pb-10 md:pt-8">
+        <div className="js-mh-card relative flex min-h-[530px] flex-col justify-between overflow-hidden rounded-[24px] bg-[#9B0B03] px-5 pb-6 pt-5 text-white shadow-[0_22px_50px_rgba(10,10,10,0.20)] sm:min-h-[580px] sm:px-6 sm:pb-7 sm:pt-6 md:min-h-[min(78vh,720px)] md:rounded-[32px] md:px-10 md:pb-10 md:pt-8">
           <Image
             src="/images/fills/4bd53cc5bf59da6e574104b168a4e4e5e7747c9d.webp"
             alt=""
             fill
             priority
-            className="object-cover object-[52%_20%]"
+            className="js-mh-pic object-cover object-[52%_20%]"
             sizes="(max-width: 1024px) 100vw, 1000px"
           />
           <div
@@ -162,7 +243,7 @@ export function HomeMobileHero() {
           />
 
           {/* Compact 3-column metrics strip so center portrait eyes stay uncluttered */}
-          <div className="relative z-10 grid grid-cols-3 gap-2 border-b border-white/15 pb-3.5 text-left md:max-w-[560px] md:gap-6 md:pb-5">
+          <div className="js-mh-in relative z-10 grid grid-cols-3 gap-2 border-b border-white/15 pb-3.5 text-left md:max-w-[560px] md:gap-6 md:pb-5">
             {STATS.map((stat) => (
               <div key={stat.label}>
                 <p className="font-[family-name:var(--font-urbanist)] text-[22px] font-bold leading-none tracking-[-0.02em] sm:text-[26px] md:text-[38px]">
@@ -180,14 +261,14 @@ export function HomeMobileHero() {
 
           {/* Bottom value proposition, paired CTAs, and capability pills */}
           <div className="relative z-10 space-y-3.5 text-left md:space-y-5">
-            <p className="max-w-[330px] text-[14.5px] font-medium leading-[1.45] text-white/95 sm:max-w-[420px] sm:text-[15.5px] md:max-w-[520px] md:text-[19px]">
+            <p className="js-mh-in max-w-[330px] text-[14.5px] font-medium leading-[1.45] text-white/95 sm:max-w-[420px] sm:text-[15.5px] md:max-w-[520px] md:text-[19px]">
               Brand strategy, visual identity, digital campaigns, and media planning — crafted to
               grow your market share.
             </p>
-            <HeroEmailLead className="max-w-[420px]" />
+            <HeroEmailLead className="js-mh-in max-w-[420px]" />
             <Link
               href="/about"
-              className="group inline-flex h-10 items-center gap-1.5 text-[13px] font-medium text-white/80 transition-colors hover:text-white"
+              className="js-mh-in group inline-flex h-10 items-center gap-1.5 text-[13px] font-medium text-white/80 transition-colors hover:text-white"
             >
               Or learn about us
               <span className="transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5">
@@ -197,7 +278,7 @@ export function HomeMobileHero() {
             <ul className="flex flex-wrap items-center gap-1.5 pt-0.5">
               {["Branding & Identity", "Performance Ads", "Web & SEO", "Growth Systems"].map(
                 (pill) => (
-                  <li key={pill}>
+                  <li key={pill} className="js-mh-pill">
                     <span className="inline-flex h-7 items-center rounded-full border border-white/25 bg-black/25 px-3 text-[11.5px] font-medium text-white/90 backdrop-blur-sm">
                       {pill}
                     </span>

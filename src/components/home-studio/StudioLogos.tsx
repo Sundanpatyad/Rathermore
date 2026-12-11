@@ -42,7 +42,7 @@ const LOGOS: Logo[] = [
     name: "Awakening Classes",
     sector: "EdTech",
     mark: (
-      <span className="font-inter text-[12px] font-semibold uppercase tracking-[0.22em] md:text-[0.95vw]">
+      <span className="text-center font-inter text-[11px] font-semibold uppercase leading-[1.4] tracking-[0.16em] md:text-[0.95vw] md:tracking-[0.22em]">
         Awakening Classes
       </span>
     ),

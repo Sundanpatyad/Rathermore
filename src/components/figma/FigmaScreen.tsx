@@ -17,6 +17,7 @@ import { Footer } from "@/components/layout/Footer";
 import { ContactMobile } from "@/components/contact/ContactMobile";
 import { ContactFormFields } from "@/components/contact/ContactFormFields";
 import { HomeMobile, HomeMobileHero } from "@/components/home/HomeMobile";
+import { HomeHeroMotion } from "@/components/home-studio/HomeHeroMotion";
 import { HeroEmailLead } from "@/components/home/HeroEmailLead";
 import { AboutMobile } from "@/components/about/AboutMobile";
 import { AboutHeroSection } from "@/components/about/AboutHeroSection";
@@ -1502,7 +1503,6 @@ const FOOTER_HREF_MAP: Record<string, string> = {
   About: "/about",
   Work: "/work",
   Services: "/services",
-  Career: "/career",
   Contact: "/contact",
   "Work Details": "/work/alongside",
   "Blog Details": "/blog/category-of-one",
@@ -1971,7 +1971,12 @@ function cloneSpec(spec: Spec): Spec {
     if (LIGHT_CANVAS_BG_IDS.has(n.id)) delete n.f;
     if (SPIN_NODE_IDS.has(n.id)) n.spin = 1;
     if ((n.id === "6:1574" || n.id === "6:1584") && !n.href) n.href = "/contact";
-    if ((n.id === "309:6158" || n.id === "309:6159") && !n.href) n.href = "/career";
+    // the Career page is gone: Contact moves up into its slot in the contact-page footer list
+    if (n.id === "365:8796") n.tx = "Contact";
+    if (n.id === "365:8797") {
+      n.o = 0;
+      n.tx = "";
+    }
     if (n.id === "6:1578" || n.id === "6:1579") delete n.svg;
     if (n.tx != null && n.y > 3000) {
       const mapped = FOOTER_HREF_MAP[n.tx.trim()];
@@ -2114,7 +2119,11 @@ export function FigmaHomeHero() {
   const spec = useMemo(heroOnlySpec, []);
   if (!mode) return <div style={{ minHeight: "100vh" }} />;
   if (mode === "phone") return <HomeMobileHero />;
-  return <ScaledFrame spec={spec} padX={mode === "tablet" ? 12 : 0} />;
+  return (
+    <HomeHeroMotion>
+      <ScaledFrame spec={spec} padX={mode === "tablet" ? 12 : 0} />
+    </HomeHeroMotion>
+  );
 }
 
 /**

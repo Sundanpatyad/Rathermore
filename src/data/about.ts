@@ -40,7 +40,7 @@ export const people = {
     eyebrow: "Join the team",
     title: "Want to shape the future of marketing?",
     text: "Join us and create bold innovation creative work that changes the business",
-    cta: "See Open Positions",
+    cta: "Get in touch",
   },
   members: [
     { name: "katherin", role: "Founder", image: "/images/about/katherin.jpg" },

@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { WorkClient } from "@/components/pages/WorkClient";
+import { WorkStudio } from "@/components/work-studio/WorkStudio";
 
 export const metadata: Metadata = {
   title: "Work — Rathermore",
@@ -8,5 +8,5 @@ export const metadata: Metadata = {
 };
 
 export default function WorkPage() {
-  return <WorkClient />;
+  return <WorkStudio />;
 }

@@ -23,7 +23,7 @@ uniform float uR;       // tube radius
 varying vec3 vN;
 varying float vDepth;
 void main() {
-  float r = uR * (1.0 + aCenter.z / 900.0);
+  float r = uR; // constant width, no depth swell
   // rounded tip: the last radius-length of the tube closes as a hemisphere, beyond it nothing
   float k = clamp((aS - (uLen - r)) / r, 0.0, 1.0);
   // …and so does the tail once it starts following the head
@@ -42,25 +42,8 @@ precision mediump float;
 varying vec3 vN;
 varying float vDepth;
 void main() {
-  vec3 n = normalize(vN);
-  vec3 L = normalize(vec3(-0.45, -0.75, 0.85));   // key light: top-left, in front (y points down)
-  vec3 V = vec3(0.0, 0.0, 1.0);
-  float diff = max(dot(n, L), 0.0);
-  float wrap = max((dot(n, L) + 0.45) / 1.45, 0.0); // soft wrap so the shadow side stays warm
-  vec3 H = normalize(L + V);
-  float spec = pow(max(dot(n, H), 0.0), 70.0);
-  float sheen = pow(max(dot(n, H), 0.0), 9.0);
-  float rim = pow(1.0 - max(n.z, 0.0), 3.0);
-  float bounce = max(n.y, 0.0);                     // light bounced up from the page below
-  vec3 base = vec3(0.988, 0.365, 0.008);            // #FC5D02
-  vec3 deep = vec3(0.47, 0.11, 0.0);
-  vec3 col = mix(deep, base, 0.22 + 0.78 * wrap);
-  col += vec3(1.0, 0.55, 0.25) * 0.18 * diff;
-  col += vec3(1.0, 0.45, 0.15) * 0.16 * bounce;
-  col += vec3(1.0, 0.86, 0.74) * (0.16 * sheen + 0.75 * spec);
-  col += vec3(1.0, 0.5, 0.2) * 0.12 * rim;
-  col *= 0.97 + vDepth / 2600.0;                    // a touch darker where it dips away
-  gl_FragColor = vec4(col, 1.0);
+  // flat brand orange: no lighting, highlights or depth shading
+  gl_FragColor = vec4(0.988, 0.365, 0.008, 1.0); // #FC5D02
 }`;
 
 const SH_VERT = `
@@ -328,7 +311,7 @@ export function createRope(canvas: HTMLCanvasElement): Rope | null {
       dark ? 0 : 0.14,
       0,
     );
-    gl.uniform1f(gl.getUniformLocation(shadow, "uAlpha"), dark ? 0.5 : 0.2);
+    gl.uniform1f(gl.getUniformLocation(shadow, "uAlpha"), 0.0); // flat: no contact shadow
     // only as far as the rope has drawn
     const shEnd = Math.min(
       shCount,

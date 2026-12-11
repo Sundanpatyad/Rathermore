@@ -1,7 +1,6 @@
 "use client";
 
 import { useRef } from "react";
-import { aboutHero } from "@/data/about";
 import {
   afterSplash,
   gsap,
@@ -76,8 +75,11 @@ export function AboutIntro() {
         const q = state.qs; // exit, while the section scrolls away
         const enter = state.enter;
 
-        const R = (desk ? Math.min(W * 0.34, 620) : W * 0.6) * lerp(0.35, 1, enter);
-        const cw = desk ? Math.min(W * 0.34, 620) * 0.4 : W * 0.6 * 0.5;
+        const base = desk ? Math.min(W * 0.27, 500, H * 0.5) : W * 0.56;
+        const R = base * lerp(0.35, 1, enter);
+        const cw = desk ? base * 0.4 : base * 0.5;
+        // the ring sits in the upper part of the screen, clear of the headline below it
+        const oy = -H * (desk ? 0.17 : 0.13);
         const ch = cw * 1.36;
         const pad = H * (desk ? 0.09 : 0.12);
         const gap = desk ? 8 : 5;
@@ -98,7 +100,7 @@ export function AboutIntro() {
           const j = N - 1 - i;
           const ex = inOut(seg(q, j * 0.022, 0.3 + j * 0.022));
           const x = lerp(Math.sin(rad) * R, 0, k) + (i % 2 ? 1 : -1) * ex * W * 1.15;
-          const y = lerp(0, -H / 2 + pad + sh / 2 + i * (sh + gap), k);
+          const y = lerp(oy, -H / 2 + pad + sh / 2 + i * (sh + gap), k);
           const z = lerp(Math.cos(rad) * R - R * 0.55, 0, k);
           const rot = lerp(a, a - fold(a), k);
           const w = lerp(cw, sw, k);
@@ -116,7 +118,7 @@ export function AboutIntro() {
 
         // the pill ring turns the other way and drops out as the scene starts
         const pr = R + (desk ? 110 : 50);
-        pillRing.style.transform = `translateY(${R * 0.36}px) rotateX(-10deg) rotateZ(-5deg)`;
+        pillRing.style.transform = `translateY(${oy + R * 0.22}px) rotateX(-10deg) rotateZ(-5deg)`;
         pillRing.style.opacity = String(enter * (1 - seg(p, 0.05, 0.22)));
         pills.forEach((pl, i) => {
           const b = i * 60 - (state.spin + whip) * 0.8;
@@ -267,32 +269,7 @@ export function AboutIntro() {
             </span>
           </span>
         </h1>
-        <div className="mt-6 flex items-end justify-between gap-6 md:mt-10">
-          <p className="js-ai-fade max-w-[46ch] font-inter text-[14px] leading-[1.55] text-[#141414]/75 [[data-theme=dark]_&]:text-white/80 md:text-[17px]">
-            {aboutHero.sub}
-          </p>
-          <ScrollBadge />
-        </div>
       </div>
     </section>
-  );
-}
-
-/** A slowly spinning ring of text round an arrow, inviting the scroll. */
-function ScrollBadge() {
-  return (
-    <div className="js-ai-fade relative hidden size-[112px] shrink-0 sm:block md:size-[132px]" aria-hidden>
-      <svg viewBox="0 0 100 100" className="absolute inset-0 size-full animate-[rathermore-spin_14s_linear_infinite]">
-        <defs>
-          <path id="ai-circle" d="M50,50 m-38,0 a38,38 0 1,1 76,0 a38,38 0 1,1 -76,0" />
-        </defs>
-        <text className="fill-[#141414]/75 [[data-theme=dark]_&]:fill-white/80 font-inter text-[9.6px] uppercase tracking-[0.32em]">
-          <textPath href="#ai-circle">Scroll to explore • Rather more •</textPath>
-        </text>
-      </svg>
-      <span className="absolute inset-0 m-auto grid size-11 place-items-center rounded-full bg-[var(--brand)] text-[18px] text-white">
-        ↓
-      </span>
-    </div>
   );
 }
