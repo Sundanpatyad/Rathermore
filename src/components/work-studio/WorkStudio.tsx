@@ -17,7 +17,7 @@ export function WorkStudio() {
         <WkHero />
         <WkReel />
         <WkIndex />
-        <AboutClosing eyebrow="(03) Next could be yours" />
+        <AboutClosing eyebrow="03 — Next could be yours" />
       </main>
       <div className="relative z-20">
         <Footer submitLabel="Subscribe" mobileSubmitLabel="Send" />

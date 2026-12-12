@@ -41,17 +41,13 @@ export function WkHero() {
       gsap.set(".js-wh-fade", { opacity: 0, y: 20 });
       gsap.set(".js-wh-wall", { opacity: 0, scale: 1.15 });
       gsap.set(".js-wh-word", { width: 0 });
-      gsap.set(".js-wh-paren", { opacity: 0 });
 
       const cancel = afterSplash(() => {
         gsap
           .timeline({ defaults: { ease: "expo.out" } })
           .to(".js-wh-wall", { opacity: 1, scale: 1, duration: 2.2, ease: "power3.out" }, 0)
           .to(split.chars, { yPercent: 0, duration: 1.3, stagger: 0.03 }, 0.2)
-          .to(".js-wh-paren", { opacity: 1, duration: 0.6 }, 0.6)
           .to(".js-wh-word", { width: (_i, t: HTMLElement) => t.scrollWidth, duration: 1.3, ease: "expo.inOut", clearProps: "width" }, 0.7)
-          .from(".js-wh-paren-l", { rotate: -25, duration: 1.3, ease: "expo.inOut" }, 0.7)
-          .from(".js-wh-paren-r", { rotate: 25, duration: 1.3, ease: "expo.inOut" }, 0.7)
           .to(".js-wh-fade", { opacity: 1, y: 0, duration: 1, stagger: 0.08 }, 1.1);
       });
 
@@ -101,15 +97,13 @@ export function WkHero() {
           <h1 className="font-sans text-[clamp(56px,11vw,196px)] font-normal leading-[0.95] tracking-[-0.03em]">
             <span className="js-wh-line block">Selected</span>
             <span className="flex items-baseline whitespace-nowrap">
-              <span className="js-wh-paren js-wh-paren-l inline-block font-light opacity-60">(</span>
               <span className="js-wh-word inline-block overflow-x-clip whitespace-nowrap pl-[0.04em] pr-[0.1em] italic text-[var(--brand)]">
                 work
               </span>
-              <span className="js-wh-paren js-wh-paren-r inline-block font-light opacity-60">)</span>
             </span>
           </h1>
           <span className="js-wh-fade mb-[2%] font-mono text-[clamp(14px,1.4vw,22px)] text-[var(--rm-text-soft)]">
-            ({String(workCaseStudies.length).padStart(2, "0")})
+            {String(workCaseStudies.length).padStart(2, "0")}
           </span>
         </div>
       </div>

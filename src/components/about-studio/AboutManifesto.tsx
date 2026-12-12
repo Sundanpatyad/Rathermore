@@ -57,7 +57,7 @@ export function AboutManifesto() {
       <div className="grid gap-10 md:grid-cols-[minmax(160px,1fr)_4fr] md:gap-12">
         <div className="flex flex-row items-center justify-between md:flex-col md:items-start md:justify-start md:gap-6">
           <p className="js-am-side font-inter text-[11px] uppercase tracking-[0.2em] text-[var(--rm-text-soft)] md:text-[12px]">
-            (01) Who we are
+            01 — Who we are
           </p>
           <span className="js-am-side inline-flex items-center gap-2 rounded-full border border-[var(--rm-line)] px-4 py-2 font-inter text-[12px] text-[var(--rm-text)]">
             <span className="size-2 rounded-full bg-[var(--brand)]" /> Growth partner

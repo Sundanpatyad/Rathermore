@@ -98,7 +98,7 @@ export function AboutPeople() {
       <div className="mb-12 flex flex-col justify-between gap-6 md:mb-20 md:flex-row md:items-end">
         <div>
           <p className="font-inter text-[11px] uppercase tracking-[0.2em] text-[var(--rm-text-soft)] md:text-[12px]">
-            (03) The people
+            03 — The people
           </p>
           <h2 className="mt-5 font-sans text-[clamp(36px,5vw,86px)] font-normal leading-[1.05] tracking-[-0.025em] text-[var(--rm-text)]">
             <span className="block overflow-hidden pb-[0.2em] -mb-[0.15em]">

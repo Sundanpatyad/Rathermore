@@ -87,7 +87,7 @@ export function SvStack() {
               <div className="relative order-2 flex flex-col justify-between p-6 md:order-1 md:p-12 lg:p-16">
                 <div className="flex items-start justify-between">
                   <span className={`js-ss-fade font-inter text-[11px] uppercase tracking-[0.2em] ${skin.soft} md:text-[12px]`}>
-                    ({s.number}) {s.category}
+                    {s.number} — {s.category}
                   </span>
                   <span
                     className="js-ss-num font-sans text-[clamp(64px,10vw,180px)] font-normal leading-[0.8] tracking-[-0.04em] text-transparent [-webkit-text-stroke:1.5px_currentColor] opacity-60"

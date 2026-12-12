@@ -95,7 +95,7 @@ export function AboutValues() {
       <div className="js-av-track flex flex-col gap-20 px-5 py-24 sm:px-6 md:px-10 lg:h-full lg:w-max lg:flex-row lg:items-center lg:gap-[13vw] lg:py-0 lg:pl-[100px] lg:pr-[12vw]">
         <div className="shrink-0 lg:w-[34vw]">
           <p className="font-inter text-[11px] uppercase tracking-[0.2em] text-white/60 md:text-[12px]">
-            (02) What we stand for
+            02 — What we stand for
           </p>
           <h2 className="mt-6 font-sans text-[clamp(56px,8.5vw,150px)] font-normal leading-[0.95] tracking-[-0.03em]">
             Our <br />
@@ -128,7 +128,7 @@ export function AboutValues() {
             </div>
             <div className="md:flex-1 lg:w-[30vw] lg:flex-none">
               <div className="overflow-hidden">
-                <p className="js-av-in font-mono text-[14px] text-[var(--brand)]">(0{i + 1})</p>
+                <p className="js-av-in font-mono text-[14px] text-[var(--brand)]">0{i + 1}</p>
               </div>
               <div className="mt-3 overflow-hidden pb-[0.22em] -mb-[0.14em]">
                 <h3 className="js-av-in font-sans text-[clamp(40px,4.4vw,72px)] font-normal leading-[1.05] tracking-[-0.02em]">

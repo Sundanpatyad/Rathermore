@@ -95,13 +95,11 @@ export function SvProcess() {
     <section ref={root} className="relative overflow-hidden text-[var(--rm-text)] lg:h-[100svh]">
       <div className="js-sp-track flex flex-col gap-20 px-5 py-24 sm:px-6 md:px-10 lg:h-full lg:w-max lg:flex-row lg:items-center lg:gap-[8vw] lg:px-[100px] lg:py-0">
         <div className="lg:w-[34vw] lg:shrink-0">
-          <p className="font-inter text-[11px] uppercase tracking-[0.2em] text-[var(--rm-text-soft)] md:text-[12px]">(02) Process</p>
+          <p className="font-inter text-[11px] uppercase tracking-[0.2em] text-[var(--rm-text-soft)] md:text-[12px]">02 — Process</p>
           <h2 className="mt-5 font-sans text-[clamp(52px,7.5vw,136px)] font-normal leading-[1] tracking-[-0.03em]">
             How we
             <br />
-            <span className="font-light opacity-60">(</span>
             <span className="pr-[0.08em] italic text-[var(--brand)]">work</span>
-            <span className="font-light opacity-60">)</span>
           </h2>
         </div>
 

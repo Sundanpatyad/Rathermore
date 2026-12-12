@@ -142,17 +142,13 @@ export function AboutIntro() {
       const split = splitMasked(".js-ai-line", { type: "chars", mask: "chars" });
       gsap.set(split.chars, { yPercent: 115 });
       gsap.set(".js-ai-fade", { y: 24, opacity: 0 });
-      gsap.set(".js-ai-paren", { opacity: 0 });
       gsap.set(word, { width: 0 });
 
       const cancel = afterSplash(() => {
         const tl = gsap.timeline({ defaults: { ease: "expo.out" } });
         tl.to(state, { enter: 1, duration: 2.4, ease: "power3.out" }, 0)
           .to(split.chars, { yPercent: 0, duration: 1.3, stagger: 0.028 }, 0.15)
-          .to(".js-ai-paren", { opacity: 1, duration: 0.6 }, 0.55)
           .to(word, { width: () => word.scrollWidth, duration: 1.4, ease: "expo.inOut", clearProps: "width" }, 0.75)
-          .from(".js-ai-paren-l", { rotate: -25, duration: 1.4, ease: "expo.inOut" }, 0.75)
-          .from(".js-ai-paren-r", { rotate: 25, duration: 1.4, ease: "expo.inOut" }, 0.75)
           .to(".js-ai-fade", { y: 0, opacity: 1, duration: 1.1, stagger: 0.08 }, 1.2);
       });
 
@@ -254,18 +250,16 @@ export function AboutIntro() {
       <div className="js-ai-copy relative z-10 flex h-full flex-col justify-end px-5 pb-8 sm:px-6 md:px-10 md:pb-12 lg:px-[100px]">
         <div className="pointer-events-none absolute inset-x-0 bottom-0 -z-10 h-[60%] hidden [[data-theme=dark]_&]:block [[data-theme=dark]_&]:bg-[linear-gradient(0deg,rgba(10,10,10,.85),transparent)]" />
         <p className="js-ai-fade mb-4 font-inter text-[11px] uppercase tracking-[0.2em] text-[#141414]/60 [[data-theme=dark]_&]:text-white/70 md:mb-6 md:text-[12px]">
-          (About Rathermore) — UK studio, since 2019
+          About Rathermore — UK studio, since 2019
         </p>
         <h1 className="font-sans text-[clamp(44px,8.6vw,156px)] font-normal leading-[1] tracking-[-0.025em]">
           <span className="js-ai-line block">Not just</span>
           <span className="block whitespace-nowrap">
             <span className="js-ai-line">another </span>
             <span className="inline-flex items-baseline">
-              <span className="js-ai-paren js-ai-paren-l inline-block font-light text-[#141414]/60 [[data-theme=dark]_&]:text-white/80">(</span>
               <span className="js-ai-word inline-block overflow-x-clip whitespace-nowrap pl-[0.04em] pr-[0.1em] italic text-[var(--brand)]">
                 agency
               </span>
-              <span className="js-ai-paren js-ai-paren-r inline-block font-light text-[#141414]/60 [[data-theme=dark]_&]:text-white/80">)</span>
             </span>
           </span>
         </h1>

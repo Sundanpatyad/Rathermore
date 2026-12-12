@@ -68,7 +68,7 @@ export function WkIndex() {
   return (
     <section ref={root} className="relative px-5 py-24 text-[var(--rm-text)] sm:px-6 md:px-10 md:py-36 lg:px-[100px]">
       <div className="mb-10 flex items-end justify-between md:mb-16">
-        <p className="font-inter text-[11px] uppercase tracking-[0.2em] text-[var(--rm-text-soft)] md:text-[12px]">(02) Index</p>
+        <p className="font-inter text-[11px] uppercase tracking-[0.2em] text-[var(--rm-text-soft)] md:text-[12px]">02 — Index</p>
         <p className="font-inter text-[11px] uppercase tracking-[0.2em] text-[var(--rm-text-soft)] md:text-[12px]">Project / Type / Year</p>
       </div>
 

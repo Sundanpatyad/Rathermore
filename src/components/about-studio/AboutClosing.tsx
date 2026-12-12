@@ -9,7 +9,7 @@ import { LoopVideo } from "./LoopVideo";
  * Closing call: rolling drums of work inside a frame that widens to the screen edges as it arrives,
  * "Let's make it (move)" with brackets that pull apart, and a magnetic button.
  */
-export function AboutClosing({ eyebrow = "(04) Got a brand that deserves more?" }: { eyebrow?: string }) {
+export function AboutClosing({ eyebrow = "04 — Got a brand that deserves more?" }: { eyebrow?: string }) {
   const root = useRef<HTMLElement>(null);
 
   useGSAP(
@@ -26,8 +26,6 @@ export function AboutClosing({ eyebrow = "(04) Got a brand that deserves more?" 
       );
       const tl = gsap.timeline({ scrollTrigger: { trigger: root.current, start: "top 45%" } });
       tl.from(".js-ac-line", { yPercent: 110, duration: 1.2, ease: "expo.out", stagger: 0.1 })
-        .from(".js-ac-l", { x: "0.9em", rotate: -20, duration: 1.3, ease: "expo.inOut" }, 0.3)
-        .from(".js-ac-r", { x: "-0.9em", rotate: 20, duration: 1.3, ease: "expo.inOut" }, 0.3)
         .from(".js-ac-word", { width: 0, duration: 1.3, ease: "expo.inOut", clearProps: "width" }, 0.3)
         .from(".js-ac-fade", { y: 24, opacity: 0, duration: 1, ease: "expo.out", stagger: 0.08 }, 0.6);
 
@@ -71,14 +69,12 @@ export function AboutClosing({ eyebrow = "(04) Got a brand that deserves more?" 
           {eyebrow}
         </p>
         <h2 className="mt-6 font-sans text-[clamp(48px,10vw,172px)] font-normal leading-[1] tracking-[-0.025em]">
-          <span className="block overflow-hidden pb-[0.22em] -mb-[0.14em]">
+          <span className="-mt-[0.3em] block overflow-hidden pb-[0.22em] pt-[0.3em] -mb-[0.14em]">
             <span className="js-ac-line block">Let’s make it</span>
           </span>
-          <span className="block overflow-hidden px-[0.1em] pb-[0.22em] -mb-[0.14em]">
+          <span className="-mt-[0.3em] block overflow-hidden px-[0.1em] pb-[0.22em] pt-[0.3em] -mb-[0.14em]">
             <span className="js-ac-line inline-flex items-baseline">
-              <span className="js-ac-l inline-block font-light text-white/70">(</span>
               <span className="js-ac-word inline-block overflow-x-clip whitespace-nowrap pl-[0.04em] pr-[0.1em] italic text-[var(--brand)]">move</span>
-              <span className="js-ac-r inline-block font-light text-white/70">)</span>
             </span>
           </span>
         </h2>

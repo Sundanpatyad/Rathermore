@@ -62,14 +62,16 @@ export function splitMasked(
   const split = SplitText.create(target, vars);
   if (split.masks.length) {
     gsap.set(split.masks, {
-      paddingTop: "0.12em",
+      // Generous top room: tight display leading puts i-dots and t/f/l ascenders above the line box.
+      paddingTop: "0.34em",
       paddingBottom: "0.26em",
-      marginTop: "-0.12em",
+      marginTop: "-0.34em",
       marginBottom: "-0.26em",
-      paddingLeft: "0.06em",
-      paddingRight: "0.06em",
-      marginLeft: "-0.06em",
-      marginRight: "-0.06em",
+      // Italic glyphs lean past their advance width on both sides.
+      paddingLeft: "0.16em",
+      paddingRight: "0.16em",
+      marginLeft: "-0.16em",
+      marginRight: "-0.16em",
     });
   }
   return split;

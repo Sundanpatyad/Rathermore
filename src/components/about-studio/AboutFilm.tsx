@@ -104,9 +104,7 @@ export function AboutFilm() {
       <div className="pointer-events-none absolute inset-0 flex flex-col justify-between px-5 py-[16vh] font-sans text-[clamp(48px,9vw,150px)] font-normal leading-none tracking-[-0.025em] md:px-10 md:py-[7vh] lg:px-[100px]">
         <span className="js-af-left block self-start">Watch us</span>
         <span className="js-af-right block self-end">
-          <span className="font-light text-white/60">(</span>
           <span className="pr-[0.08em] italic text-[var(--brand)]">move</span>
-          <span className="font-light text-white/60">)</span>
         </span>
       </div>
 

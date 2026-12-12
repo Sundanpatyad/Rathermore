@@ -33,7 +33,6 @@ export function SvHero() {
 
       const split = splitMasked(".js-sh-line", { type: "chars", mask: "chars" });
       gsap.set(split.chars, { yPercent: 115 });
-      gsap.set(".js-sh-paren", { opacity: 0 });
       gsap.set(".js-sh-fade", { opacity: 0, y: 20 });
       gsap.set(tiles, { scale: 0.4, opacity: 0 });
       gsap.set(words, { yPercent: 150 });
@@ -54,11 +53,8 @@ export function SvHero() {
         const tl = gsap.timeline({ defaults: { ease: "expo.out" } });
         tl.to(split.chars, { yPercent: 0, duration: 1.3, stagger: 0.03 }, 0.1)
           .to(tiles, { scale: 1, opacity: 1, duration: 1.8, stagger: 0.08 }, 0)
-          .to(".js-sh-paren", { opacity: 1, duration: 0.6 }, 0.5)
           .to(box, { width: () => words[0].offsetWidth, duration: 1.3, ease: "expo.inOut" }, 0.6)
           .to(words[0], { yPercent: 0, duration: 1.1 }, 0.9)
-          .from(".js-sh-paren-l", { rotate: -25, duration: 1.3, ease: "expo.inOut" }, 0.6)
-          .from(".js-sh-paren-r", { rotate: 25, duration: 1.3, ease: "expo.inOut" }, 0.6)
           .to(".js-sh-fade", { opacity: 1, y: 0, duration: 1, stagger: 0.08 }, 1.1)
           .add(() => {
             roll.play(0);
@@ -152,12 +148,11 @@ export function SvHero() {
 
       <div className="js-sh-copy relative z-10 flex h-full flex-col items-center justify-center px-5 text-center text-[var(--rm-text)]">
         <p className="js-sh-fade mb-6 font-inter text-[11px] uppercase tracking-[0.2em] text-[var(--rm-text-soft)] md:text-[12px]">
-          (Services)
+          Services
         </p>
         <h1 className="font-sans text-[clamp(56px,11vw,196px)] font-normal leading-[1] tracking-[-0.03em]">
           <span className="js-sh-line block">We do</span>
           <span className="flex items-baseline justify-center whitespace-nowrap">
-            <span className="js-sh-paren js-sh-paren-l inline-block font-light opacity-60">(</span>
             <span className="js-sh-box relative -mb-[0.24em] inline-block h-[1.24em] overflow-hidden pb-[0.24em] align-bottom">
               {WORDS.map((w, k) => (
                 <span
@@ -168,11 +163,10 @@ export function SvHero() {
                 </span>
               ))}
             </span>
-            <span className="js-sh-paren js-sh-paren-r inline-block font-light opacity-60">)</span>
           </span>
         </h1>
         <div className="js-sh-fade absolute inset-x-0 bottom-8 flex items-center justify-between px-5 font-inter text-[11px] uppercase tracking-[0.2em] text-[var(--rm-text-soft)] sm:px-6 md:bottom-10 md:px-10 md:text-[12px] lg:px-[100px]">
-          <span>(05) Disciplines · One team</span>
+          <span>05 — Disciplines · One team</span>
           <span className="flex items-center gap-3">
             Scroll
             <span className="relative h-8 w-px overflow-hidden bg-[var(--rm-line)]">

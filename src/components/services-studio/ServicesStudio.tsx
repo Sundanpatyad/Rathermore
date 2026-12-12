@@ -20,7 +20,7 @@ export function ServicesStudio() {
         <SvStack />
         <SvProcess />
         <AboutMarquee />
-        <AboutClosing eyebrow="(03) Got a brief?" />
+        <AboutClosing eyebrow="03 — Got a brief?" />
       </main>
       <div className="relative z-20">
         <Footer submitLabel="Subscribe" mobileSubmitLabel="Send" />
