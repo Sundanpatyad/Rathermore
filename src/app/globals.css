@@ -75,6 +75,10 @@ html[data-theme="dark"] {
 }
 
 body {
+  /* One typeface site-wide: the legacy font names all resolve to Satoshi (declared on <body> by next/font). */
+  --font-urbanist: var(--font-satoshi);
+  --font-inter: var(--font-satoshi);
+  --font-manrope: var(--font-satoshi);
   margin: 0;
   background: var(--rm-page);
   color: var(--rm-text);

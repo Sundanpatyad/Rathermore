@@ -8,28 +8,15 @@ import MeshGradient from "@/components/ui/mesh-gradient";
 import { ThemeProvider, themeBootScript } from "@/components/theme/ThemeProvider";
 import "./globals.css";
 
-// Self-hosted — avoids next/font/google flake when Google returns extensionless /l/font?kit= URLs.
-const urbanist = localFont({
-  src: "../fonts/urbanist-latin-wght-normal.woff2",
-  weight: "100 900",
-  style: "normal",
-  variable: "--font-urbanist",
-  display: "swap",
-});
-
-const inter = localFont({
-  src: "../fonts/inter-latin-wght-normal.woff2",
-  weight: "100 900",
-  style: "normal",
-  variable: "--font-inter",
-  display: "swap",
-});
-
-const manrope = localFont({
-  src: "../fonts/manrope-latin-wght-normal.woff2",
-  weight: "100 900",
-  style: "normal",
-  variable: "--font-manrope",
+// Satoshi (Fontshare, ITF Free Font License — see src/fonts/Satoshi-LICENSE.txt), self-hosted.
+// It is the only site typeface: globals.css points the older --font-urbanist / --font-inter /
+// --font-manrope names at it, so every existing reference picks it up.
+const satoshi = localFont({
+  src: [
+    { path: "../fonts/Satoshi-Variable.woff2", weight: "300 900", style: "normal" },
+    { path: "../fonts/Satoshi-VariableItalic.woff2", weight: "300 900", style: "italic" },
+  ],
+  variable: "--font-satoshi",
   display: "swap",
 });
 
@@ -142,7 +129,7 @@ export default function RootLayout({
       {/* Browser extensions (e.g. ColorZilla's cz-shortcut-listen) add attributes to <body> before
           React hydrates; this only silences attribute mismatches on <body> itself, not its children. */}
       <body
-        className={`${urbanist.variable} ${inter.variable} ${manrope.variable} antialiased`}
+        className={`${satoshi.variable} antialiased`}
         suppressHydrationWarning
       >
         <ThemeProvider>
