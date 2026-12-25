@@ -46,14 +46,14 @@ export function AboutManifesto() {
         duration: 1.1,
         ease: "expo.out",
         stagger: 0.1,
-        scrollTrigger: { trigger: root.current, start: "top 75%" },
+        scrollTrigger: { trigger: root.current, start: "top 88%" },
       });
     },
     { scope: root },
   );
 
   return (
-    <section ref={root} className="relative px-5 py-24 sm:px-6 md:px-10 md:py-40 lg:px-[100px]">
+    <section ref={root} className="relative px-5 pb-24 pt-14 sm:px-6 md:px-10 md:pb-40 md:pt-20 lg:px-[100px]">
       <div className="grid gap-10 md:grid-cols-[minmax(160px,1fr)_4fr] md:gap-12">
         <div className="flex flex-row items-center justify-between md:flex-col md:items-start md:justify-start md:gap-6">
           <p className="js-am-side font-inter text-[11px] uppercase tracking-[0.2em] text-[var(--rm-text-soft)] md:text-[12px]">

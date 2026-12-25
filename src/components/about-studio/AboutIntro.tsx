@@ -27,6 +27,8 @@ const CARDS = [
 ];
 const N = CARDS.length;
 const STEP = 360 / N;
+/** how far the page scrolls, in screens, while the strips slide away */
+const EXIT = 0.85;
 const PILLS = ["Strategy", "Identity", "Digital", "Content", "Growth", "Web"];
 
 const clamp01 = (v: number) => Math.min(1, Math.max(0, v));
@@ -45,7 +47,7 @@ const fold = (a: number) => ((((a + 180) % 360) + 360) % 360) - 180;
  *     and the cards leave the ring one by one, unwinding to face you and stretching into
  *     full-width horizontal strips stacked down the screen, each with its service label.
  *  3. The pin lets go and, while the hero scrolls up and the next section rises in, the strips
- *     slide off sideways, alternately left and right, and the dark stage fades away.
+ *     slide off sideways, alternately left and right, each as it nears the top, and the stage fades away.
  * Scrolling back plays it all in reverse.
  */
 export function AboutIntro() {
@@ -95,10 +97,10 @@ export function AboutIntro() {
           const a = i * STEP + state.spin + whip + intro;
           const rad = (a * Math.PI) / 180;
           const k = inOut(seg(p, 0.36 + i * 0.035, 0.56 + i * 0.035)); // one by one
-          // slide away as the page moves on — bottom strips first, since the top ones are already
-          // leaving over the top of the screen
-          const j = N - 1 - i;
-          const ex = inOut(seg(q, j * 0.022, 0.3 + j * 0.022));
+          // slide away as the page moves on — each strip goes as it nears the top of the screen, so
+          // the space above the next section stays filled until that section has risen into it
+          const from = Math.max(0, (pad + sh / 2 + i * (sh + gap)) / H - 0.35);
+          const ex = inOut(seg(q * EXIT, from, from + 0.3));
           const x = lerp(Math.sin(rad) * R, 0, k) + (i % 2 ? 1 : -1) * ex * W * 1.15;
           const y = lerp(oy, -H / 2 + pad + sh / 2 + i * (sh + gap), k);
           const z = lerp(Math.cos(rad) * R - R * 0.55, 0, k);
@@ -129,7 +131,7 @@ export function AboutIntro() {
         const lift = seg(p, 0, 0.26);
         copy.style.opacity = String(1 - lift);
         copy.style.transform = `translateY(${-lift * 80}px)`;
-        bg.style.opacity = String(1 - inOut(seg(q, 0.1, 0.55)));
+        bg.style.opacity = String(1 - inOut(seg(q, 0.35, 0.95)));
       };
 
       if (reduce) {
@@ -169,7 +171,7 @@ export function AboutIntro() {
       // once unpinned, the strips fly off while the hero scrolls up and the next section rises in
       const exit = ScrollTrigger.create({
         start: () => st.end,
-        end: () => st.end + window.innerHeight * 0.85,
+        end: () => st.end + window.innerHeight * EXIT,
         onUpdate: (self) => {
           state.q = self.progress;
         },

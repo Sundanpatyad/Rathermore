@@ -2,16 +2,16 @@
 
 import Link from "next/link";
 import { useRef, type ReactNode } from "react";
-import { gsap, prefersReducedMotion, useGSAP } from "@/components/heroes/gsap";
+import { gsap, prefersReducedMotion, ScrollTrigger, useGSAP } from "@/components/heroes/gsap";
 
 /**
  * Full-screen "trusted by" block between the reel and the projects: an eyebrow, a centred
  * three-line heading and a sector line, over a 3-column logo grid divided by hairlines (inner
  * lines only, with + marks at the crossings). Logos sit in grey and come to full ink on hover,
  * where the cell also names the project's sector.
- * The section pins full-screen as it reaches the top, and the reveal is driven by the scroll
- * while it holds: nothing shows at first, then the heading types on letter by letter, the
- * hairlines draw from the centre and the cells rise in one after another. Scrolling back reverses it.
+ * The reveal is driven by the scroll as the section comes in: the heading types on letter by letter,
+ * the hairlines draw from the centre and the cells rise in one after another. The section then pins
+ * full-screen for a short hold. Scrolling back reverses it.
  *
  * Logos: only The Blue Boar Inn has a real logo file in the repo; the others are set as
  * typographic wordmarks. To use a real file, give the entry a `src` (put it in /public/images/clients).
@@ -75,7 +75,7 @@ export function StudioLogos() {
       const reveal = () => hidden.forEach((el) => (el.style.visibility = "visible"));
       if (prefersReducedMotion()) return reveal();
 
-      // Fully hidden before the section arrives: no faded preview of anything.
+      // Start state, before the section comes into view.
       const chars = gsap.utils.toArray<HTMLElement>(".js-lg-char", root);
       const cells = gsap.utils.toArray<HTMLElement>(".js-lg-cell", root);
       const lines = gsap.utils.toArray<HTMLElement>(".js-lg-line", root);
@@ -89,29 +89,31 @@ export function StudioLogos() {
       reveal();
 
       const screen = hidden[0];
-      const tl = gsap.timeline({
-        defaults: { ease: "none" },
-        scrollTrigger: {
-          trigger: screen,
-          start: "top top",
-          end: () => `+=${window.innerHeight * 1.9}`,
-          pin: true,
-          scrub: 1,
-          invalidateOnRefresh: true,
-        },
-      });
+      const vh = (n: number) => () => `+=${window.innerHeight * n}`;
+
+      // Heading types on letter by letter while the section rises into view, so the screen it opens
+      // under the reel is never empty.
       const step = 0.028;
-      tl.to(fades[0] ?? {}, { y: 0, opacity: 1, duration: 0.6, ease: "power3.out" }, 0); // eyebrow
-      // Heading types on letter by letter, in reading order.
-      chars.forEach((c, i) => tl.to(c, { yPercent: 0, opacity: 1, duration: 0.6, ease: "expo.out" }, 0.1 + i * step));
-      const afterHeading = 0.1 + chars.length * step;
-      tl.to(fades.slice(1), { y: 0, opacity: 1, duration: 0.7, ease: "power3.out", stagger: 0.08 }, afterHeading - 0.3);
-      // Hairlines draw from the centre, the + marks spin in, then the logos rise cell by cell.
-      const gridAt = afterHeading * 0.6;
-      tl.to(lines, { scaleX: 1, scaleY: 1, duration: 1.1, ease: "power3.inOut", stagger: 0.05 }, gridAt);
-      tl.to(marks, { scale: 1, rotate: 0, duration: 0.7, ease: "back.out(2)", stagger: 0.06 }, gridAt + 0.6);
-      tl.to(cells, { y: 0, opacity: 1, duration: 0.9, ease: "expo.out", stagger: 0.08 }, gridAt + 0.2);
-      tl.to({}, { duration: 0.5 }); // hold the finished screen briefly before it scrolls on
+      const head = gsap.timeline({
+        defaults: { ease: "none" },
+        scrollTrigger: { trigger: screen, start: "top 92%", end: vh(0.72), scrub: 0.5, invalidateOnRefresh: true },
+      });
+      head.to(fades[0] ?? {}, { y: 0, opacity: 1, duration: 0.4, ease: "power3.out" }, 0); // eyebrow
+      chars.forEach((c, i) => head.to(c, { yPercent: 0, opacity: 1, duration: 0.6, ease: "expo.out" }, 0.05 + i * step));
+      head.to(fades.slice(1), { y: 0, opacity: 1, duration: 0.7, ease: "power3.out", stagger: 0.08 }, chars.length * step - 0.2);
+
+      // As the lower half comes in: hairlines draw from the centre, the + marks spin in, the logos
+      // rise cell by cell. This finishes just after the section pins.
+      const grid = gsap.timeline({
+        defaults: { ease: "none" },
+        scrollTrigger: { trigger: screen, start: "top 45%", end: vh(0.65), scrub: 0.5, invalidateOnRefresh: true },
+      });
+      grid.to(lines, { scaleX: 1, scaleY: 1, duration: 1.1, ease: "power3.inOut", stagger: 0.05 }, 0);
+      grid.to(cells, { y: 0, opacity: 1, duration: 0.9, ease: "expo.out", stagger: 0.08 }, 0.2);
+      grid.to(marks, { scale: 1, rotate: 0, duration: 0.7, ease: "back.out(2)", stagger: 0.06 }, 0.6);
+
+      // Hold the finished screen briefly before it scrolls on.
+      ScrollTrigger.create({ trigger: screen, start: "top top", end: vh(0.6), pin: true, invalidateOnRefresh: true });
     },
     { scope: rootRef },
   );
